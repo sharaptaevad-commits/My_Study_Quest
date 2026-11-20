@@ -480,13 +480,18 @@ const I18N = {
 
 const DOCUMENT_I18N = {
   kk: {
-    navUpload: 'Құжат жүктеу', uploadButton: 'Құжаттан курс жасау', uploadTitle: 'Құжаттан курс жасау',
-    uploadIntro: 'PDF, DOCX, PPTX немесе TXT құжатын жүктеп, жеке оқу миссияларын жаса.', unreadableDocument: 'Құжаттан оқылатын мәтін табылмады. PDF сканерленген болуы мүмкін.',
-    dropTitle: 'Құжатыңды осында сүйреп апар', browse: 'Файлды таңдау', supportedFiles: 'PDF · DOCX · PPTX · TXT · ең көбі 10 МБ',
+    navUpload: 'Силабус жүктеу', uploadButton: 'Силабустан курс жасау', uploadTitle: 'Силабустан жеке курс жасау',
+    uploadIntro: 'Силабустағы апталар мен тақырыптарды жеке оқу миссияларына айналдыру үшін PDF немесе DOCX жүкте.', unreadableDocument: 'Құжаттан оқылатын мәтін табылмады. PDF сканерленген болуы мүмкін.',
+    dropTitle: 'Силабусыңды осында сүйреп апар', browse: 'Файлды таңдау', supportedFiles: 'PDF · DOCX · ең көбі 10 МБ',
     invalidType: 'Бұл файл түріне қолдау көрсетілмейді.', tooLarge: 'Файл өлшемі 10 МБ-тан аспауы керек.',
     backendUnavailable: 'Құжат өңдеу қызметіне қосылу мүмкін болмады. Серверді іске қосып көр.',
     llmNotConfigured: 'Миссия генерациялау үшін сервердегі LLM_API_KEY параметрін орнат.',
-    reading: 'Оқу', splitting: 'Тақырыптарға бөлу', generating: 'Миссияларды жасау', ready: 'Дайын',
+    reading: 'Оқу', splitting: 'Тақырыптарға бөлу', analyzing: 'Талдау', awaiting_confirmation: 'Растауды күтуде', verifying: 'Тексеру', generating: 'Миссияларды жасау', ready: 'Дайын',
+    outlineReview: 'Курс құрылымдығын қарау', outlineIntro: 'Жасалған тақырыптарды қарап, қажет болса өңдеңіз: атауын өзгерту, біріктіру, бөлу, ретін ауыстыру, қиындығын таңдау.',
+    confirmOutline: 'Құрылымды растау', moveUp: 'Жоғары', moveDown: 'Төмен', mergeWithNext: 'Келесімен біріктіру', splitTopic: 'Бөлу', splitPartA: 'Бөлік А', splitPartB: 'Бөлік В',
+    sourceQuote: 'Дерек', sourcePage: 'бет', verifyFlagged: 'Бірнеше элемент құжатта негізделмегендіктен алынды.',
+    publishToGroup: 'Топқа жариялау', publishIntro: 'Курсты топқа жариялау үшін топты таңдап, мерзім қойыңыз.',
+    publishGroup: 'Топ', publishDeadline: 'Мерзім (міндетті емес)', publishConfirm: 'Жариялау', publishClose: 'Жабу', publishNoGroups: 'Жариялау үшін алдымен топ құрыңыз.', publishing: 'Жариялануда…', markCorrect: 'Дұрыс жауап',
     processingTitle: 'Оқу курсы дайындалып жатыр', coursePreview: 'Курсқа шолу', courseTitle: 'Курс атауы',
     topics: 'Тақырыптар', missionsAndQuizzes: '{count} миссия · әрқайсысында 5 сұрақ', rename: 'Атауын өзгерту',
     delete: 'Жою', regenerate: 'Қайта жасау', saveCourse: 'Курсты сақтау', courseSaved: 'Курс сақталды!',
@@ -505,15 +510,21 @@ const DOCUMENT_I18N = {
     achievementCourse: 'Курс аяқталды', achievementFirstUploadDesc: 'Құжаттан алғашқы курсыңды жаса.', achievementFirstMissionDesc: 'Алғашқы оқу миссиясын аяқта.', achievementStreakDesc: 'Үш күн қатарынан миссия орында.', achievementPerfectDesc: 'Тестке бірінші әрекетте дұрыс жауап бер.', achievementCourseDesc: 'Курстың барлық тақырыбын аяқта.', retry: 'Қайталау', tryAgain: 'Тағы байқап көру', reviewCorrect: 'Дұрыс жауап!', reviewWrong: 'Әлі емес. Қайталап көр.', answerExplanations: 'Жауаптарға түсіндірме',
     personalCourse: 'Жеке курс', teacherCourse: 'Апай курсы', missionsDone: 'аяқталған миссиялар',
     treeBranchesTitle: 'Курс тақырыптарының тармақтары', quizTopic: 'Тақырыпты таңда', quizNextTopic: 'Келесі тақырып',
+    generatedFromTitle: 'AI тақырып атауынан жасаған', deadline: 'Соңғы мерзім', syllabusTypeError: 'Силабус үшін PDF немесе DOCX таңда.',
   },
   en: {
-    navUpload: 'Upload Document', uploadButton: 'Create a course from a document', uploadTitle: 'Create a course from a document',
-    uploadIntro: 'Upload a PDF, DOCX, PPTX, or TXT file to create your own learning missions.', unreadableDocument: 'No readable text was found. The PDF may be scanned or image-only.',
-    dropTitle: 'Drag your document here', browse: 'Choose a file', supportedFiles: 'PDF · DOCX · PPTX · TXT · up to 10 MB',
+    navUpload: 'Upload Syllabus', uploadButton: 'Create a course from a syllabus', uploadTitle: 'Create a personal course from a syllabus',
+    uploadIntro: 'Upload a PDF or DOCX syllabus to turn its weeks and topics into personal learning missions.', unreadableDocument: 'No readable text was found. The PDF may be scanned or image-only.',
+    dropTitle: 'Drag your syllabus here', browse: 'Choose a file', supportedFiles: 'PDF · DOCX · up to 10 MB',
     invalidType: 'This file type is not supported.', tooLarge: 'The file must be no larger than 10 MB.',
     backendUnavailable: 'Could not reach the document service. Make sure the server is running.',
     llmNotConfigured: 'Set LLM_API_KEY on the server to generate missions.',
-    reading: 'Reading', splitting: 'Splitting topics', generating: 'Generating missions', ready: 'Ready',
+    reading: 'Reading', splitting: 'Splitting topics', analyzing: 'Analyzing', awaiting_confirmation: 'Waiting for confirmation', verifying: 'Verifying', generating: 'Generating missions', ready: 'Ready',
+    outlineReview: 'Review the course outline', outlineIntro: 'Review the generated topics and edit as needed: rename, merge, split, reorder, or change difficulty.',
+    confirmOutline: 'Confirm outline', moveUp: 'Move up', moveDown: 'Move down', mergeWithNext: 'Merge with next', splitTopic: 'Split', splitPartA: 'Part A', splitPartB: 'Part B',
+    sourceQuote: 'Source', sourcePage: 'page', verifyFlagged: 'Some items were removed because they were not supported by the document.',
+    publishToGroup: 'Publish to group', publishIntro: 'Choose a group and set a deadline to publish this course.',
+    publishGroup: 'Group', publishDeadline: 'Deadline (optional)', publishConfirm: 'Publish', publishClose: 'Close', publishNoGroups: 'Create a group first to publish a course.', publishing: 'Publishing…', markCorrect: 'Mark correct',
     processingTitle: 'Preparing your learning course', coursePreview: 'Course preview', courseTitle: 'Course title',
     topics: 'Topics', missionsAndQuizzes: '{count} missions · 5 questions each', rename: 'Rename',
     delete: 'Delete', regenerate: 'Regenerate', saveCourse: 'Save course', courseSaved: 'Course saved!',
@@ -532,15 +543,21 @@ const DOCUMENT_I18N = {
     achievementCourse: 'Course Completed', achievementFirstUploadDesc: 'Create your first course from a document.', achievementFirstMissionDesc: 'Complete your first learning mission.', achievementStreakDesc: 'Complete missions on three consecutive days.', achievementPerfectDesc: 'Get every quiz answer right on your first attempt.', achievementCourseDesc: 'Complete every topic in a course.', retry: 'Review', tryAgain: 'Try again', reviewCorrect: 'Correct!', reviewWrong: 'Not quite. Review it again.', answerExplanations: 'Answer explanations',
     personalCourse: 'Personal course', teacherCourse: 'Teacher course', missionsDone: 'missions done',
     treeBranchesTitle: 'Course topic branches', quizTopic: 'Choose a topic', quizNextTopic: 'Next topic',
+    generatedFromTitle: 'AI-generated from topic title', deadline: 'Deadline', syllabusTypeError: 'Choose a PDF or DOCX syllabus.',
   },
   ru: {
-    navUpload: 'Загрузить документ', uploadButton: 'Создать курс из документа', uploadTitle: 'Создать курс из документа',
-    uploadIntro: 'Загрузи PDF, DOCX, PPTX или TXT, чтобы создать собственные учебные миссии.', unreadableDocument: 'Не удалось прочитать текст. Возможно, PDF отсканирован или содержит только изображения.',
-    dropTitle: 'Перетащи документ сюда', browse: 'Выбрать файл', supportedFiles: 'PDF · DOCX · PPTX · TXT · до 10 МБ',
+    navUpload: 'Загрузить силлабус', uploadButton: 'Создать курс из силлабуса', uploadTitle: 'Создать личный курс из силлабуса',
+    uploadIntro: 'Загрузи PDF или DOCX силлабуса, чтобы превратить недели и темы в личные учебные миссии.', unreadableDocument: 'Не удалось прочитать текст. Возможно, PDF отсканирован или содержит только изображения.',
+    dropTitle: 'Перетащи силлабус сюда', browse: 'Выбрать файл', supportedFiles: 'PDF · DOCX · до 10 МБ',
     invalidType: 'Этот тип файла не поддерживается.', tooLarge: 'Размер файла не должен превышать 10 МБ.',
     backendUnavailable: 'Не удалось подключиться к обработчику документов. Проверь, запущен ли сервер.',
     llmNotConfigured: 'Для создания миссий укажи LLM_API_KEY на сервере.',
-    reading: 'Чтение', splitting: 'Разделение на темы', generating: 'Создание миссий', ready: 'Готово',
+    reading: 'Чтение', splitting: 'Разделение на темы', analyzing: 'Анализ', awaiting_confirmation: 'Ожидание подтверждения', verifying: 'Проверка', generating: 'Создание миссий', ready: 'Готово',
+    outlineReview: 'Просмотр структуры курса', outlineIntro: 'Просмотрите сгенерированные темы и при необходимости отредактируйте: переименовать, объединить, разделить, изменить порядок и сложность.',
+    confirmOutline: 'Подтвердить структуру', moveUp: 'Выше', moveDown: 'Ниже', mergeWithNext: 'Объединить с следующей', splitTopic: 'Разделить', splitPartA: 'Часть А', splitPartB: 'Часть В',
+    sourceQuote: 'Источник', sourcePage: 'стр.', verifyFlagged: 'Некоторые элементы удалены, так как не подкреплены документом.',
+    publishToGroup: 'Опубликовать в группу', publishIntro: 'Выберите группу и укажите срок, чтобы опубликовать курс.',
+    publishGroup: 'Группа', publishDeadline: 'Срок (необязательно)', publishConfirm: 'Опубликовать', publishClose: 'Закрыть', publishNoGroups: 'Сначала создайте группу, чтобы опубликовать курс.', publishing: 'Публикуется…', markCorrect: 'Правильный ответ',
     processingTitle: 'Подготавливаем учебный курс', coursePreview: 'Предпросмотр курса', courseTitle: 'Название курса',
     topics: 'Темы', missionsAndQuizzes: '{count} миссий · по 5 вопросов в каждой', rename: 'Переименовать',
     delete: 'Удалить', regenerate: 'Создать заново', saveCourse: 'Сохранить курс', courseSaved: 'Курс сохранён!',
@@ -559,6 +576,7 @@ const DOCUMENT_I18N = {
     achievementCourse: 'Курс завершён', achievementFirstUploadDesc: 'Создай первый курс из документа.', achievementFirstMissionDesc: 'Заверши первую учебную миссию.', achievementStreakDesc: 'Выполняй миссии три дня подряд.', achievementPerfectDesc: 'Ответь правильно на все вопросы с первой попытки.', achievementCourseDesc: 'Заверши все темы курса.', retry: 'Повторить', tryAgain: 'Попробовать ещё раз', reviewCorrect: 'Верно!', reviewWrong: 'Пока нет. Повтори ещё раз.', answerExplanations: 'Пояснения к ответам',
     personalCourse: 'Личный курс', teacherCourse: 'Курс преподавателя', missionsDone: 'миссий выполнено',
     treeBranchesTitle: 'Ветки тем курса', quizTopic: 'Выбери тему', quizNextTopic: 'Следующая тема',
+    generatedFromTitle: 'Создано ИИ по названию темы', deadline: 'Срок', syllabusTypeError: 'Выбери силлабус в формате PDF или DOCX.',
   },
 };
 
@@ -848,6 +866,7 @@ const state = {
   documentCourseDetails: null,
   selectedMissionId: '',
   documentUpload: { status: 'idle', progress: 0, step: 'reading', error: '', documentId: '', courseId: '', draft: null },
+  documentPublish: { open: false, loading: false, groups: [], deadlineAt: '' },
   documentReviews: [],
   documentReviewsLoading: false,
   documentRecommendation: null,
@@ -871,6 +890,12 @@ const state = {
   teacherGroups: [],
   teacherGroupsLoading: false,
   teacherGroupsError: '',
+  teacherGroupsLoaded: false,
+  groupResults: null,
+  groupResultsLoading: false,
+  groupResultsError: '',
+  selectedResultsGroupId: '',
+  groupActionMessage: '',
 };
 
 const app = document.getElementById('app');
@@ -980,6 +1005,7 @@ function getNavLabels() {
     'Learning Map': t('learningMap'),
     "Today's Quests": t('todayQuests'),
     'Document Upload': docT('navUpload'),
+    Groups: teacherT('groups'),
     Subjects: t('subjects'),
     'AI Coach': t('aiCoach'),
     Progress: t('progress'),
@@ -988,10 +1014,10 @@ function getNavLabels() {
     Profile: t('profile'),
   };
   if (isTeacher()) {
+    delete student['Document Upload'];
     return {
       'Teacher Upload': teacherT('uploadMaterial'),
       'My Courses': teacherT('myCourses'),
-      Groups: teacherT('groups'),
       'Student Results': teacherT('studentResults'),
       ...student,
     };
@@ -1573,7 +1599,9 @@ function createId(prefix) {
 }
 
 function apiBaseUrl() {
-  return String(window.SEMESTER_QUEST_CONFIG?.apiBaseUrl || '').replace(/\/$/, '');
+  const configured = String(window.SEMESTER_QUEST_CONFIG?.apiBaseUrl || '').trim();
+  if (configured) return configured.replace(/\/$/, '');
+  return ['http:', 'https:'].includes(window.location.protocol) ? window.location.origin : '';
 }
 
 // --- Course data derived from the backend (replaces hardcoded demo data) ---
@@ -1723,6 +1751,7 @@ function documentErrorMessage(code) {
   if (code === 'BACKEND_UNAVAILABLE' || code === 'Failed to fetch') return docT('backendUnavailable');
   if (code === 'LLM_NOT_CONFIGURED') return docT('llmNotConfigured');
   if (code === 'UNSUPPORTED_FILE_TYPE' || code === 'INVALID_FILE_CONTENT') return docT('invalidType');
+  if (code === 'UNSUPPORTED_SYLLABUS_TYPE') return docT('syllabusTypeError');
   if (code === 'FILE_TOO_LARGE') return docT('tooLarge');
   if (code === 'PDF_NO_TEXT' || code === 'DOCUMENT_NO_TEXT') return docT('unreadableDocument');
   return docT('genericError');
@@ -1780,12 +1809,21 @@ const TEACHER_I18N = {
   kk: {
     uploadMaterial: 'Материал жүктеу', myCourses: 'Менің курстарым', groups: 'Топтар', studentResults: 'Оқушы нәтижелері',
     teacherWorkspace: 'Мұғалім кеңістігі',
-    uploadTitle: 'Материал жүктеу', uploadEmpty: 'Курсты жасау үшін PDF, DOCX, PPTX немесе TXT файлы жүктеңіз.',
+    uploadTitle: 'Материал жүктеу', uploadEmpty: 'Курсты жасау үшін PDF, DOCX, PPTX немесе TXT файлын жүктеңіз.',
     uploadComingSoon: 'Материалды өңдеу келесі қадамда қосылады.',
     coursesTitle: 'Менің курстарым', coursesEmpty: 'Әзірге курстар жоқ. Алдымен материал жүктеңіз.',
     groupsTitle: 'Топтар', groupsEmpty: 'Топ әлі құрылмаған. Топ құрып, оқушыларға қосу кодын беріңіз.',
     resultsTitle: 'Оқушы нәтижелері', resultsEmpty: 'Оқушы нәтижелері әлі жоқ. Топқа курс жариялағанда олардың прогресі осында көрінеді.',
     loadingGroups: 'Топтар жүктелуде…',
+    createGroup: 'Топ құру', groupName: 'Топ атауы', create: 'Құру', joinCode: 'Қосылу коды', joinGroup: 'Топқа қосылу',
+    codePlaceholder: 'Мұғалім берген код', groupJoined: 'Топқа қосылдыңыз.', groupCreated: 'Топ құрылды.',
+    leaderboard: 'Топ рейтингі', leaderboardOn: 'Қосулы', leaderboardOff: 'Өшірулі', students: 'Оқушылар',
+    publish: 'Топқа жариялау', selectGroup: 'Топты таңда', saveMission: 'Өзгерістерді сақтау',
+    editCourse: 'Курсты өңдеу', deleteCourse: 'Курсты жою', draft: 'Жоба', published: 'Жарияланған',
+    noGroupsForPublish: 'Алдымен топ құрыңыз.', noCoursesForResults: 'Бұл топта жарияланған курстар жоқ.',
+    selectResultsGroup: 'Нәтижесін көру үшін топты таңдаңыз.', averageXp: 'Орташа XP', xpEarned: 'Жиналған XP',
+    completion: 'Орындалуы', quizScore: 'Тест ұпайы', weakestTopics: 'Әлсіз тақырыптар', noAttempts: 'Әзірге жауап жоқ.',
+    groupError: 'Топ әрекеті орындалмады.', courseError: 'Курс әрекеті орындалмады.',
   },
   en: {
     uploadMaterial: 'Upload material', myCourses: 'My courses', groups: 'Groups', studentResults: 'Student results',
@@ -1796,6 +1834,15 @@ const TEACHER_I18N = {
     groupsTitle: 'Groups', groupsEmpty: 'No groups yet. Create a group and share its join code with your students.',
     resultsTitle: 'Student results', resultsEmpty: 'No student results yet. Once you publish a course to a group, student progress shows up here.',
     loadingGroups: 'Loading groups…',
+    createGroup: 'Create group', groupName: 'Group name', create: 'Create', joinCode: 'Join code', joinGroup: 'Join a group',
+    codePlaceholder: 'Code from your teacher', groupJoined: 'You joined the group.', groupCreated: 'Group created.',
+    leaderboard: 'Group leaderboard', leaderboardOn: 'On', leaderboardOff: 'Off', students: 'Students',
+    publish: 'Publish to group', selectGroup: 'Choose a group', saveMission: 'Save changes',
+    editCourse: 'Edit course', deleteCourse: 'Delete course', draft: 'Draft', published: 'Published',
+    noGroupsForPublish: 'Create a group first.', noCoursesForResults: 'This group has no published courses.',
+    selectResultsGroup: 'Choose a group to view results.', averageXp: 'Average XP', xpEarned: 'XP earned',
+    completion: 'Completion', quizScore: 'Quiz score', weakestTopics: 'Weakest topics', noAttempts: 'No answers yet.',
+    groupError: 'The group action failed.', courseError: 'The course action failed.',
   },
   ru: {
     uploadMaterial: 'Загрузить материал', myCourses: 'Мои курсы', groups: 'Группы', studentResults: 'Результаты студентов',
@@ -1806,6 +1853,15 @@ const TEACHER_I18N = {
     groupsTitle: 'Группы', groupsEmpty: 'Групп пока нет. Создайте группу и отправьте код присоединения студентам.',
     resultsTitle: 'Результаты студентов', resultsEmpty: 'Результатов пока нет. После публикации курса группе здесь появится прогресс студентов.',
     loadingGroups: 'Загрузка групп…',
+    createGroup: 'Создать группу', groupName: 'Название группы', create: 'Создать', joinCode: 'Код группы', joinGroup: 'Присоединиться к группе',
+    codePlaceholder: 'Код от преподавателя', groupJoined: 'Вы присоединились к группе.', groupCreated: 'Группа создана.',
+    leaderboard: 'Таблица лидеров', leaderboardOn: 'Включена', leaderboardOff: 'Выключена', students: 'Студенты',
+    publish: 'Опубликовать для группы', selectGroup: 'Выберите группу', saveMission: 'Сохранить изменения',
+    editCourse: 'Изменить курс', deleteCourse: 'Удалить курс', draft: 'Черновик', published: 'Опубликован',
+    noGroupsForPublish: 'Сначала создайте группу.', noCoursesForResults: 'В этой группе нет опубликованных курсов.',
+    selectResultsGroup: 'Выберите группу, чтобы увидеть результаты.', averageXp: 'Средний XP', xpEarned: 'Заработано XP',
+    completion: 'Прогресс', quizScore: 'Результат теста', weakestTopics: 'Слабые темы', noAttempts: 'Ответов пока нет.',
+    groupError: 'Не удалось выполнить действие с группой.', courseError: 'Не удалось выполнить действие с курсом.',
   },
 };
 
@@ -1916,17 +1972,127 @@ async function logout() {
 }
 
 async function loadTeacherGroups(force = false) {
-  if (!isTeacher() || (!force && (state.teacherGroupsLoading || state.teacherGroups.length))) return;
+  if (!state.authUser || (!force && (state.teacherGroupsLoading || state.teacherGroupsLoaded))) return;
   if (window.location.protocol === 'file:' || !apiBaseUrl()) return;
   state.teacherGroupsLoading = true;
   state.teacherGroupsError = '';
   render();
   try {
     state.teacherGroups = await documentApi('groups');
+    state.teacherGroupsLoaded = true;
   } catch (error) {
     state.teacherGroupsError = error.code || 'BACKEND_UNAVAILABLE';
+    state.teacherGroupsLoaded = true;
   } finally {
     state.teacherGroupsLoading = false;
+    render();
+  }
+}
+
+async function createTeacherGroup() {
+  const name = document.getElementById('newGroupName')?.value?.trim();
+  if (!name || name.length < 2) return;
+  state.groupActionMessage = '';
+  try {
+    await documentApi('groups', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name,
+        leaderboardEnabled: Boolean(document.getElementById('groupLeaderboard')?.checked),
+      }),
+    });
+    state.groupActionMessage = teacherT('groupCreated');
+    await loadTeacherGroups(true);
+  } catch (error) {
+    state.teacherGroupsError = error.code || 'REQUEST_FAILED';
+    render();
+  }
+}
+
+async function joinStudentGroup() {
+  const joinCode = document.getElementById('studentJoinCode')?.value?.trim();
+  if (!joinCode) return;
+  state.groupActionMessage = '';
+  state.teacherGroupsError = '';
+  try {
+    await documentApi('groups/join', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ joinCode }),
+    });
+    state.groupActionMessage = teacherT('groupJoined');
+    await Promise.all([loadTeacherGroups(true), loadDocumentCourses(true)]);
+  } catch (error) {
+    state.teacherGroupsError = error.code || 'REQUEST_FAILED';
+    render();
+  }
+}
+
+async function toggleGroupLeaderboard(group) {
+  try {
+    await documentApi(`groups/${encodeURIComponent(group.id)}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ leaderboardEnabled: !group.leaderboardEnabled }),
+    });
+    await loadTeacherGroups(true);
+  } catch (error) {
+    state.teacherGroupsError = error.code || 'REQUEST_FAILED';
+    render();
+  }
+}
+
+async function loadGroupResults(groupId = state.selectedResultsGroupId) {
+  if (!isTeacher() || !groupId) {
+    state.groupResults = null;
+    state.selectedResultsGroupId = groupId || '';
+    render();
+    return;
+  }
+  state.selectedResultsGroupId = groupId;
+  state.groupResultsLoading = true;
+  state.groupResultsError = '';
+  render();
+  try {
+    state.groupResults = await documentApi(`groups/${encodeURIComponent(groupId)}/results`);
+  } catch (error) {
+    state.groupResults = null;
+    state.groupResultsError = error.code || 'REQUEST_FAILED';
+  } finally {
+    state.groupResultsLoading = false;
+    render();
+  }
+}
+
+async function openTeacherCourse(courseId) {
+  try {
+    const draft = await documentApi(`courses/${encodeURIComponent(courseId)}`);
+    state.documentUpload = {
+      status: 'preview',
+      progress: 100,
+      step: 'ready',
+      error: '',
+      documentId: '',
+      courseId,
+      draft,
+    };
+    state.activeTab = 'Teacher Upload';
+    render();
+  } catch (error) {
+    state.documentUpload.error = error.code || 'REQUEST_FAILED';
+    state.activeTab = 'My Courses';
+    render();
+  }
+}
+
+async function deleteDocumentCourse(courseId) {
+  if (!window.confirm(teacherT('confirmDelete'))) return;
+  try {
+    await documentApi(`courses/${encodeURIComponent(courseId)}`, { method: 'DELETE' });
+    await loadDocumentCourses(true);
+  } catch (error) {
+    state.documentCoursesError = error.code || 'REQUEST_FAILED';
     render();
   }
 }
@@ -2000,7 +2166,8 @@ function applyDocumentGamification(profile) {
 
 function validateDocumentFile(file) {
   const extension = file?.name?.split('.').pop()?.toLowerCase();
-  if (!['pdf', 'docx', 'pptx', 'txt'].includes(extension)) return 'UNSUPPORTED_FILE_TYPE';
+  const allowed = isTeacher() ? ['pdf', 'docx', 'pptx', 'txt'] : ['pdf', 'docx'];
+  if (!allowed.includes(extension)) return isTeacher() ? 'UNSUPPORTED_FILE_TYPE' : 'UNSUPPORTED_SYLLABUS_TYPE';
   if (file.size > 10 * 1024 * 1024) return 'FILE_TOO_LARGE';
   if (file.size === 0) return 'INVALID_FILE_CONTENT';
   return '';
@@ -2021,6 +2188,7 @@ async function uploadDocument(file) {
   try {
     const formData = new FormData();
     formData.append('file', file);
+    formData.append('mode', isTeacher() ? 'material' : 'syllabus');
     const started = await documentApi('documents/upload', { method: 'POST', body: formData });
     state.documentUpload.documentId = started.documentId;
     state.documentUpload.courseId = started.courseId;
@@ -2050,6 +2218,13 @@ async function pollDocumentProcessing() {
       render();
       return;
     }
+    if (result.progress_step === 'awaiting_confirmation' && result.outline) {
+      state.documentUpload.status = 'awaiting_confirmation';
+      state.documentUpload.outline = result.outline;
+      state.documentUpload.progress = 50;
+      render();
+      return;
+    }
     if (result.status === 'ready') {
       state.documentUpload.draft = await documentApi(`courses/${encodeURIComponent(state.documentUpload.courseId)}`);
       state.documentUpload.status = 'preview';
@@ -2072,10 +2247,15 @@ async function renameDraftTopic(topicId) {
     return;
   }
   try {
+    const body = { title };
+    if (isTeacher()) {
+      const deadline = document.getElementById(`topic-deadline-${topicId}`)?.value || '';
+      body.deadlineAt = deadline;
+    }
     await documentApi(`courses/${encodeURIComponent(state.documentUpload.courseId)}/topics/${encodeURIComponent(topicId)}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title }),
+      body: JSON.stringify(body),
     });
     await refreshDraftCourse();
   } catch (error) {
@@ -2114,6 +2294,202 @@ async function regenerateDraftTopic(topicId) {
   }
 }
 
+async function applyOutlineOperation(operations) {
+  const documentId = encodeURIComponent(state.documentUpload.documentId);
+  try {
+    const result = await documentApi(`documents/${documentId}/outline`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ operations }),
+    });
+    state.documentUpload.outline = result.outline;
+    state.documentUpload.outlineError = '';
+    render();
+  } catch (error) {
+    state.documentUpload.outlineError = error.code || 'REQUEST_FAILED';
+    render();
+  }
+}
+
+function outlineMove(topicId, direction) {
+  const topics = state.documentUpload.outline?.topics || [];
+  const index = topics.findIndex((topic) => topic.id === topicId);
+  const to = index + direction;
+  if (index < 0 || to < 0 || to >= topics.length) return;
+  void applyOutlineOperation([{ op: 'move', id: topicId, to }]);
+}
+
+function outlineMerge(topicId) {
+  const b = nextTopicId(topicId);
+  if (b === topicId) return;
+  void applyOutlineOperation([{ op: 'merge', a: topicId, b }]);
+}
+
+function nextTopicId(topicId) {
+  const topics = state.documentUpload.outline?.topics || [];
+  const index = topics.findIndex((topic) => topic.id === topicId);
+  return topics[index + 1]?.id || topicId;
+}
+
+function outlineSplit(topicId) {
+  const topic = (state.documentUpload.outline?.topics || []).find((item) => item.id === topicId);
+  if (!topic) return;
+  const titleA = window.prompt(docT('splitPartA'), `${topic.title} ${docT('splitPartA')}`)?.trim();
+  if (!titleA) return;
+  const titleB = window.prompt(docT('splitPartB'), `${topic.title} ${docT('splitPartB')}`)?.trim();
+  if (!titleB) return;
+  void applyOutlineOperation([{ op: 'split', id: topicId, parts: [
+    { title: titleA, summary: topic.summary, keyConcepts: topic.keyConcepts, definitions: topic.definitions, sourcePages: topic.sourcePages, difficulty: topic.difficulty },
+    { title: titleB, summary: topic.summary, keyConcepts: [], definitions: [], sourcePages: topic.sourcePages, difficulty: topic.difficulty },
+  ] }]);
+}
+
+async function confirmOutline() {
+  const upload = state.documentUpload;
+  const title = document.getElementById('outlineCourseTitle')?.value?.trim();
+  if (!title || title.length < 2) { upload.outlineError = 'INVALID_COURSE_TITLE'; render(); return; }
+  upload.confirmingOutline = true;
+  render();
+  try {
+    await documentApi(`courses/${encodeURIComponent(upload.courseId)}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title }) });
+    await documentApi(`courses/${encodeURIComponent(upload.courseId)}/confirm`, { method: 'POST' });
+    upload.status = 'processing';
+    upload.progress = 55;
+    upload.step = 'generating';
+    await pollDocumentProcessing();
+  } catch (error) {
+    upload.status = 'error';
+    upload.error = error.code || 'REQUEST_FAILED';
+  } finally {
+    upload.confirmingOutline = false;
+    render();
+  }
+}
+
+async function setCorrectAnswer(topicId, questionIndex, optionIndex) {
+  const draft = state.documentUpload.draft;
+  const topic = draft?.topics?.find((item) => item.id === topicId);
+  if (!topic?.mission) return;
+  const mission = topic.mission;
+  mission.quiz[questionIndex].correctIndex = optionIndex;
+  render();
+  try {
+    await documentApi(`courses/${encodeURIComponent(draft.id)}/topics/${encodeURIComponent(topicId)}/mission`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: topic.title,
+        summary: mission.summary,
+        difficulty: mission.difficulty,
+        flashcards: mission.flashcards,
+        quiz: mission.quiz,
+        tasks: mission.tasks,
+      }),
+    });
+    await refreshDraftCourse();
+  } catch (error) {
+    state.documentUpload.error = error.code || 'REQUEST_FAILED';
+    render();
+  }
+}
+
+let publishPoll = null;
+async function publishCourse(groupId, deadlineAt) {
+  const upload = state.documentUpload;
+  const course = upload.draft;
+  if (!course) return;
+  upload.documentPublishing = true;
+  render();
+  try {
+    await documentApi(`courses/${encodeURIComponent(course.id)}/publish`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ groupId, deadlineAt: deadlineAt || null }),
+    });
+    upload.status = 'saved';
+    upload.progress = 100;
+    upload.step = 'ready';
+    upload.error = '';
+    await loadDocumentCourses(true);
+    if (state.activeTab === 'Teacher Upload') state.activeTab = 'My Courses';
+  } catch (error) {
+    upload.error = error.code || 'REQUEST_FAILED';
+  } finally {
+    upload.documentPublishing = false;
+    render();
+  }
+}
+
+async function saveTeacherMission(topicId) {
+  const editor = document.getElementById(`mission-editor-${topicId}`);
+  if (!editor) return;
+  const value = (selector) => editor.querySelector(selector)?.value?.trim() || '';
+  const flashcards = [...editor.querySelectorAll('[data-flashcard-index]')].map((card) => ({
+    front: card.querySelector('[data-flashcard-front]')?.value?.trim() || '',
+    back: card.querySelector('[data-flashcard-back]')?.value?.trim() || '',
+  }));
+  const quiz = [...editor.querySelectorAll('[data-quiz-index]')].map((question) => ({
+    question: question.querySelector('[data-quiz-question]')?.value?.trim() || '',
+    options: [...question.querySelectorAll('[data-quiz-option]')].map((option) => option.value.trim()),
+    correctIndex: Number(question.querySelector('[data-quiz-correct]')?.value || 0),
+    explanation: question.querySelector('[data-quiz-explanation]')?.value?.trim() || '',
+  }));
+  const tasks = [...editor.querySelectorAll('[data-task-index]')].map((task) => ({
+    title: task.querySelector('[data-task-title]')?.value?.trim() || '',
+    description: task.querySelector('[data-task-description]')?.value?.trim() || '',
+  }));
+  const mission = {
+    title: value('[data-mission-title]'),
+    summary: value('[data-mission-summary]'),
+    difficulty: value('[data-mission-difficulty]'),
+    flashcards,
+    quiz,
+    tasks,
+  };
+  try {
+    await documentApi(`courses/${encodeURIComponent(state.documentUpload.courseId)}/topics/${encodeURIComponent(topicId)}/mission`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(mission),
+    });
+    await refreshDraftCourse();
+  } catch (error) {
+    state.documentUpload.error = error.code || 'REQUEST_FAILED';
+    render();
+  }
+}
+
+async function regenerateMissionItem(topicId, kind, index = 0) {
+  const actionKey = `${topicId}:${kind}:${index}`;
+  state.documentUpload.regeneratingItem = actionKey;
+  render();
+  try {
+    await documentApi(`courses/${encodeURIComponent(state.documentUpload.courseId)}/topics/${encodeURIComponent(topicId)}/regenerate-item`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kind, index }),
+    });
+    state.documentUpload.regeneratingItem = '';
+    await refreshDraftCourse();
+  } catch (error) {
+    state.documentUpload.error = error.code || 'REQUEST_FAILED';
+    state.documentUpload.regeneratingItem = '';
+    render();
+  }
+}
+
+async function deleteMissionItem(topicId, kind, index) {
+  try {
+    await documentApi(`courses/${encodeURIComponent(state.documentUpload.courseId)}/topics/${encodeURIComponent(topicId)}/mission-items/${kind}/${index}`, {
+      method: 'DELETE',
+    });
+    await refreshDraftCourse();
+  } catch (error) {
+    state.documentUpload.error = error.code || 'REQUEST_FAILED';
+    render();
+  }
+}
+
 async function saveDraftCourse() {
   const title = document.getElementById('draftCourseTitle')?.value?.trim();
   if (!title || title.length < 2) {
@@ -2125,16 +2501,31 @@ async function saveDraftCourse() {
   if (button) button.disabled = true;
   try {
     const courseId = encodeURIComponent(state.documentUpload.courseId);
+    if (isTeacher() && !document.getElementById('publishGroupSelect')?.value) {
+      state.documentUpload.error = 'GROUP_REQUIRED';
+      render();
+      return;
+    }
     await documentApi(`courses/${courseId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ title }),
     });
-    const saved = await documentApi(`courses/${courseId}/save`, { method: 'POST' });
-    state.newDocumentAchievements = saved.achievements || [];
+    if (state.documentUpload.draft?.status === 'draft') {
+      const saved = await documentApi(`courses/${courseId}/save`, { method: 'POST' });
+      state.newDocumentAchievements = saved.achievements || [];
+    }
+    if (isTeacher()) {
+      await documentApi(`courses/${courseId}/publish`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ groupId: document.getElementById('publishGroupSelect').value }),
+      });
+    }
     state.documentUpload = { status: 'saved', progress: 100, step: 'ready', error: '', documentId: '', courseId: '', draft: null };
-    state.activeTab = 'Subjects';
+    state.activeTab = isTeacher() ? 'My Courses' : 'Subjects';
     await loadDocumentCourses(true);
+    if (isTeacher()) await loadTeacherGroups(true);
     render();
     if (state.newDocumentAchievements.length) {
       setTimeout(() => {
@@ -2530,6 +2921,123 @@ function renderDocumentCourseMap() {
   `;
 }
 
+function renderOutlineConfirmation(upload) {
+  const outline = upload.outline;
+  const topics = outline.topics || [];
+  return `
+    <div class="document-outline-confirm">
+      <div class="document-preview-heading">
+        <div><span class="section-kicker">${docT('outlineReview')}</span><strong>${docT('missionsAndQuizzes', { count: topics.length })}</strong></div>
+      </div>
+      <p class="muted document-outline-intro">${docT('outlineIntro')}</p>
+      <label class="document-course-title">${docT('courseTitle')}<input id="outlineCourseTitle" maxlength="120" value="${escapeHtml(outline.title)}"></label>
+      <div class="document-draft-topics">${topics.map((topic, index) => `
+        <article class="document-draft-topic">
+          <label for="outline-title-${escapeHtml(topic.id)}">${docT('topics')} ${index + 1} <span class="document-difficulty">${docT(`difficulty${(topic.difficulty || 'medium').charAt(0).toUpperCase()}${(topic.difficulty || 'medium').slice(1)}`)}</span></label>
+          <input id="outline-title-${escapeHtml(topic.id)}" value="${escapeHtml(topic.title)}" maxlength="140">
+          <p class="document-outline-summary">${escapeHtml(topic.summary || '')}</p>
+          ${(topic.keyConcepts && topic.keyConcepts.length) ? `<p class="document-outline-concepts">${topic.keyConcepts.map((concept) => `<span class="chip">${escapeHtml(concept)}</span>`).join('')}</p>` : ''}
+          <select class="document-difficulty-select" data-outline-difficulty="${escapeHtml(topic.id)}">
+            <option value="easy" ${topic.difficulty === 'easy' ? 'selected' : ''}>${docT('difficultyEasy')}</option>
+            <option value="medium" ${topic.difficulty === 'medium' ? 'selected' : ''}>${docT('difficultyMedium')}</option>
+            <option value="hard" ${topic.difficulty === 'hard' ? 'selected' : ''}>${docT('difficultyHard')}</option>
+          </select>
+          <div class="document-topic-actions">
+            <button class="secondary-btn" data-outline-rename="${escapeHtml(topic.id)}">${docT('rename')}</button>
+            ${index > 0 ? `<button class="secondary-btn" data-outline-move="${escapeHtml(topic.id)}:-1">${docT('moveUp')}</button>` : ''}
+            ${index < topics.length - 1 ? `<button class="secondary-btn" data-outline-move="${escapeHtml(topic.id)}:1">${docT('moveDown')}</button>` : ''}
+            ${index < topics.length - 1 ? `<button class="secondary-btn" data-outline-merge="${escapeHtml(topic.id)}">${docT('mergeWithNext')}</button>` : ''}
+            <button class="secondary-btn" data-outline-split="${escapeHtml(topic.id)}">${docT('splitTopic')}</button>
+            <button class="secondary-btn document-danger-button" data-outline-delete="${escapeHtml(topic.id)}" ${topics.length <= 1 ? 'disabled' : ''}>${docT('delete')}</button>
+          </div>
+        </article>
+      `).join('')}</div>
+      ${upload.outlineError ? `<p class="document-error" role="alert">${documentErrorMessage(upload.outlineError)}</p>` : ''}
+      <div class="document-topic-actions">
+        <button class="primary-btn" id="confirmOutline" ${upload.confirmingOutline ? 'disabled' : ''}>${upload.confirmingOutline ? docT('generating') : docT('confirmOutline')}</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderDraftMissionItems(topic, isTeacher) {
+  if (!topic.mission) return '';
+  const mission = topic.mission;
+  const quiz = isTeacher
+    ? mission.quiz.map((item, index) => `
+        <div class="document-mission-item">
+          <strong>${index + 1}. ${escapeHtml(item.question)}</strong>
+          <div class="document-quiz-options">${item.options.map((option, optionIndex) => `
+            <label class="document-quiz-option ${optionIndex === item.correctIndex ? 'correct' : ''}">
+              ${optionIndex === item.correctIndex ? '✓ ' : ''}${escapeHtml(option)}
+              ${isTeacher ? `<button type="button" class="document-correct-answer" data-correct-answer="${escapeHtml(topic.id)}:${index}:${optionIndex}">${docT('markCorrect')}</button>` : ''}
+            </label>`).join('')}
+          </div>
+          ${item.sourceQuote ? `<p class="document-source-quote">${docT('sourceQuote')}: “${escapeHtml(item.sourceQuote)}”${item.sourcePage ? ` · ${docT('sourcePage')} ${item.sourcePage}` : ''}</p>` : ''}
+        </div>`).join('')
+    : mission.quiz.map((item, index) => `<div class="document-mission-item"><strong>${index + 1}. ${escapeHtml(item.question)}</strong><div class="document-quiz-options">${item.options.map((option) => `<span class="document-quiz-option">${escapeHtml(option)}</span>`).join('')}</div></div>`).join('');
+  const flashcards = mission.flashcards.map((card) => `
+    <div class="document-mission-item document-flashcard">
+      <strong>${escapeHtml(card.front)}</strong>
+      <p>${escapeHtml(card.back)}</p>
+      ${isTeacher && card.sourceQuote ? `<p class="document-source-quote">${docT('sourceQuote')}: “${escapeHtml(card.sourceQuote)}”${card.sourcePage ? ` · ${docT('sourcePage')} ${card.sourcePage}` : ''}</p>` : ''}
+    </div>`).join('');
+  const tasks = mission.tasks.map((task, index) => `<div class="document-mission-item"><strong>${index + 1}. ${escapeHtml(task.title)}</strong><p>${escapeHtml(task.description)}</p></div>`).join('');
+  return `
+    <details class="document-mission-details" ${isTeacher ? 'open' : ''}>
+      <summary>${docT('missionsAndQuizzes')} · ${docT('difficulty' + (mission.difficulty || 'medium').charAt(0).toUpperCase() + (mission.difficulty || 'medium').slice(1))}</summary>
+      <p class="document-outline-summary">${escapeHtml(mission.summary || '')}</p>
+      ${quiz}
+      ${flashcards}
+      ${tasks}
+    </details>
+  `;
+}
+
+function renderPublishDialog() {
+  const publish = state.documentPublish;
+  if (!publish.open) return '';
+  const groups = publish.groups;
+  return `
+    <div class="document-publish-backdrop" data-publish-backdrop>
+      <div class="panel document-publish-dialog" role="dialog" aria-modal="true" aria-labelledby="publishDialogTitle">
+        <div class="panel-head"><div><h3 id="publishDialogTitle">${docT('publishToGroup')}</h3><p class="muted">${docT('publishIntro')}</p></div><button class="secondary-btn" data-publish-close aria-label="${docT('publishClose')}">×</button></div>
+        ${publish.loading ? `<p class="muted">${docT('loadingCourses')}</p>` : ''}
+        ${!publish.loading && !groups.length ? `<p class="muted">${docT('publishNoGroups')}</p>` : ''}
+        ${!publish.loading && groups.length ? `
+          <label class="document-course-title">${docT('publishGroup')}
+            <select id="publishGroupSelect">${groups.map((group) => `<option value="${escapeHtml(group.id)}" ${state.documentPublish.selectedGroupId === group.id ? 'selected' : ''}>${escapeHtml(group.name)}</option>`).join('')}</select>
+          </label>
+          <label class="document-course-title">${docT('publishDeadline')}
+            <input type="date" id="publishDeadline" value="${escapeHtml(publish.deadlineAt || '')}">
+          </label>
+        ` : ''}
+        ${publish.error ? `<p class="document-error" role="alert">${documentErrorMessage(publish.error)}</p>` : ''}
+        ${!publish.loading && groups.length ? `<div class="document-topic-actions"><button class="secondary-btn" data-publish-close>${docT('publishClose')}</button><button class="primary-btn" id="confirmPublish">${docT('publishConfirm')}</button></div>` : ''}
+      </div>
+    </div>
+  `;
+}
+
+async function openPublishDialog() {
+  const upload = state.documentUpload;
+  const publish = state.documentPublish;
+  publish.open = true;
+  publish.loading = true;
+  publish.error = '';
+  render();
+  try {
+    const groups = await documentApi(`courses/${encodeURIComponent(upload.courseId)}/groups`);
+    publish.groups = groups;
+    if (!publish.selectedGroupId && groups.length) publish.selectedGroupId = groups[0].id;
+  } catch (error) {
+    publish.error = error.code || 'REQUEST_FAILED';
+  } finally {
+    publish.loading = false;
+    render();
+  }
+}
+
 function renderDocumentUploadPage() {
   if (state.documentMissionLoading) {
     return `<section class="panel document-mission-panel" role="status" aria-live="polite"><p class="muted">${docT('loadingMission')}</p></section>`;
@@ -2539,8 +3047,13 @@ function renderDocumentUploadPage() {
   }
   if (state.selectedMissionId && state.documentCourseDetails) return renderDocumentMissionPage();
   const upload = state.documentUpload;
+  const isTeacher = state.authUser?.role === 'teacher';
   const uploading = upload.status === 'uploading' || upload.status === 'processing';
   const draft = upload.draft;
+  const steps = isTeacher
+    ? ['reading', 'analyzing', 'awaiting_confirmation', 'generating', 'verifying', 'ready']
+    : ['reading', 'splitting', 'generating', 'ready'];
+  const stepClass = (step) => (step === upload.step ? 'current' : steps.indexOf(step) < steps.indexOf(upload.step) ? 'done' : '');
   return `
     <section class="panel document-upload-panel">
       <div class="panel-head"><div><h3>${docT('uploadTitle')}</h3><p class="muted">${docT('uploadIntro')}</p></div></div>
@@ -2550,11 +3063,12 @@ function renderDocumentUploadPage() {
           <div class="document-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${upload.progress}"><span style="width:${upload.progress}%"></span></div>
           <strong>${upload.progress}%</strong>
           <ol class="document-processing-steps">
-            ${['reading', 'splitting', 'generating', 'ready'].map((step) => `<li class="${step === upload.step ? 'current' : ['reading', 'splitting', 'generating', 'ready'].indexOf(step) < ['reading', 'splitting', 'generating', 'ready'].indexOf(upload.step) ? 'done' : ''}">${docT(step)}</li>`).join('')}
+            ${steps.map((step) => `<li class="${stepClass(step)}">${docT(step)}</li>`).join('')}
           </ol>
         </div>
       ` : ''}
       ${upload.status === 'error' ? `<p class="document-error" role="alert">${documentErrorMessage(upload.error)}</p><button class="secondary-btn" data-reset-document-upload>${docT('tryAgain')}</button>` : ''}
+      ${isTeacher && upload.status === 'awaiting_confirmation' && upload.outline ? renderOutlineConfirmation(upload) : ''}
       ${draft ? `
         <div class="document-preview">
           <div class="document-preview-heading"><div><span class="section-kicker">${docT('coursePreview')}</span><strong>${docT('missionsAndQuizzes', { count: draft.topics.length })}</strong></div></div>
@@ -2564,6 +3078,8 @@ function renderDocumentUploadPage() {
             <article class="document-draft-topic">
               <label for="topic-title-${escapeHtml(topic.id)}">${docT('topics')} ${topic.ordinal + 1}</label>
               <input id="topic-title-${escapeHtml(topic.id)}" value="${escapeHtml(topic.title)}" maxlength="120">
+              ${topic.flagged ? `<p class="document-flag-note" role="status">${docT('verifyFlagged')}</p>` : ''}
+              ${renderDraftMissionItems(topic, isTeacher)}
               <div class="document-topic-actions">
                 <button class="secondary-btn" data-rename-topic="${escapeHtml(topic.id)}">${docT('rename')}</button>
                 <button class="secondary-btn" data-regenerate-topic="${escapeHtml(topic.id)}" ${upload.regeneratingTopicId === topic.id ? 'disabled' : ''}>${upload.regeneratingTopicId === topic.id ? docT('generating') : docT('regenerate')}</button>
@@ -2572,10 +3088,15 @@ function renderDocumentUploadPage() {
             </article>
           `).join('')}</div>
           ${upload.error ? `<p class="document-error" role="alert">${upload.error === 'INVALID_COURSE_TITLE' ? docT('courseNameRequired') : documentErrorMessage(upload.error)}</p>` : ''}
-          <button class="primary-btn" id="saveDocumentCourse">${docT('saveCourse')}</button>
+          ${isTeacher
+            ? `<div class="document-publish-actions">
+                ${upload.documentPublishing ? `<p class="muted">${docT('publishing')}</p>` : ''}
+                <button class="secondary-btn" id="openPublishDialog">${docT('publishToGroup')}</button>
+              </div>`
+            : `<button class="primary-btn" id="saveDocumentCourse">${docT('saveCourse')}</button>`}
         </div>
       ` : ''}
-      ${!uploading && upload.status !== 'error' && !draft ? `
+      ${!uploading && upload.status !== 'error' && !draft && !upload.outline ? `
         <label class="document-dropzone" for="documentFileInput">
           <span class="document-drop-icon" aria-hidden="true">↑</span>
           <strong>${docT('dropTitle')}</strong>
@@ -2586,7 +3107,8 @@ function renderDocumentUploadPage() {
         ${upload.error ? `<p class="document-error" role="alert">${upload.error === 'UNSUPPORTED_FILE_TYPE' ? docT('invalidType') : upload.error === 'FILE_TOO_LARGE' ? docT('tooLarge') : documentErrorMessage(upload.error)}</p>` : ''}
       ` : ''}
     </section>
-    ${!draft && !uploading ? renderDocumentCourseCards() : ''}
+    ${renderPublishDialog()}
+    ${!draft && !uploading && !upload.outline ? renderDocumentCourseCards() : ''}
     ${renderDocumentReviewQueue()}
   `;
 }
@@ -2977,7 +3499,12 @@ function teacherEmptyPage(icon, title, body) {
 }
 
 function renderTeacherUpload() {
-  return teacherEmptyPage('⬆️', teacherT('uploadTitle'), `${teacherT('uploadEmpty')}<br>${teacherT('uploadComingSoon')}`);
+  // Reuse the full document pipeline UI (dropzone, progress, outline confirm,
+  // draft preview, publish) — no new design, same components and styles.
+  if (state.documentCoursesLoading && !state.documentUpload.draft && state.documentUpload.status === 'idle') {
+    return `<section class="panel"><div class="panel-head"><h3>${teacherT('uploadTitle')}</h3></div><p class="muted">${docT('loadingCourses')}</p></section>`;
+  }
+  return renderDocumentUploadPage();
 }
 
 function renderTeacherCourses() {
@@ -3218,6 +3745,60 @@ function attachEvents() {
       render();
     });
   });
+
+  document.getElementById('confirmOutline')?.addEventListener('click', () => void confirmOutline());
+  document.querySelectorAll('[data-outline-rename]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const topicId = button.dataset.outlineRename;
+      const input = document.getElementById(`outline-title-${topicId}`);
+      const title = input?.value?.trim();
+      if (!title || title.length < 2) return;
+      void applyOutlineOperation([{ op: 'rename', id: topicId, title }]);
+    });
+  });
+  document.querySelectorAll('[data-outline-move]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const [topicId, direction] = button.dataset.outlineMove.split(':');
+      outlineMove(topicId, Number.parseInt(direction, 10));
+    });
+  });
+  document.querySelectorAll('[data-outline-merge]').forEach((button) => {
+    button.addEventListener('click', () => outlineMerge(button.dataset.outlineMerge));
+  });
+  document.querySelectorAll('[data-outline-split]').forEach((button) => {
+    button.addEventListener('click', () => outlineSplit(button.dataset.outlineSplit));
+  });
+  document.querySelectorAll('[data-outline-delete]').forEach((button) => {
+    button.addEventListener('click', () => void applyOutlineOperation([{ op: 'delete', id: button.dataset.outlineDelete }]));
+  });
+  document.querySelectorAll('[data-outline-difficulty]').forEach((select) => {
+    select.addEventListener('change', () => void applyOutlineOperation([{ op: 'difficulty', id: select.dataset.outlineDifficulty, difficulty: select.value }]));
+  });
+
+  document.getElementById('openPublishDialog')?.addEventListener('click', () => void openPublishDialog());
+  document.querySelectorAll('[data-publish-close]').forEach((button) => {
+    button.addEventListener('click', () => { state.documentPublish.open = false; render(); });
+  });
+  document.querySelector('[data-publish-backdrop]')?.addEventListener('click', (event) => {
+    if (event.target.dataset && event.target.dataset.publishBackdrop !== undefined) { state.documentPublish.open = false; render(); }
+  });
+  document.getElementById('publishGroupSelect')?.addEventListener('change', (event) => { state.documentPublish.selectedGroupId = event.target.value; });
+  document.getElementById('publishDeadline')?.addEventListener('change', (event) => { state.documentPublish.deadlineAt = event.target.value; });
+  document.getElementById('confirmPublish')?.addEventListener('click', () => {
+    const groupId = state.documentPublish.selectedGroupId || (state.documentPublish.groups[0]?.id || '');
+    if (!groupId) return;
+    state.documentPublish.open = false;
+    void publishCourse(groupId, state.documentPublish.deadlineAt);
+  });
+
+  document.querySelectorAll('[data-correct-answer]').forEach((button) => {
+    button.addEventListener('click', (event) => {
+      event.preventDefault();
+      const [topicId, questionIndex, optionIndex] = button.dataset.correctAnswer.split(':');
+      void setCorrectAnswer(topicId, Number.parseInt(questionIndex, 10), Number.parseInt(optionIndex, 10));
+    });
+  });
+
   document.querySelectorAll('[data-open-document-upload]').forEach((button) => {
     button.addEventListener('click', () => {
       state.activeTab = 'Document Upload';

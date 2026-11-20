@@ -1,12 +1,15 @@
 import { randomUUID } from 'node:crypto';
 import express from 'express';
 import multer from 'multer';
+import { z } from 'zod';
 import { db } from '../db.js';
 import { requireAuth } from '../auth.js';
-import { extractDocumentText, getDocumentType } from '../services/extract.js';
+import { extractDocumentText, extractDocumentPages, getDocumentType } from '../services/extract.js';
 import { splitIntoTopics, splitSyllabusIntoWeeks } from '../services/topic-splitter.js';
 import { generateMission, missionSchema } from '../services/course-generator.js';
-import { canAccessCourse, enrollCourse } from '../services/course-access.js';
+import { analyzeOutline, buildTopicSource, parseOutlineJson } from '../services/outline-generator.js';
+import { verifyMission } from '../services/mission-verifier.js';
+import { canAccessCourse, enrollCourse, teacherGroupsFor } from '../services/course-access.js';
 import { MISSION_XP } from '../config/gamification.js';
 
 const router = express.Router();
@@ -31,6 +34,13 @@ function serializeTopic(topic, includeMission = true, includeAnswers = false) {
     deadlineAt: topic.deadline_at,
     generatedFromTitle: Boolean(topic.generated_from_title),
     completedAt: topic.completed_at,
+    difficulty: topic.difficulty || 'medium',
+    keyConcepts: topic.key_concepts_json ? JSON.parse(topic.key_concepts_json) : [],
+    definitions: topic.definitions_json ? JSON.parse(topic.definitions_json) : [],
+    sourcePages: topic.source_pages_json ? JSON.parse(topic.source_pages_json) : [],
+    sourcePage: topic.source_page || null,
+    sourceQuote: topic.source_quote || null,
+    flagged: Boolean(topic.flagged),
   };
   if (includeMission && topic.mission_id) {
     const quiz = JSON.parse(topic.quiz_json);
@@ -38,7 +48,7 @@ function serializeTopic(topic, includeMission = true, includeAnswers = false) {
       id: topic.mission_id,
       summary: topic.summary,
       difficulty: topic.difficulty,
-      xpReward: MISSION_XP[topic.difficulty],
+      xpReward: MISSION_XP[topic.difficulty] || 0,
       flashcards: JSON.parse(topic.flashcards_json),
       quiz: includeAnswers
         ? quiz
@@ -90,6 +100,107 @@ async function runWithConcurrency(items, limit, handler) {
   if (failure) throw failure;
 }
 
+// Stage 1 (Analyze). Teacher material path: read the document page by page, keep
+// the pages, and ask the LLM to produce a structured outline. The document then
+// waits in 'awaiting_confirmation' for the teacher to review/edit the outline.
+async function processTeacherDocument(documentId, courseId, buffer, extension) {
+  try {
+    updateDocumentProgress(documentId, 'processing', 5, 'reading');
+    const pages = await extractDocumentPages(extension, buffer);
+    const extractedText = pages.map((page) => page.text).join('\n\n');
+    db.prepare('UPDATE documents SET extracted_text = ?, pages_json = ? WHERE id = ?')
+      .run(extractedText, JSON.stringify(pages), documentId);
+    updateDocumentProgress(documentId, 'processing', 25, 'analyzing');
+    const outline = await analyzeOutline(pages, { chunkChars: process.env.LLM_CHUNK_CHARS });
+    // Store the analyzed outline; do NOT create topics yet. The teacher confirms
+    // (and may edit) the outline before Stage 2 generates missions.
+    db.prepare('UPDATE documents SET outline_json = ? WHERE id = ?').run(JSON.stringify(outline), documentId);
+    db.prepare('UPDATE courses SET title = ?, language = ? WHERE id = ?').run(outline.title, outline.language, courseId);
+    updateDocumentProgress(documentId, 'processing', 50, 'awaiting_confirmation');
+  } catch (error) {
+    console.error('Document analysis failed.', error);
+    updateDocumentProgress(documentId, 'failed', 100, 'failed', error.code || 'PROCESSING_FAILED');
+  }
+}
+
+// Stage 2 (Generate). Runs after the teacher confirms the outline. Creates topics
+// from the (possibly edited) outline, then in parallel with a concurrency limit
+// generates a mission per topic and runs a verification pass.
+async function generateCourseMissions(documentId, courseId) {
+  try {
+    const document = db.prepare('SELECT outline_json, pages_json FROM documents WHERE id = ?').get(documentId);
+    const outline = JSON.parse(document.outline_json);
+    const pages = JSON.parse(document.pages_json || '[]');
+    updateDocumentProgress(documentId, 'processing', 55, 'generating');
+    const saveTopics = db.transaction(() => {
+      db.prepare('DELETE FROM topics WHERE course_id = ?').run(courseId);
+      db.prepare('DELETE FROM missions').run();
+      const insertTopic = db.prepare(`
+        INSERT INTO topics (id, course_id, ordinal, title, source_text, status, key_concepts_json, definitions_json, source_pages_json, difficulty)
+        VALUES (?, ?, ?, ?, ?, 'locked', ?, ?, ?, ?)
+      `);
+      outline.topics.forEach((topic, index) => {
+        insertTopic.run(
+          randomUUID(),
+          courseId,
+          index,
+          topic.title,
+          buildTopicSource(pages, topic.sourcePages),
+          JSON.stringify(topic.keyConcepts || []),
+          JSON.stringify(topic.definitions || []),
+          JSON.stringify(topic.sourcePages || []),
+          topic.difficulty || 'medium',
+        );
+      });
+    });
+    saveTopics();
+    const topicRows = db.prepare('SELECT * FROM topics WHERE course_id = ? ORDER BY ordinal').all(courseId);
+    let completed = 0;
+    await runWithConcurrency(topicRows, concurrencyLimit, async (topic) => {
+      const sourcePages = JSON.parse(topic.source_pages_json || '[]');
+      const mission = await generateMission({
+        title: topic.title,
+        summary: '',
+        difficulty: topic.difficulty,
+        sourceText: topic.source_text,
+        keyConcepts: JSON.parse(topic.key_concepts_json || '[]'),
+        definitions: JSON.parse(topic.definitions_json || '[]'),
+        sourcePages,
+      });
+      const verified = await verifyMission({
+        title: topic.title,
+        sourceText: topic.source_text,
+        quiz: mission.quiz,
+        flashcards: mission.flashcards,
+      }, { model: process.env.LLM_MODEL });
+      const primaryPage = sourcePages[0] || null;
+      db.prepare('DELETE FROM missions WHERE topic_id = ?').run(topic.id);
+      db.prepare(`
+        INSERT INTO missions (id, topic_id, summary, difficulty, flashcards_json, quiz_json, tasks_json)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+      `).run(
+        randomUUID(),
+        topic.id,
+        mission.summary,
+        mission.difficulty,
+        JSON.stringify(verified.flashcards),
+        JSON.stringify(verified.quiz),
+        JSON.stringify(mission.tasks),
+      );
+      db.prepare('UPDATE topics SET source_page = ?, source_quote = ?, flagged = ? WHERE id = ?')
+        .run(primaryPage, verified.quiz[0]?.sourceQuote || null, verified.dropped.questionIndexes.length ? 1 : 0, topic.id);
+      completed += 1;
+      updateDocumentProgress(documentId, 'processing', 55 + Math.floor((completed / topicRows.length) * 40), 'verifying');
+    });
+    updateDocumentProgress(documentId, 'ready', 100, 'ready');
+    db.prepare('UPDATE courses SET status = ? WHERE id = ?').run('ready', courseId);
+  } catch (error) {
+    console.error('Course generation failed.', error);
+    updateDocumentProgress(documentId, 'failed', 100, 'failed', error.code || 'PROCESSING_FAILED');
+  }
+}
+
+// Student path (unchanged behavior): read, split, generate, ready.
 async function processDocument(documentId, courseId, buffer, extension, mode) {
   try {
     updateDocumentProgress(documentId, 'processing', 8, 'reading');
@@ -177,7 +288,11 @@ router.post('/documents/upload', upload.single('file'), (req, res, next) => {
       `).run(courseId, documentId, req.userId, title, now);
     });
     insert();
-    void processDocument(documentId, courseId, file.buffer, extension, mode);
+    if (req.user.role === 'teacher' && mode === 'material') {
+      void processTeacherDocument(documentId, courseId, file.buffer, extension);
+    } else {
+      void processDocument(documentId, courseId, file.buffer, extension, mode);
+    }
     return res.status(202).json({ documentId, courseId });
   } catch (error) {
     return next(error);
@@ -185,10 +300,110 @@ router.post('/documents/upload', upload.single('file'), (req, res, next) => {
 });
 
 router.get('/documents/:documentId', (req, res) => {
-  const document = db.prepare('SELECT id, status, progress, progress_step, error_code, mode FROM documents WHERE id = ? AND user_id = ?').get(req.params.documentId, req.userId);
+  const document = db.prepare('SELECT id, status, progress, progress_step, error_code, mode, outline_json FROM documents WHERE id = ? AND user_id = ?').get(req.params.documentId, req.userId);
   if (!document) return res.status(404).json({ error: 'DOCUMENT_NOT_FOUND' });
   const course = db.prepare('SELECT id, title FROM courses WHERE document_id = ? AND user_id = ?').get(document.id, req.userId);
-  return res.json({ ...document, course: course ? { ...course, topics: courseTopics(course.id, req.userId, true, req.user.role === 'teacher') } : null });
+  const outline = isAwaitingConfirmation(document) ? JSON.parse(document.outline_json) : null;
+  return res.json({ ...document, outline, course: course ? { ...course, topics: courseTopics(course.id, req.userId, true, req.user.role === 'teacher') } : null });
+});
+
+// Outline editing (rename / delete / merge / split / reorder / difficulty) before
+// the teacher confirms. Applies to the stored outline and returns the updated one.
+function isAwaitingConfirmation(document) {
+  return document && document.progress_step === 'awaiting_confirmation' && Boolean(document.outline_json);
+}
+
+router.patch('/documents/:documentId/outline', express.json(), (req, res) => {
+  const document = db.prepare('SELECT id, status, outline_json, progress_step FROM documents WHERE id = ? AND user_id = ?').get(req.params.documentId, req.userId);
+  if (!document) return res.status(404).json({ error: 'DOCUMENT_NOT_FOUND' });
+  if (!isAwaitingConfirmation(document)) return res.status(409).json({ error: 'OUTLINE_NOT_READY' });
+  const operations = Array.isArray(req.body?.operations) ? req.body.operations : [];
+  if (!operations.length) return res.status(400).json({ error: 'NO_OPERATIONS' });
+  const outline = JSON.parse(document.outline_json);
+  const apply = (op) => {
+    const idx = (id) => outline.topics.findIndex((topic) => topic.id === id);
+    switch (op.op) {
+      case 'rename': {
+        const i = idx(op.id); if (i < 0) return;
+        const title = String(op.title || '').trim().slice(0, 140);
+        if (title.length < 2) return;
+        outline.topics[i].title = title;
+        break;
+      }
+      case 'difficulty': {
+        const i = idx(op.id); if (i < 0) return;
+        if (['easy', 'medium', 'hard'].includes(op.difficulty)) outline.topics[i].difficulty = op.difficulty;
+        break;
+      }
+      case 'delete': {
+        const i = idx(op.id);
+        if (i < 0 || outline.topics.length <= 1) return;
+        outline.topics.splice(i, 1);
+        break;
+      }
+      case 'move': {
+        const from = idx(op.id); const to = Number.parseInt(op.to, 10);
+        if (from < 0 || Number.isNaN(to) || to < 0 || to >= outline.topics.length) return;
+        const [moved] = outline.topics.splice(from, 1);
+        outline.topics.splice(to, 0, moved);
+        break;
+      }
+      case 'merge': {
+        const first = idx(op.a); const second = idx(op.b);
+        if (first < 0 || second < 0) return;
+        const [removed] = outline.topics.splice(second, 1);
+        const target = outline.topics[first];
+        target.title = String(op.title || target.title).trim().slice(0, 140) || target.title;
+        target.summary = [target.summary, removed.summary].filter(Boolean).join(' ').slice(0, 800);
+        target.keyConcepts = [...new Set([...(target.keyConcepts || []), ...(removed.keyConcepts || [])])].slice(0, 12);
+        target.definitions = [...new Set([...(target.definitions || []), ...(removed.definitions || [])])].slice(0, 12);
+        target.sourcePages = [...new Set([...(target.sourcePages || []), ...(removed.sourcePages || [])])].sort((a, b) => a - b).slice(0, 50);
+        break;
+      }
+      case 'split': {
+        const i = idx(op.id); if (i < 0) return;
+        const parts = Array.isArray(op.parts) ? op.parts : [];
+        if (parts.length < 2) return;
+        const original = outline.topics[i];
+        const newTopics = parts.slice(0, 6).map((part, partIndex) => ({
+          id: `${original.id}-${partIndex + 1}`.slice(0, 80),
+          title: String(part.title || '').trim().slice(0, 140) || `Part ${partIndex + 1}`,
+          summary: String(part.summary || '').trim().slice(0, 800) || original.summary,
+          keyConcepts: (part.keyConcepts || original.keyConcepts || []).slice(0, 12),
+          definitions: (part.definitions || original.definitions || []).slice(0, 12),
+          difficulty: ['easy', 'medium', 'hard'].includes(part.difficulty) ? part.difficulty : original.difficulty,
+          sourcePages: (part.sourcePages || original.sourcePages || []).slice(0, 50),
+        }));
+        outline.topics.splice(i, 1, ...newTopics);
+        break;
+      }
+      default:
+        break;
+    }
+  };
+  operations.forEach(apply);
+  const parsed = parseOutlineJson(outline);
+  db.prepare('UPDATE documents SET outline_json = ? WHERE id = ?').run(JSON.stringify(parsed), document.id);
+  return res.json({ outline: parsed });
+});
+
+// Confirm the (edited) outline -> kick off Stage 2 generation + verification.
+router.post('/courses/:courseId/confirm', (req, res) => {
+  const course = getOwnedCourse(req.userId, req.params.courseId);
+  if (!course || req.user.role !== 'teacher') return res.status(404).json({ error: 'COURSE_NOT_FOUND' });
+  const document = db.prepare('SELECT id, status, progress_step, outline_json FROM documents WHERE id = ? AND user_id = ?').get(course.document_id, req.userId);
+  if (!document || !isAwaitingConfirmation(document)) return res.status(409).json({ error: 'OUTLINE_NOT_READY' });
+  db.prepare('UPDATE documents SET status = ?, progress = 52, progress_step = ?, error_code = NULL WHERE id = ?')
+    .run('processing', 'generating', document.id);
+  void generateCourseMissions(document.id, course.id);
+  return res.status(202).json({ ok: true, documentId: document.id });
+});
+
+// A teacher's own groups (for the publish step).
+router.get('/courses/:courseId/groups', (req, res) => {
+  const course = getOwnedCourse(req.userId, req.params.courseId);
+  if (!course) return res.status(404).json({ error: 'COURSE_NOT_FOUND' });
+  return res.json(teacherGroupsFor(req.userId));
 });
 
 router.get('/courses', (req, res) => {
@@ -337,17 +552,23 @@ router.post('/courses/:courseId/publish', (req, res) => {
   const groupId = typeof req.body?.groupId === 'string' ? req.body.groupId : '';
   const group = db.prepare('SELECT id FROM groups WHERE id = ? AND teacher_id = ?').get(groupId, req.userId);
   if (!group) return res.status(404).json({ error: 'GROUP_NOT_FOUND' });
+  const deadlineRaw = req.body?.deadlineAt;
+  const hasDeadline = Boolean(deadlineRaw && !Number.isNaN(Date.parse(deadlineRaw)));
+  const deadlineAt = hasDeadline ? new Date(deadlineRaw).toISOString() : null;
   const members = db.prepare('SELECT user_id FROM group_members WHERE group_id = ?').all(groupId);
   const publishedAt = new Date().toISOString();
   const publish = db.transaction(() => {
     db.prepare(`
-      UPDATE courses SET visibility = 'group', group_id = ?, published_at = ?
+      UPDATE courses SET visibility = 'group', group_id = ?, published_at = ?, deadline_at = ?
       WHERE id = ? AND user_id = ?
-    `).run(groupId, publishedAt, course.id, req.userId);
+    `).run(groupId, publishedAt, deadlineAt, course.id, req.userId);
+    if (hasDeadline) {
+      db.prepare('UPDATE topics SET deadline_at = ? WHERE course_id = ?').run(deadlineAt, course.id);
+    }
     for (const member of members) enrollCourse(member.user_id, course.id);
   });
   publish();
-  return res.json({ id: course.id, groupId, publishedAt, status: 'ready' });
+  return res.json({ id: course.id, groupId, deadlineAt, publishedAt, status: 'ready' });
 });
 
 const editableMissionSchema = missionSchema;
@@ -375,6 +596,82 @@ router.patch('/courses/:courseId/topics/:topicId/mission', (req, res) => {
   db.prepare('UPDATE topics SET title = ? WHERE id = ? AND course_id = ?')
     .run(parsed.data.title, req.params.topicId, course.id);
   return res.json({ topic: courseTopics(course.id, req.userId, true, true).find((topic) => topic.id === req.params.topicId) });
+});
+
+const regenerateItemSchema = z.object({
+  kind: z.enum(['title', 'summary', 'flashcard', 'quiz', 'task']),
+  index: z.number().int().min(0).optional(),
+}).strict();
+router.post('/courses/:courseId/topics/:topicId/regenerate-item', async (req, res, next) => {
+  if (req.user.role !== 'teacher') return res.status(403).json({ error: 'FORBIDDEN' });
+  const course = getOwnedCourse(req.userId, req.params.courseId);
+  if (!course || course.published_at) return res.status(404).json({ error: 'COURSE_NOT_EDITABLE' });
+  const topic = db.prepare('SELECT * FROM topics WHERE id = ? AND course_id = ?').get(req.params.topicId, course.id);
+  const existing = db.prepare('SELECT * FROM missions WHERE topic_id = ?').get(req.params.topicId);
+  if (!topic || !existing) return res.status(404).json({ error: 'MISSION_ITEM_NOT_FOUND' });
+  const parsed = regenerateItemSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'INVALID_MISSION_ITEM' });
+  const { kind, index = 0 } = parsed.data;
+  const mode = db.prepare('SELECT mode FROM documents WHERE id = ?').get(course.document_id)?.mode;
+  try {
+    const sourcePages = topic.source_pages_json ? JSON.parse(topic.source_pages_json) : [];
+    const generated = await generateMission({
+      title: topic.title,
+      summary: existing.summary || '',
+      difficulty: topic.difficulty || 'medium',
+      sourceText: topic.source_text,
+      keyConcepts: topic.key_concepts_json ? JSON.parse(topic.key_concepts_json) : [],
+      definitions: topic.definitions_json ? JSON.parse(topic.definitions_json) : [],
+      sourcePages,
+    }, { generatedFromTitle: mode === 'syllabus' && Boolean(topic.generated_from_title) });
+    const fields = {
+      summary: existing.summary,
+      flashcards: JSON.parse(existing.flashcards_json),
+      quiz: JSON.parse(existing.quiz_json),
+      tasks: JSON.parse(existing.tasks_json),
+    };
+    if (kind === 'title') {
+      db.prepare('UPDATE topics SET title = ? WHERE id = ?').run(generated.title, topic.id);
+    } else if (kind === 'summary') {
+      fields.summary = generated.summary;
+    } else {
+      const field = kind === 'flashcard' ? 'flashcards' : kind === 'quiz' ? 'quiz' : 'tasks';
+      if (!fields[field][index] || !generated[field][index]) return res.status(422).json({ error: 'MISSION_ITEM_NOT_GENERATED' });
+      fields[field][index] = generated[field][index];
+    }
+    db.prepare(`
+      UPDATE missions SET summary = ?, flashcards_json = ?, quiz_json = ?, tasks_json = ?
+      WHERE topic_id = ?
+    `).run(fields.summary, JSON.stringify(fields.flashcards), JSON.stringify(fields.quiz), JSON.stringify(fields.tasks), topic.id);
+    return res.json({ topic: courseTopics(course.id, req.userId, true, true).find((item) => item.id === topic.id) });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+const deleteItemSchema = z.object({
+  kind: z.enum(['flashcard', 'task', 'quiz']),
+  index: z.coerce.number().int().min(0),
+}).strict();
+router.delete('/courses/:courseId/topics/:topicId/mission-items/:kind/:index', (req, res) => {
+  if (req.user.role !== 'teacher') return res.status(403).json({ error: 'FORBIDDEN' });
+  const course = getOwnedCourse(req.userId, req.params.courseId);
+  if (!course || course.published_at) return res.status(404).json({ error: 'COURSE_NOT_EDITABLE' });
+  const topic = db.prepare('SELECT id FROM topics WHERE id = ? AND course_id = ?').get(req.params.topicId, course.id);
+  const mission = db.prepare('SELECT flashcards_json, quiz_json, tasks_json FROM missions WHERE topic_id = ?').get(req.params.topicId);
+  if (!topic || !mission) return res.status(404).json({ error: 'MISSION_ITEM_NOT_FOUND' });
+  const parsed = deleteItemSchema.safeParse({ kind: req.params.kind, index: req.params.index });
+  if (!parsed.success) return res.status(400).json({ error: 'INVALID_MISSION_ITEM' });
+  if (parsed.data.kind === 'quiz') return res.status(409).json({ error: 'QUIZ_REQUIRES_FIVE_QUESTIONS' });
+  const field = parsed.data.kind === 'flashcard' ? 'flashcards' : 'tasks';
+  const values = JSON.parse(mission[`${field}_json`]);
+  const minimum = field === 'flashcards' ? 1 : 2;
+  if (!values[parsed.data.index]) return res.status(404).json({ error: 'MISSION_ITEM_NOT_FOUND' });
+  if (values.length <= minimum) return res.status(409).json({ error: 'MINIMUM_MISSION_ITEMS' });
+  values.splice(parsed.data.index, 1);
+  db.prepare(`UPDATE missions SET ${field}_json = ? WHERE topic_id = ?`)
+    .run(JSON.stringify(values), topic.id);
+  return res.json({ topic: courseTopics(course.id, req.userId, true, true).find((item) => item.id === topic.id) });
 });
 
 router.delete('/documents/:documentId', (req, res) => {

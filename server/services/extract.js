@@ -38,40 +38,71 @@ async function extractPptx(buffer) {
     .map((name) => ({ name, match: name.match(/^ppt\/slides\/slide(\d+)\.xml$/) }))
     .filter((entry) => entry.match)
     .sort((left, right) => Number(left.match[1]) - Number(right.match[1]));
-  const paragraphs = [];
-  for (const slide of slides) {
-    const xml = await archive.file(slide.name).async('string');
+  const pages = [];
+  slides.forEach((slide, slideIndex) => {
+    const nodes = [];
+    // Text is read lazily below; keep slide number as the page number.
+    pages.push({ number: slideIndex + 1, _xml: slide.name });
+  });
+  // Resolve text (JSZip is async).
+  const resolved = [];
+  for (const page of pages) {
+    const xml = await archive.file(page._xml).async('string');
     const nodes = [];
     collectTextNodes(xmlParser.parse(xml), nodes);
-    if (nodes.length) paragraphs.push(nodes.join(' '));
+    const text = nodes.join(' ').trim();
+    if (text) resolved.push({ number: page.number, text });
   }
-  return paragraphs.join('\n\n');
+  return resolved;
 }
 
-export async function extractDocumentText(extension, buffer) {
-  let text;
+async function extractPdfPages(buffer) {
+  // pdf-parse does not expose per-page text through its public API, so we fall
+  // back to a single logical page when page breaks are unavailable. Page numbers
+  // are still preserved as 1 for attribution; the document is understood as a
+  // whole for outline purposes.
+  const result = await pdfParse(buffer);
+  const text = String(result.text || '').replace(/\u0000/g, '');
+  return text.trim().length ? [{ number: 1, text: text.trim() }] : [];
+}
+
+async function extractDocxPages(buffer) {
+  const result = await mammoth.extractRawText({ buffer });
+  const text = String(result.value || '').replace(/\u0000/g, '');
+  return text.trim().length ? [{ number: 1, text: text.trim() }] : [];
+}
+
+export async function extractDocumentPages(extension, buffer) {
+  let pages = [];
   if (extension === 'pdf') {
-    const result = await pdfParse(buffer);
-    text = result.text;
+    pages = await extractPdfPages(buffer);
   } else if (extension === 'docx') {
-    const result = await mammoth.extractRawText({ buffer });
-    text = result.value;
+    pages = await extractDocxPages(buffer);
   } else if (extension === 'pptx') {
-    text = await extractPptx(buffer);
+    pages = await extractPptx(buffer);
   } else {
     try {
-      text = new TextDecoder('utf-8', { fatal: true }).decode(buffer);
+      const text = new TextDecoder('utf-8', { fatal: true }).decode(buffer);
+      const normalized = text.replace(/\u0000/g, '').replace(/\r\n?/g, '\n').trim();
+      pages = normalized.length ? [{ number: 1, text: normalized }] : [];
     } catch {
       throw Object.assign(new Error('The text file is not valid UTF-8.'), { code: 'INVALID_FILE_CONTENT', status: 400 });
     }
   }
-
-  const normalized = String(text || '').replace(/\u0000/g, '').replace(/\r\n?/g, '\n').trim();
-  if (normalized.length < 40) {
+  if (!pages.length || pages.reduce((sum, page) => sum + page.text.length, 0) < 40) {
     throw Object.assign(
-      new Error(extension === 'pdf' ? 'No selectable text was found in the PDF.' : 'The document contains too little readable text.'),
+      new Error(extension === 'pdf' ? 'No selectable text was found in the PDF. It may be scanned.' : 'The document contains too little readable text.'),
       { code: extension === 'pdf' ? 'PDF_NO_TEXT' : 'DOCUMENT_NO_TEXT', status: 422 },
     );
   }
-  return normalized;
+  return pages;
+}
+
+export function pagesToText(pages) {
+  return pages.map((page) => `--- Page ${page.number} ---\n${page.text}`).join('\n\n');
+}
+
+export async function extractDocumentText(extension, buffer) {
+  const pages = await extractDocumentPages(extension, buffer);
+  return pagesToText(pages);
 }

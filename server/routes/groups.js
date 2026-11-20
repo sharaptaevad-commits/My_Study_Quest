@@ -28,11 +28,17 @@ router.get('/groups', requireAuth, (req, res) => {
   const groups = req.user.role === 'teacher'
     ? db.prepare('SELECT id, name, join_code, leaderboard_enabled, created_at FROM groups WHERE teacher_id = ? ORDER BY created_at DESC').all(req.user.id)
     : db.prepare(`
-      SELECT g.id, g.name, g.join_code, g.leaderboard_enabled, g.created_at
+      SELECT g.id, g.name, g.leaderboard_enabled, g.created_at
       FROM groups g JOIN group_members gm ON gm.group_id = g.id
       WHERE gm.user_id = ? ORDER BY gm.joined_at DESC
     `).all(req.user.id);
-  return res.json(groups.map((group) => ({ ...group, leaderboard_enabled: Boolean(group.leaderboard_enabled) })));
+  return res.json(groups.map((group) => ({
+    id: group.id,
+    name: group.name,
+    ...(req.user.role === 'teacher' ? { joinCode: group.join_code } : {}),
+    leaderboardEnabled: Boolean(group.leaderboard_enabled),
+    createdAt: group.created_at,
+  })));
 });
 
 router.post('/groups', requireAuth, requireRole('teacher'), (req, res) => {
@@ -164,7 +170,7 @@ router.get('/groups/:groupId/results', requireAuth, requireRole('teacher'), (req
         totalMissions: progress.total,
         progressPercent: progress.total ? Math.round((progress.completed || 0) * 100 / progress.total) : 0,
         averageQuizScore: average === null ? null : Number(average.toFixed(2)),
-        averageXp: xp,
+        xpEarned: xp,
         topics: topicStates,
       };
     });
@@ -183,7 +189,10 @@ router.get('/groups/:groupId/results', requireAuth, requireRole('teacher'), (req
       averageScore: topic.averageScore === null ? null : Number(topic.averageScore.toFixed(2)),
       attempts: topic.attempts,
     }));
-    return { id: course.id, title: course.title, students, weakestTopics };
+    const averageXp = students.length
+      ? Math.round(students.reduce((total, student) => total + student.xpEarned, 0) / students.length)
+      : 0;
+    return { id: course.id, title: course.title, averageXp, students, weakestTopics };
   });
   return res.json({ groupId: group.id, courses: courseResults });
 });

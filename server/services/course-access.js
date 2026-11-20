@@ -36,6 +36,22 @@ export function userOwnsCourse(userId, courseId) {
   return Boolean(db.prepare('SELECT 1 FROM courses WHERE id = ? AND user_id = ?').get(courseId, userId));
 }
 
+export function teacherGroupsFor(teacherId) {
+  return db.prepare(`
+    SELECT g.id, g.name, g.join_code AS joinCode, g.leaderboard_enabled AS leaderboardEnabled, g.created_at,
+      (SELECT COUNT(*) FROM group_members m WHERE m.group_id = g.id) AS memberCount
+    FROM groups g
+    WHERE g.teacher_id = ?
+    ORDER BY g.created_at DESC
+  `).all(teacherId).map((group) => ({
+    id: group.id,
+    name: group.name,
+    joinCode: group.joinCode,
+    leaderboardEnabled: Boolean(group.leaderboardEnabled),
+    memberCount: group.memberCount,
+  }));
+}
+
 export function createGroupJoinCode() {
   const alphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
   const bytes = Buffer.from(randomUUID().replace(/-/g, ''), 'hex');

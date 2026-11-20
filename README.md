@@ -65,6 +65,7 @@ The optional Node.js backend supports private document uploads, course generatio
 - `LLM_BASE_URL`: API base URL (default `https://api.openai.com/v1`).
 - `LLM_MODEL`: model name (default `gpt-4o-mini`).
 - `LLM_CONCURRENCY`: concurrent topic generations, from 1 to 5 (default `2`).
+- `LLM_CHUNK_CHARS`: per-chunk character budget for the Stage-1 outline analysis of long documents (default `9000`).
 - `XP_PER_LEVEL`: total XP threshold multiplier for levels (default `500`).
 - `DAILY_MISSION_XP_CAP`: maximum XP from one mission in one UTC day (default `150`).
 - Focus Mode: each completed 25-minute focus session awards `10` XP (constant `FOCUS_XP_PER_SESSION`) up to `8` sessions per UTC day (constant `FOCUS_SESSIONS_PER_DAY`).
@@ -72,3 +73,39 @@ The optional Node.js backend supports private document uploads, course generatio
 The service validates generated mission JSON with Zod and retries once if the response is invalid. The prompt constrains generation to the uploaded text. Upload status is polled through `/api/documents/:documentId`; the browser never receives provider credentials or quiz answer keys. Mission completion accepts answers only, then calculates and stores XP on the server. Quiz bonuses are capped per mission per day; mission base XP is awarded once.
 
 Run `npm.cmd test` for the gamification, mission-schema, course-progress, and topic-splitting tests. The anonymous cookie is intended for this local demo; add real authentication and production hardening before deploying to multiple users.
+
+## Teacher two-stage document pipeline
+
+Teachers upload course material and build a publishable course in two explicit stages. The document is **read and understood first**, then content is generated only from it. The teacher confirms the outline before any mission content is generated, and can edit, verify, and publish.
+
+### Stage 1 — Analyze
+
+1. The teacher uploads a PDF/DOCX/PPTX/TXT (max 10 MB) on the **Upload Material** page. Text is extracted per page/slide and page numbers are kept. Scanned PDFs with no selectable text are rejected with a clear error (`PDF_NO_TEXT`).
+2. The document is sent to the LLM (server-side only) to produce a structured **outline** in strict JSON: `title`, `language`, and `topics[{id, title, summary, keyConcepts[], definitions[], difficulty, sourcePages[]}]`. For long documents the pages are summarized chunk by chunk (map) and then merged into a single outline (reduce).
+3. The document stops in a **waiting-for-confirmation** state (`progress_step = awaiting_confirmation`) and the outline is shown to the teacher as an **editable draft**: rename, delete, merge, split, reorder, and change difficulty. The teacher presses **Confirm outline**.
+
+### Stage 2 — Generate
+
+Only after confirmation, a mission is generated **per topic** (in parallel, capped by `LLM_CONCURRENCY`): a summary, flashcards, a 5-question quiz, and 2–3 practical tasks, using **only the document content**. Every quiz question and flashcard carries a `sourcePage` and a short `sourceQuote` (under 20 words) copied from the document.
+
+- All LLM output is validated with Zod and retried once on invalid output (`INVALID_LLM_OUTPUT`).
+- A **verification pass** (a second LLM call) checks each question and flashcard against its source quote and the topic text; items whose answer is not supported by the document are dropped and the topic is flagged.
+- The result is saved as a **draft** course. The teacher can edit text, change the correct answer, delete or regenerate any item, and see the source quote next to each question.
+- The teacher then chooses a **group** and an optional **deadline** and **Publish**s. Only published courses are visible to students.
+
+Processing progress is surfaced to the browser by polling `GET /api/documents/:documentId`, which reports the current step: `reading → analyzing → awaiting_confirmation → generating → verifying → ready` (students see `reading → splitting → generating → ready`).
+
+### Teacher pipeline endpoints
+
+All under `apiBaseUrl`, teacher role required where noted:
+
+- `POST /api/documents/upload` (multipart `file`, `mode=material`) → `202 {documentId, courseId}`; kicks off Stage 1.
+- `GET /api/documents/:documentId` → status, `progress`, `progress_step`, and `outline` while awaiting confirmation.
+- `PATCH /api/documents/:documentId/outline` (teacher) with `{operations:[…]}` where each operation is one of `rename`, `difficulty`, `delete`, `move`, `merge`, `split` → updated `outline`.
+- `POST /api/courses/:courseId/confirm` (teacher) → `202`; runs Stage 2 (generate + verify) in the background.
+- `GET /api/courses/:courseId/groups` (teacher) → the teacher's own groups for the publish step.
+- `POST /api/courses/:courseId/publish` (teacher) with `{groupId, deadlineAt?}` → publishes to the group; only then is the course visible to group members.
+- `PATCH /api/courses/:courseId/topics/:topicId/mission` (teacher) → edit a whole mission (including correct answers).
+- `POST /api/courses/:courseId/topics/:topicId/regenerate-item` (teacher) with `{kind, index?}` → regenerate one item.
+
+The verification and outline steps are unit-tested with a mocked LLM (`globalThis.fetch`) in `tests/outline-generator.test.js`, `tests/mission-verifier.test.js`, and `tests/course-generator.test.js`.

@@ -1,18 +1,37 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { generateMission, parseMissionJson } from '../server/services/course-generator.js';
+import { generateMission, parseMissionJson, missionSchema } from '../server/services/course-generator.js';
+
+function validTopic() {
+  return {
+    title: 'Topic title',
+    summary: '',
+    difficulty: 'medium',
+    sourceText: 'A sufficiently long source document body text for grounding the mission.',
+    keyConcepts: ['a concept'],
+    definitions: ['term: meaning'],
+    sourcePages: [1],
+  };
+}
 
 function validMission() {
   return {
     title: 'Topic title',
     summary: 'A concise summary based only on the source text.',
     difficulty: 'medium',
-    flashcards: [{ front: 'What is a concept?', back: 'A concept described in the supplied text.' }],
+    flashcards: [{
+      front: 'What is a concept?',
+      back: 'A concept described in the supplied text.',
+      sourcePage: 1,
+      sourceQuote: 'concept described in the supplied text',
+    }],
     quiz: Array.from({ length: 5 }, (_, index) => ({
       question: `Question ${index + 1}?`,
       options: ['A', 'B', 'C', 'D'],
       correctIndex: 0,
       explanation: 'The source text states this.',
+      sourcePage: 1,
+      sourceQuote: 'a sufficiently long source document',
     })),
     tasks: [
       { title: 'Task one', description: 'Apply the described idea.' },
@@ -21,7 +40,7 @@ function validMission() {
   };
 }
 
-test('mission JSON accepts the required strict mission shape', () => {
+test('mission JSON accepts the required strict mission shape with source citations', () => {
   assert.deepEqual(parseMissionJson(JSON.stringify(validMission())), validMission());
 });
 
@@ -30,6 +49,13 @@ test('mission JSON rejects extra fields and quizzes without exactly five questio
   assert.throws(() => parseMissionJson(JSON.stringify(extraField)));
   const shortQuiz = { ...validMission(), quiz: validMission().quiz.slice(0, 4) };
   assert.throws(() => parseMissionJson(JSON.stringify(shortQuiz)));
+});
+
+test('mission JSON rejects a source quote longer than 20 words', () => {
+  const longQuote = Array.from({ length: 25 }, (_, i) => `word${i}`).join(' ');
+  const bad = { ...validMission(), quiz: validMission().quiz.map((item) => ({ ...item, sourceQuote: longQuote })) };
+  // Each quiz item's sourceQuote must be short; 25 words exceeds the 20-word intent.
+  assert.throws(() => missionSchema.parse(bad));
 });
 
 test('malformed JSON is rejected rather than returned as usable mission data', () => {
@@ -52,7 +78,7 @@ test('mission generation retries once when the first response fails schema valid
     });
   };
   try {
-    const result = await generateMission('A sufficiently long source document.', 'Topic');
+    const result = await generateMission(validTopic());
     assert.equal(result.title, 'Topic title');
     assert.equal(calls, 2);
   } finally {
@@ -78,9 +104,34 @@ test('title-only syllabus generation is instructed to produce non-factual study 
     });
   };
   try {
-    await generateMission('Week 3: Recursion', 'Recursion', { generatedFromTitle: true });
+    await generateMission({ title: 'Recursion', summary: '', difficulty: 'medium', sourceText: 'Week 3: Recursion', keyConcepts: [], definitions: [], sourcePages: [1] }, { generatedFromTitle: true });
     assert.match(systemPrompt, /source contains only a syllabus topic title/i);
     assert.match(systemPrompt, /generic study\/practice assignments/i);
+  } finally {
+    globalThis.fetch = previousFetch;
+    if (previousApiKey === undefined) delete process.env.LLM_API_KEY;
+    else process.env.LLM_API_KEY = previousApiKey;
+  }
+});
+
+test('mission generation instructs source page and short source quote citations', async () => {
+  const previousApiKey = process.env.LLM_API_KEY;
+  const previousFetch = globalThis.fetch;
+  let systemPrompt = '';
+  process.env.LLM_API_KEY = 'test-key';
+  globalThis.fetch = async (_url, options) => {
+    const request = JSON.parse(options.body);
+    systemPrompt = request.messages[0].content;
+    return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(validMission()) } }] }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  };
+  try {
+    await generateMission({ title: 'Topic', summary: '', difficulty: 'medium', sourceText: 'Body text.', keyConcepts: [], definitions: [], sourcePages: [2, 3] });
+    assert.match(systemPrompt, /sourcePage/i);
+    assert.match(systemPrompt, /under 20 words/i);
+    assert.match(systemPrompt, /2, 3/);
   } finally {
     globalThis.fetch = previousFetch;
     if (previousApiKey === undefined) delete process.env.LLM_API_KEY;
