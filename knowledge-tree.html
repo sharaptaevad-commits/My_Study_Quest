@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eef2ff">
+  <title>Knowledge Tree | Semester Quest</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #192a48;
+      --muted: #657692;
+      --line: #dce4f3;
+      --blue: #596de0;
+      --blue-dark: #314a82;
+      --mint: #61b99d;
+      --gold: #c18b33;
+      --paper: #f4f6ff;
+      --white: #ffffff;
+      font-family: "Aptos", "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 78% 12%, rgba(199, 207, 255, .38), transparent 34rem),
+        linear-gradient(145deg, #f4f6ff, #eaf1fb 64%, #f4f7ff);
+    }
+
+    button { font: inherit; }
+
+    .page {
+      width: min(1100px, 100%);
+      margin: 0 auto;
+      padding: 34px 26px 46px;
+    }
+
+    .masthead {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 18px;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: #6879bd;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 27px;
+      line-height: 1.2;
+      font-weight: 760;
+    }
+
+    .stage-readout {
+      flex: 0 0 auto;
+      padding: 9px 12px;
+      border: 1px solid rgba(88, 109, 222, .17);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, .72);
+      color: #5368b6;
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .tree-tool {
+      overflow: hidden;
+      border: 1px solid rgba(121, 143, 195, .2);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, .48);
+      box-shadow: 0 16px 45px rgba(47, 68, 111, .08);
+    }
+
+    .canvas-wrap {
+      position: relative;
+      height: clamp(340px, 52vw, 530px);
+      min-height: 340px;
+      overflow: hidden;
+      background: transparent;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: transparent;
+    }
+
+    .canvas-caption {
+      position: absolute;
+      top: 18px;
+      left: 20px;
+      max-width: min(310px, calc(100% - 40px));
+      pointer-events: none;
+    }
+
+    .canvas-caption strong {
+      display: block;
+      color: #354969;
+      font-size: 13px;
+    }
+
+    .canvas-caption span {
+      display: block;
+      margin-top: 4px;
+      color: #7a88a0;
+      font-size: 11px;
+    }
+
+    .tool-footer {
+      padding: 14px 18px 17px;
+      border-top: 1px solid rgba(121, 143, 195, .18);
+      background: rgba(255, 255, 255, .68);
+    }
+
+    .footer-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 11px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+
+    .stage-buttons {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .stage-button {
+      min-width: 0;
+      min-height: 52px;
+      padding: 8px 9px;
+      border: 1px solid #e0e6f2;
+      border-radius: 10px;
+      background: #fff;
+      color: #5e6e89;
+      text-align: left;
+      transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease, transform 160ms ease;
+    }
+
+    .stage-button:hover { transform: translateY(-1px); border-color: #abb8ed; }
+
+    .stage-button[aria-pressed="true"] {
+      border-color: rgba(82, 103, 213, .52);
+      background: linear-gradient(135deg, #eef1ff, #f5f7ff);
+      color: #354b9e;
+      box-shadow: inset 0 0 0 1px rgba(82, 103, 213, .08);
+    }
+
+    .stage-number {
+      display: block;
+      margin-bottom: 4px;
+      color: #8a96aa;
+      font-size: 9px;
+      font-weight: 800;
+    }
+
+    .stage-button[aria-pressed="true"] .stage-number { color: #6376d2; }
+
+    .stage-name {
+      display: block;
+      overflow-wrap: anywhere;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .progress-track {
+      height: 3px;
+      margin-top: 12px;
+      overflow: hidden;
+      border-radius: 9px;
+      background: #e6eaf4;
+    }
+
+    .progress-track span {
+      display: block;
+      width: 12%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #7888e8, #64bea0);
+      transition: width 220ms ease;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      clip-path: inset(50%);
+    }
+
+    @media (max-width: 760px) {
+      .page { padding: 22px 16px 30px; }
+      .stage-buttons { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .stage-button { min-height: 48px; }
+      .canvas-wrap { height: 390px; }
+    }
+
+    @media (max-width: 460px) {
+      .page { padding: 18px 12px 24px; }
+      .masthead { align-items: flex-start; flex-direction: column; gap: 11px; }
+      h1 { font-size: 23px; }
+      .stage-readout { padding: 7px 10px; }
+      .canvas-wrap { height: 350px; min-height: 320px; }
+      .canvas-caption { top: 13px; left: 14px; }
+      .tool-footer { padding: 12px 11px 13px; }
+      .stage-buttons { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+      .stage-button { min-height: 44px; padding: 7px 8px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+
+    body.embed-mode { min-width: 0; min-height: 0; overflow: hidden; background: transparent; }
+    .embed-mode .page { width: 100%; height: 100%; margin: 0; padding: 0; overflow: hidden; }
+    .embed-mode .masthead,
+    .embed-mode .tool-footer,
+    .embed-mode .canvas-caption,
+    .embed-mode .sr-only { display: none; }
+    .embed-mode .tree-tool { overflow: visible; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+    .embed-mode .canvas-wrap { height: 248px; min-height: 248px; }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="masthead">
+      <div>
+        <p class="eyebrow">Semester Quest · Knowledge grows with you</p>
+        <h1>Your semester. Your path. Your level.</h1>
+      </div>
+      <div class="stage-readout" id="stageReadout" aria-live="polite">Stage 1 of 7 · Beginner Zone</div>
+    </header>
+
+    <section class="tree-tool" aria-label="Interactive knowledge tree">
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="treeCanvas" role="img" aria-label="A young sprout growing into a fruiting tree as learning stages advance"></canvas>
+        <div class="canvas-caption" aria-hidden="true">
+          <strong id="canvasStageName">Beginner Zone</strong>
+          <span id="canvasStageHint">Your first ideas are taking root.</span>
+        </div>
+      </div>
+      <div class="tool-footer">
+        <div class="footer-heading">
+          <span>Your learning journey</span>
+          <span id="growthPercent">12% grown</span>
+        </div>
+        <div class="stage-buttons" id="stageButtons" aria-label="Choose a semester stage"></div>
+        <div class="progress-track" aria-hidden="true"><span id="growthBar"></span></div>
+      </div>
+    </section>
+    <p class="sr-only" id="treeAnnouncement" aria-live="polite"></p>
+  </main>
+
+  <script>
+    // Edit these milestones to match the semester map used by the host app.
+    const STAGES = [
+      { name: 'Beginner Zone', grow: 0.12 },
+      { name: 'Programming Village', grow: 0.27 },
+      { name: 'Logic Forest', grow: 0.43 },
+      { name: 'Loop Mountains', grow: 0.59 },
+      { name: 'OOP Castle', grow: 0.75 },
+      { name: 'Final Project', grow: 0.89 },
+      { name: 'Semester Master', grow: 1.00 },
+    ];
+    const STAGE_HINTS = [
+      'Your first ideas are taking root.',
+      'Fresh shoots reach into new topics.',
+      'Knowledge branches into new directions.',
+      'Steady practice builds a stronger trunk.',
+      'A wide canopy takes shape around your skills.',
+      'Your final project brings the whole tree together.',
+      'Your semester has grown into a thriving, fruiting tree.',
+    ];
+
+    // Main tuning values: crown detail, color palette, sway amount, and easing rate.
+    const MAX_DEPTH = 8;
+    const WIND_STRENGTH = 0.065;
+    const GROWTH_SPEED = 2.7;
+    const TREE_SEED = 872341;
+    const LEAF_COLORS = ['#4f9d68', '#63ad70', '#78bb75', '#39895b', '#8ac77c', '#5da873'];
+    const BARK_DARK = '#533925';
+    const BARK_MID = '#79563a';
+    const BARK_LIGHT = '#a37a53';
+
+    const canvas = document.getElementById('treeCanvas');
+    const canvasWrap = document.getElementById('canvasWrap');
+    const ctx = canvas.getContext('2d', { alpha: true });
+    const stageButtons = document.getElementById('stageButtons');
+    const stageReadout = document.getElementById('stageReadout');
+    const stageName = document.getElementById('canvasStageName');
+    const growthPercent = document.getElementById('growthPercent');
+    const growthBar = document.getElementById('growthBar');
+    const treeAnnouncement = document.getElementById('treeAnnouncement');
+    const query = new URLSearchParams(window.location.search);
+    const embedMode = query.get('embed') === '1';
+    const userReducedMotion = query.get('motion') === 'reduce';
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    function reducedMotionEnabled() { return userReducedMotion || reduceMotion.matches; }
+    if (embedMode) document.body.classList.add('embed-mode');
+
+    let viewWidth = 0;
+    let viewHeight = 0;
+    let pixelRatio = 1;
+    let T = 0;
+    let targetGrowth = STAGES[0].grow;
+    let activeStageIndex = 0;
+    let previousTime = 0;
+    let elapsed = 0;
+    let animationFrame = 0;
+
+    // Mulberry32 keeps the branching silhouette repeatable across renders.
+    function makeRandom(seed) {
+      let state = seed >>> 0;
+      return function random() {
+        state += 0x6D2B79F5;
+        let value = state;
+        value = Math.imul(value ^ (value >>> 15), value | 1);
+        value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+        return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    const random = makeRandom(TREE_SEED);
+
+    function branchWindow(depth) {
+      if (depth === 0) return { start: 0, duration: 0.27 };
+      return { start: 0.08 + (depth - 1) * 0.087, duration: 0.235 - depth * 0.007 };
+    }
+
+    // Each parent splits into two or three smaller branches until the depth cap.
+    function buildBranch(depth, length, thickness, angle, phase) {
+      const window = branchWindow(depth);
+      const branch = {
+        depth,
+        length,
+        thickness,
+        angle,
+        phase,
+        start: window.start,
+        duration: window.duration,
+        curve: (random() - 0.5) * 0.16,
+        barkMarks: [],
+        leaves: [],
+        apples: random() < 0.14,
+        children: [],
+      };
+
+      if (depth <= 2) {
+        for (let mark = 0; mark < 3 + Math.floor(random() * 3); mark += 1) {
+          branch.barkMarks.push({ at: 0.24 + random() * 0.66, side: random() });
+        }
+      }
+
+      if (depth >= 5 && (depth === MAX_DEPTH || random() < 0.48)) {
+        const leafCount = 2 + Math.floor(random() * 3);
+        for (let leaf = 0; leaf < leafCount; leaf += 1) {
+          branch.leaves.push({
+            offset: (random() - 0.5) * 0.12,
+            angle: (random() - 0.5) * 2.4,
+            size: 0.72 + random() * 0.62,
+            phase: random() * Math.PI * 2,
+            color: LEAF_COLORS[Math.floor(random() * LEAF_COLORS.length)],
+          });
+        }
+      }
+
+      if (depth < MAX_DEPTH) {
+        const childCount = random() < 0.19 ? 3 : 2;
+        for (let child = 0; child < childCount; child += 1) {
+          const spread = childCount === 3 ? (child - 1) * 0.58 : (child === 0 ? -1 : 1) * (0.39 + random() * 0.17);
+          const childAngle = spread + (random() - 0.5) * 0.27;
+          const childLength = length * (0.69 + random() * 0.10);
+          const childThickness = thickness * (0.64 + random() * 0.055);
+          branch.children.push(buildBranch(depth + 1, childLength, childThickness, childAngle, random() * 7));
+        }
+      }
+      return branch;
+    }
+
+    const tree = buildBranch(0, 1, 1, 0, 0.4);
+    const groundDetails = Array.from({ length: 32 }, () => ({
+      x: (random() - 0.5) * 2,
+      height: 4 + random() * 11,
+      lean: (random() - 0.5) * 11,
+      shade: random(),
+    }));
+    const fallingLeaves = Array.from({ length: 7 }, () => ({ active: false, age: 0, x: 0, y: 0, speed: 0, phase: 0, color: LEAF_COLORS[0] }));
+    let nextLeafFall = 5.5 + random() * 4;
+
+    function clamp(value, min, max) { return Math.max(min, Math.min(max, value)); }
+
+    function ease(value) {
+      const x = clamp(value, 0, 1);
+      return x * x * (3 - 2 * x);
+    }
+
+    function setTreeStage(index) {
+      const stageIndex = clamp(Math.floor(Number(index) || 0), 0, STAGES.length - 1);
+      activeStageIndex = stageIndex;
+      targetGrowth = STAGES[stageIndex].grow;
+
+      if (reducedMotionEnabled()) T = targetGrowth;
+      stageReadout.textContent = `Stage ${stageIndex + 1} of 7 · ${STAGES[stageIndex].name}`;
+      stageName.textContent = STAGES[stageIndex].name;
+      document.getElementById('canvasStageHint').textContent = STAGE_HINTS[stageIndex];
+      canvas.setAttribute('aria-label', `Knowledge tree at stage ${stageIndex + 1}: ${STAGES[stageIndex].name}`);
+      treeAnnouncement.textContent = `Tree growing to stage ${stageIndex + 1}: ${STAGES[stageIndex].name}.`;
+      growthPercent.textContent = `${Math.round(targetGrowth * 100)}% grown`;
+      growthBar.style.width = `${Math.round(targetGrowth * 100)}%`;
+
+      stageButtons.querySelectorAll('button').forEach((button, buttonIndex) => {
+        button.setAttribute('aria-pressed', String(buttonIndex === stageIndex));
+      });
+
+      if (reducedMotionEnabled()) drawFrame(elapsed);
+    }
+
+    // Public host-page API: setTreeStage(0) through setTreeStage(6).
+    window.setTreeStage = setTreeStage;
+
+    STAGES.forEach((stage, index) => {
+      const button = document.createElement('button');
+      button.className = 'stage-button';
+      button.type = 'button';
+      button.setAttribute('aria-pressed', 'false');
+      button.setAttribute('aria-label', `Grow tree to stage ${index + 1}: ${stage.name}`);
+      button.innerHTML = `<span class="stage-number">0${index + 1}</span><span class="stage-name">${stage.name}</span>`;
+      button.addEventListener('click', () => setTreeStage(index));
+      stageButtons.appendChild(button);
+    });
+
+    function resizeCanvas() {
+      const bounds = canvasWrap.getBoundingClientRect();
+      viewWidth = Math.max(1, bounds.width);
+      viewHeight = Math.max(1, bounds.height);
+      pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(viewWidth * pixelRatio);
+      canvas.height = Math.round(viewHeight * pixelRatio);
+      ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+      drawFrame(elapsed);
+    }
+
+    function drawLeaf(x, y, length, width, angle, color, flutter) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle + flutter);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(length * 0.36, -width * 1.08, length, 0);
+      ctx.quadraticCurveTo(length * 0.55, width * 0.84, 0, 0);
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(35, 91, 55, 0.48)';
+      ctx.lineWidth = Math.max(0.55, width * 0.11);
+      ctx.beginPath();
+      ctx.moveTo(1, 0);
+      ctx.quadraticCurveTo(length * 0.45, 0, length * 0.91, 0);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawApple(x, y, size) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.fillStyle = '#c9424a';
+      ctx.beginPath();
+      ctx.moveTo(0, -size * 0.4);
+      ctx.bezierCurveTo(-size * 1.4, -size * 1.35, -size * 1.55, size * 0.75, 0, size);
+      ctx.bezierCurveTo(size * 1.55, size * 0.75, size * 1.4, -size * 1.35, 0, -size * 0.4);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255, 226, 192, 0.8)';
+      ctx.beginPath();
+      ctx.ellipse(-size * 0.42, -size * 0.18, size * 0.2, size * 0.32, -0.35, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#62432d';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(0, -size * 0.65);
+      ctx.quadraticCurveTo(size * 0.18, -size * 1.15, size * 0.5, -size * 1.15);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawBark(branch, length, baseWidth, tipWidth, scale) {
+      if (branch.depth > 2 || length < 18) return;
+      ctx.save();
+      const highlight = ctx.createLinearGradient(-baseWidth / 2, 0, baseWidth / 2, 0);
+      highlight.addColorStop(0, 'rgba(255, 218, 164, 0.38)');
+      highlight.addColorStop(0.22, 'rgba(255, 222, 170, 0.1)');
+      highlight.addColorStop(0.62, 'rgba(25, 14, 8, 0.03)');
+      highlight.addColorStop(1, 'rgba(30, 17, 9, 0.24)');
+      ctx.strokeStyle = highlight;
+      ctx.lineWidth = Math.max(1, baseWidth * 0.13);
+      ctx.beginPath();
+      ctx.moveTo(-baseWidth * 0.22, -2);
+      ctx.quadraticCurveTo(branch.curve * length * 0.7 - baseWidth * 0.18, -length * 0.48, branch.curve * length - tipWidth * 0.12, -length * 0.94);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(45, 28, 16, 0.24)';
+      ctx.lineWidth = Math.max(0.55, baseWidth * 0.055);
+      for (const mark of branch.barkMarks) {
+        const markY = -length * mark.at;
+        const markX = branch.curve * length * mark.at + (mark.side - 0.5) * baseWidth * 0.5;
+        ctx.beginPath();
+        ctx.moveTo(markX, markY);
+        ctx.lineTo(markX + (mark.side - 0.5) * baseWidth * 0.18, markY - Math.min(5, length * 0.035));
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawBranch(branch, x, y, parentAngle, time, scale) {
+      const localGrowth = ease((T - branch.start) / branch.duration);
+      if (localGrowth <= 0.001) return;
+
+      const swayFactor = Math.pow(branch.depth / MAX_DEPTH, 1.35);
+      const sway = Math.sin(time * 1.25 + branch.phase + branch.depth * 0.44) * WIND_STRENGTH * swayFactor;
+      const angle = parentAngle + branch.angle + sway;
+      const length = branch.length * 101 * scale * localGrowth;
+      const baseWidth = Math.max(0.65, branch.thickness * 12.5 * scale * localGrowth);
+      const tipWidth = Math.max(0.24, baseWidth * (branch.depth < 3 ? 0.16 : 0.08));
+      const curve = branch.curve * length * localGrowth;
+      const endX = x + Math.sin(angle) * length;
+      const endY = y - Math.cos(angle) * length;
+
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      const bark = ctx.createLinearGradient(-baseWidth / 2, 0, baseWidth / 2, 0);
+      bark.addColorStop(0, branch.depth < 2 ? BARK_DARK : BARK_MID);
+      bark.addColorStop(0.36, branch.depth < 2 ? BARK_MID : BARK_LIGHT);
+      bark.addColorStop(0.74, branch.depth < 2 ? '#67472f' : '#8f6949');
+      bark.addColorStop(1, branch.depth < 2 ? '#432f20' : '#76563d');
+      ctx.fillStyle = bark;
+      ctx.beginPath();
+      ctx.moveTo(-baseWidth / 2, 0);
+      ctx.quadraticCurveTo(curve - baseWidth * 0.38, -length * 0.48, curve - tipWidth / 2, -length);
+      ctx.lineTo(curve + tipWidth / 2, -length);
+      ctx.quadraticCurveTo(curve + baseWidth * 0.36, -length * 0.48, baseWidth / 2, 0);
+      ctx.closePath();
+      ctx.fill();
+      drawBark(branch, length, baseWidth, tipWidth, scale);
+      ctx.restore();
+
+      const leafStart = 0.46 + branch.depth * 0.038;
+      const leafGrowth = ease((T - leafStart) / 0.17);
+      if (leafGrowth > 0 && branch.leaves.length) {
+        for (const leaf of branch.leaves) {
+          const flutter = Math.sin(time * 2.1 + leaf.phase) * 0.1 * (branch.depth / MAX_DEPTH);
+          const leafX = endX + Math.sin(angle) * leaf.offset * scale;
+          const leafY = endY - Math.cos(angle) * leaf.offset * scale;
+          drawLeaf(leafX, leafY, (8 + branch.depth * 0.28) * leaf.size * scale * leafGrowth, 3.4 * leaf.size * scale * leafGrowth, angle + leaf.angle, leaf.color, flutter);
+        }
+      }
+
+      if (activeStageIndex === 6 && T > 0.94 && branch.depth >= 5 && branch.apples && branch.leaves.length) {
+        drawApple(endX, endY, 3.8 * scale * leafGrowth + 0.2);
+      }
+
+      for (const child of branch.children) {
+        drawBranch(child, endX, endY, angle, time, scale);
+      }
+    }
+
+    function drawGround(baseX, groundY, scale, time) {
+      const shadow = ctx.createRadialGradient(baseX, groundY + 2, 2, baseX, groundY + 4, 100 * scale);
+      shadow.addColorStop(0, 'rgba(54, 77, 67, 0.2)');
+      shadow.addColorStop(0.55, 'rgba(82, 111, 99, 0.09)');
+      shadow.addColorStop(1, 'rgba(82, 111, 99, 0)');
+      ctx.fillStyle = shadow;
+      ctx.beginPath();
+      ctx.ellipse(baseX, groundY + 4, 100 * scale, 18 * scale, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // The exposed soil and cotyledons make the first milestone read as a new sprout.
+      if (T < 0.24) {
+        const mound = 13 * scale * ease(T / 0.13);
+        ctx.fillStyle = '#9b7957';
+        ctx.beginPath();
+        ctx.ellipse(baseX, groundY + 2, 24 * scale * ease(T / 0.13), mound, 0, Math.PI, Math.PI * 2);
+        ctx.fill();
+      }
+
+      for (let blade = 0; blade < groundDetails.length; blade += 1) {
+        const detail = groundDetails[blade];
+        const x = baseX + detail.x * 92 * scale;
+        const height = detail.height * scale;
+        ctx.strokeStyle = detail.shade > 0.5 ? 'rgba(93, 151, 111, 0.54)' : 'rgba(126, 166, 119, 0.43)';
+        ctx.lineWidth = Math.max(0.55, scale * 1.1);
+        ctx.beginPath();
+        ctx.moveTo(x, groundY + 4);
+        ctx.quadraticCurveTo(x + detail.lean * scale * 0.35, groundY - height * 0.55, x + detail.lean * scale + Math.sin(time + blade) * scale, groundY - height);
+        ctx.stroke();
+      }
+    }
+
+    function drawSeedling(baseX, groundY, scale) {
+      const rootGrowth = ease((T - tree.start) / tree.duration);
+      const fade = 1 - ease((T - 0.34) / 0.25);
+      if (rootGrowth <= 0 || fade <= 0) return;
+      const tipY = groundY - tree.length * 101 * scale * rootGrowth;
+      const size = scale * (13 + 3 * rootGrowth) * fade;
+      ctx.save();
+      ctx.globalAlpha = clamp(fade, 0, 1);
+      drawLeaf(baseX - 1, tipY + 2 * scale, size, size * 0.43, -0.46, '#65a968', Math.sin(elapsed * 1.8) * 0.025);
+      drawLeaf(baseX + 1, tipY + 2 * scale, size, size * 0.43, Math.PI + 0.48, '#7cba70', Math.sin(elapsed * 1.7 + 1) * 0.025);
+      ctx.restore();
+    }
+
+    function drawFallingLeaves(time, dt, baseX, groundY, scale) {
+      if (activeStageIndex < 5 || reducedMotionEnabled()) return;
+      if (time > nextLeafFall) {
+        const leaf = fallingLeaves.find((candidate) => !candidate.active);
+        if (leaf) {
+          leaf.active = true;
+          leaf.age = 0;
+          leaf.x = baseX + (random() - 0.5) * 180 * scale;
+          leaf.y = groundY - (100 + random() * 170) * scale;
+          leaf.speed = 24 + random() * 22;
+          leaf.phase = random() * Math.PI * 2;
+          leaf.color = LEAF_COLORS[Math.floor(random() * LEAF_COLORS.length)];
+        }
+        nextLeafFall = time + 4.5 + random() * 6;
+      }
+
+      for (const leaf of fallingLeaves) {
+        if (!leaf.active) continue;
+        leaf.age += dt;
+        leaf.y += leaf.speed * dt * scale;
+        leaf.x += Math.sin(time * 1.6 + leaf.phase) * 15 * dt * scale;
+        if (leaf.age > 4 || leaf.y > groundY - 4) {
+          leaf.active = false;
+          continue;
+        }
+        drawLeaf(leaf.x, leaf.y, 8 * scale, 3.5 * scale, Math.sin(time + leaf.phase) * 0.8, leaf.color, Math.sin(time * 2 + leaf.phase) * 0.2);
+      }
+    }
+
+    function drawFrame(time, dt = 0) {
+      if (!ctx || viewWidth <= 0 || viewHeight <= 0) return;
+      ctx.clearRect(0, 0, viewWidth, viewHeight);
+
+      const scale = Math.min(viewHeight / 430, viewWidth / 560, 1.18);
+      const baseX = viewWidth * 0.5;
+      const groundY = viewHeight * 0.88;
+      drawGround(baseX, groundY, scale, time);
+
+      drawBranch(tree, baseX, groundY, 0, time, scale);
+      drawSeedling(baseX, groundY, scale);
+      drawFallingLeaves(time, dt, baseX, groundY, scale);
+    }
+
+    function animate(timestamp) {
+      if (!previousTime) previousTime = timestamp;
+      const dt = Math.min(0.04, (timestamp - previousTime) / 1000);
+      previousTime = timestamp;
+      elapsed += dt;
+      T += (targetGrowth - T) * (1 - Math.exp(-GROWTH_SPEED * dt));
+      if (Math.abs(targetGrowth - T) < 0.0005) T = targetGrowth;
+      drawFrame(elapsed, dt);
+      animationFrame = window.requestAnimationFrame(animate);
+    }
+
+    function handleMotionPreference() {
+      window.cancelAnimationFrame(animationFrame);
+      previousTime = 0;
+      if (reducedMotionEnabled()) {
+        activeStageIndex = 6;
+        targetGrowth = 1;
+        T = 1;
+        stageReadout.textContent = `Stage 7 of 7 · ${STAGES[6].name}`;
+        stageName.textContent = STAGES[6].name;
+        document.getElementById('canvasStageHint').textContent = STAGE_HINTS[6];
+        canvas.setAttribute('aria-label', `Knowledge tree at stage 7: ${STAGES[6].name}`);
+        treeAnnouncement.textContent = `Fully grown tree at stage 7: ${STAGES[6].name}.`;
+        growthPercent.textContent = '100% grown';
+        growthBar.style.width = '100%';
+        stageButtons.querySelectorAll('button').forEach((button, index) => button.setAttribute('aria-pressed', String(index === 6)));
+        drawFrame(elapsed);
+      } else {
+        setTreeStage(activeStageIndex);
+        animationFrame = window.requestAnimationFrame(animate);
+      }
+    }
+
+    const resizeObserver = new ResizeObserver(resizeCanvas);
+    resizeObserver.observe(canvasWrap);
+    reduceMotion.addEventListener('change', handleMotionPreference);
+    const requestedStage = Number(query.get('stage'));
+    setTreeStage(embedMode && Number.isInteger(requestedStage) ? requestedStage : 0);
+    resizeCanvas();
+    if (reducedMotionEnabled()) {
+      handleMotionPreference();
+    } else {
+      animationFrame = window.requestAnimationFrame(animate);
+    }
+  </script>
+</body>
+</html>

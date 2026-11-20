@@ -1,0 +1,2918 @@
+const LANGUAGES = {
+  kk: { label: 'Қазақша', short: '🇰🇿' },
+  en: { label: 'English', short: '🇬🇧' },
+  ru: { label: 'Русский', short: '🇷🇺' },
+  ko: { label: '한국어', short: '🇰🇷' },
+  tr: { label: 'Türkçe', short: '🇹🇷' },
+  uz: { label: 'O‘zbekcha', short: '🇺🇿' },
+};
+
+const I18N = {
+  kk: {
+    brandMessage: 'Сенің семестрің. Сенің жолың. Сенің деңгейің.',
+    appName: 'Semester Quest',
+    universityQuest: 'University Quest',
+    panel: 'Панель',
+    semester: 'Семестр',
+    learningMap: 'Оқу картасы',
+    todayQuests: 'Бүгінгі тапсырмалар',
+    subjects: 'Пәндер',
+    aiCoach: 'AI Coach',
+    progress: 'Прогресс',
+    achievements: 'Жетістіктер',
+    rewards: 'Марапаттар',
+    profile: 'Профиль',
+    hello: 'Қайырлы кеш, Dillola 👋',
+    ready: 'Бүгінгі тапсырмаң дайын?',
+    darkMode: 'Қараңғы режим',
+    lightMode: 'Жарық режим',
+    startJourney: 'Бүгінгі сапарды бастау',
+    level: 'Деңгей',
+    currentLevel: 'Ағымдағы деңгей',
+    xp: 'XP',
+    currentStreak: 'Ағымдағы қатар',
+    streakDays: '{count} күн',
+    nextLevel: '{count} келесі деңгейге',
+    missions: 'Бүгінгі миссиялар',
+    bonus: '+50 бонус',
+    progressLabel: 'Прогресс',
+    semesterProgress: 'Семестр прогрессі',
+    studyTime: 'Оқу уақыты',
+    tasks: 'Тапсырмалар',
+    accuracy: 'Дәлдік',
+    xpGained: 'Жиналған XP',
+    semesterOverview: 'Семестр шолу',
+    aiAnalyzed: 'AI талдады',
+    progressMap: 'Прогресс картасы',
+    focusMode: 'Фокус режимі',
+    session25: '25:00',
+    currentMission: 'Ағымдағы миссия: {value}',
+    weakTopic: 'Әлсіз тақырып',
+    submit: 'Жіберу',
+    skip: 'Өткізу',
+    pause: 'Кідірту',
+    finish: 'Аяқтау',
+    subjectRoadmap: 'Пәндер картасы',
+    adaptive: 'Адаптивті оқу',
+    nextMilestone: 'Келесі кезең',
+    aiStudyCoach: 'AI оқу коучы',
+    supportive: 'Қолдау көрсетеді',
+    dailyInsight: 'Күнделікті анықтама',
+    askTutor: "Сұрау: 'SQL JOIN түсіндір'",
+    send: 'Жіберу',
+    saveReflection: 'Рефлексия сақтау',
+    reflectionPlaceholder: 'Бүгінгі сеанс қалай өтті?',
+    progressAnalytics: 'Прогресс аналитикасы',
+    weeklyStudyTime: 'Апталық оқу уақыты',
+    xpGrowth: 'XP өсуі',
+    aiSummary: 'AI қорытынды:',
+    achievementCollection: 'Жетістіктер жинағы',
+    unlocked: 'ашылды',
+    virtualRewards: 'Виртуалды марапаттар',
+    profileName: 'Dillola',
+    digitalApprentice: 'Цифрлық шәкіртақым',
+    streak: '🔥 {count} күндік серия',
+    achievementsCount: '{count} жетістік',
+    semesterProgressNumber: '{count}% Семестр прогрессі',
+    seed: '🌱 Тұқым',
+    sprout: '🌿 Өсімдік',
+    growingTree: '🌳 Өсіп келе жатқан ағаш',
+    knowledgeTree: '🌲 Білім ағашы',
+    titleBrand: 'Сенің семестрің. Сенің жолың. Сенің деңгейің.',
+    languageLabel: 'Қазақша',
+    languageSelector: '🌐 Қазақша ▾',
+    questLanguage: 'Тапсырма тілі',
+    lessonComplete: 'Сабақ аяқталды!',
+    welcomeBack: 'Қайта қош келдіңіз! Жалғастырайық.',
+    missionReady: 'Тапсырма дайын! 25 минут оқып, +30 XP жина.',
+  },
+  en: {
+    brandMessage: 'Your semester. Your journey. Your level.',
+    appName: 'Semester Quest',
+    universityQuest: 'University Quest',
+    panel: 'Dashboard',
+    semester: 'My Semester',
+    learningMap: 'Learning Map',
+    todayQuests: "Today's Quests",
+    subjects: 'Subjects',
+    aiCoach: 'AI Coach',
+    progress: 'Progress',
+    achievements: 'Achievements',
+    rewards: 'Rewards',
+    profile: 'Profile',
+    hello: 'Good evening, Dillola 👋',
+    ready: 'Ready for today\'s mission?',
+    darkMode: 'Dark mode',
+    lightMode: 'Light mode',
+    startJourney: "Start today's journey",
+    level: 'Level',
+    currentLevel: 'Current level',
+    xp: 'XP',
+    currentStreak: 'Current streak',
+    streakDays: '{count} days',
+    nextLevel: '{count} to next level',
+    missions: "Today's Missions",
+    bonus: '+50 bonus',
+    progressLabel: 'Progress',
+    semesterProgress: 'Semester progress',
+    studyTime: 'Study time',
+    tasks: 'Tasks',
+    accuracy: 'Accuracy',
+    xpGained: 'XP gained',
+    semesterOverview: 'Semester overview',
+    aiAnalyzed: 'AI analyzed',
+    progressMap: 'Progress map',
+    focusMode: 'Focus mode',
+    session25: '25:00',
+    currentMission: 'Current mission: {value}',
+    weakTopic: 'Weak topic',
+    submit: 'Submit',
+    skip: 'Skip',
+    pause: 'Pause',
+    finish: 'Finish',
+    subjectRoadmap: 'Subject roadmap',
+    adaptive: 'Adaptive study flow',
+    nextMilestone: 'Next milestone',
+    aiStudyCoach: 'AI Study Coach',
+    supportive: 'Supportive',
+    dailyInsight: 'Daily insight',
+    askTutor: "Ask: 'Explain SQL JOIN'",
+    send: 'Send',
+    saveReflection: 'Save reflection',
+    reflectionPlaceholder: 'How did today\'s session feel?',
+    progressAnalytics: 'Progress analytics',
+    weeklyStudyTime: 'Weekly study time',
+    xpGrowth: 'XP growth',
+    aiSummary: 'AI summary:',
+    achievementCollection: 'Achievement collection',
+    unlocked: 'unlocked',
+    virtualRewards: 'Virtual rewards',
+    profileName: 'Dillola',
+    digitalApprentice: 'Digital Apprentice',
+    streak: '🔥 {count} Day Streak',
+    achievementsCount: '{count} Achievements',
+    semesterProgressNumber: '{count}% Semester Progress',
+    seed: '🌱 Seed',
+    sprout: '🌿 Sprout',
+    growingTree: '🌳 Growing Tree',
+    knowledgeTree: '🌲 Knowledge Tree',
+    titleBrand: 'Your semester. Your journey. Your level.',
+    languageLabel: 'English',
+    languageSelector: '🌐 English ▾',
+    questLanguage: 'Quest language',
+    lessonComplete: 'Lesson complete!',
+    welcomeBack: 'Welcome back! Let\'s continue your journey.',
+    missionReady: 'Your mission is ready! Study for 25 minutes and earn +30 XP.',
+  },
+  ru: {
+    brandMessage: 'Твой семестр. Твой путь. Твой уровень.',
+    appName: 'Semester Quest',
+    universityQuest: 'University Quest',
+    panel: 'Панель',
+    semester: 'Мой семестр',
+    learningMap: 'Карта обучения',
+    todayQuests: 'Сегодняшние задания',
+    subjects: 'Предметы',
+    aiCoach: 'AI Coach',
+    progress: 'Прогресс',
+    achievements: 'Достижения',
+    rewards: 'Награды',
+    profile: 'Профиль',
+    hello: 'Добрый вечер, Dillola 👋',
+    ready: 'Готов к сегодняшней миссии?',
+    darkMode: 'Тёмная тема',
+    lightMode: 'Светлая тема',
+    startJourney: 'Начать сегодня\'шний путь',
+    level: 'Уровень',
+    currentLevel: 'Текущий уровень',
+    xp: 'XP',
+    currentStreak: 'Текущая серия',
+    streakDays: '{count} дней',
+    nextLevel: '{count} до следующего уровня',
+    missions: 'Сегодняшние миссии',
+    bonus: '+50 бонус',
+    progressLabel: 'Прогресс',
+    semesterProgress: 'Прогресс семестра',
+    studyTime: 'Время обучения',
+    tasks: 'Задания',
+    accuracy: 'Точность',
+    xpGained: 'Набрано XP',
+    semesterOverview: 'Обзор семестра',
+    aiAnalyzed: 'AI проанализировал',
+    progressMap: 'Карта прогресса',
+    focusMode: 'Режим фокуса',
+    session25: '25:00',
+    currentMission: 'Текущая миссия: {value}',
+    weakTopic: 'Слабая тема',
+    submit: 'Отправить',
+    skip: 'Пропустить',
+    pause: 'Пауза',
+    finish: 'Завершить',
+    subjectRoadmap: 'План по предметам',
+    adaptive: 'Адаптивная учебная траектория',
+    nextMilestone: 'Следующий этап',
+    aiStudyCoach: 'AI Coach',
+    supportive: 'Поддержка',
+    dailyInsight: 'Ежедневный вывод',
+    askTutor: "Спросить: 'Объясни SQL JOIN'",
+    send: 'Отправить',
+    saveReflection: 'Сохранить рефлексию',
+    reflectionPlaceholder: 'Как прошёл сегодня сеанс?',
+    progressAnalytics: 'Аналитика прогресса',
+    weeklyStudyTime: 'Еженедельное время обучения',
+    xpGrowth: 'Рост XP',
+    aiSummary: 'Итог AI:',
+    achievementCollection: 'Коллекция достижений',
+    unlocked: 'открыто',
+    virtualRewards: 'Виртуальные награды',
+    profileName: 'Dillola',
+    digitalApprentice: 'Цифровой ученик',
+    streak: '🔥 {count} дней подряд',
+    achievementsCount: '{count} достижений',
+    semesterProgressNumber: '{count}% прогресс семестра',
+    seed: '🌱 Семя',
+    sprout: '🌿 Росток',
+    growingTree: '🌳 Растущее дерево',
+    knowledgeTree: '🌲 Дерево знаний',
+    titleBrand: 'Твой семестр. Твой путь. Твой уровень.',
+    languageLabel: 'Русский',
+    languageSelector: '🌐 Русский ▾',
+    questLanguage: 'Язык задания',
+    lessonComplete: 'Урок завершён!',
+    welcomeBack: 'С возвращением! Давай продолжим путь.',
+    missionReady: 'Твоя миссия готова! Учись 25 минут и получи +30 XP.',
+  },
+  ko: {
+    brandMessage: '나의 학기. 나의 여정. 나의 레벨.',
+    appName: 'Semester Quest',
+    universityQuest: 'University Quest',
+    panel: '대시보드',
+    semester: '내 학기',
+    learningMap: '학습 지도',
+    todayQuests: '오늘의 퀘스트',
+    subjects: '과목',
+    aiCoach: 'AI 코치',
+    progress: '진행률',
+    achievements: '업적',
+    rewards: '보상',
+    profile: '프로필',
+    hello: '좋은 저녁입니다, Dillola 👋',
+    ready: '오늘의 미션이 준비되었나요?',
+    darkMode: '다크 모드',
+    lightMode: '라이트 모드',
+    startJourney: '오늘의 여정 시작',
+    level: '레벨',
+    currentLevel: '현재 레벨',
+    xp: 'XP',
+    currentStreak: '현재 연속',
+    streakDays: '{count}일',
+    nextLevel: '다음 레벨까지 {count}',
+    missions: '오늘의 미션',
+    bonus: '+50 보너스',
+    progressLabel: '진행률',
+    semesterProgress: '학기 진행률',
+    studyTime: '학습 시간',
+    tasks: '과제',
+    accuracy: '정확도',
+    xpGained: '획득 XP',
+    semesterOverview: '학기 개요',
+    aiAnalyzed: 'AI 분석 완료',
+    progressMap: '진행 맵',
+    focusMode: '집중 모드',
+    session25: '25:00',
+    currentMission: '현재 미션: {value}',
+    weakTopic: '약한 주제',
+    submit: '제출',
+    skip: '건너뛰기',
+    pause: '일시정지',
+    finish: '완료',
+    subjectRoadmap: '과목 로드맵',
+    adaptive: '적응형 학습',
+    nextMilestone: '다음 단계',
+    aiStudyCoach: 'AI 학습 코치',
+    supportive: '응원형',
+    dailyInsight: '일일 인사이트',
+    askTutor: "질문: 'SQL JOIN 설명해줘'",
+    send: '보내기',
+    saveReflection: '반성 저장',
+    reflectionPlaceholder: '오늘 세션은 어땠나요?',
+    progressAnalytics: '진행률 분석',
+    weeklyStudyTime: '주간 학습 시간',
+    xpGrowth: 'XP 성장',
+    aiSummary: 'AI 요약:',
+    achievementCollection: '업적 컬렉션',
+    unlocked: '해제됨',
+    virtualRewards: '가상 보상',
+    profileName: 'Dillola',
+    digitalApprentice: '디지털 견습생',
+    streak: '🔥 {count}일 연속',
+    achievementsCount: '{count}개의 업적',
+    semesterProgressNumber: '{count}% 학기 진행률',
+    seed: '🌱 씨앗',
+    sprout: '🌿 새싹',
+    growingTree: '🌳 자라는 나무',
+    knowledgeTree: '🌲 지식의 나무',
+    titleBrand: '나의 학기. 나의 여정. 나의 레벨.',
+    languageLabel: '한국어',
+    languageSelector: '🌐 한국어 ▾',
+    questLanguage: '퀘스트 언어',
+    lessonComplete: '수업 완료!',
+    welcomeBack: '다시 오신 걸 환영합니다! 계속 진행해볼까요?',
+    missionReady: '오늘의 미션이 준비되었습니다! 25분 동안 학습하고 +30 XP를 얻으세요.',
+  },
+  tr: {
+    brandMessage: 'Senin dönemin. Senin yolculuğun. Senin seviyen.',
+    appName: 'Semester Quest',
+    universityQuest: 'University Quest',
+    panel: 'Gösterge',
+    semester: 'Dönemim',
+    learningMap: 'Öğrenme Haritası',
+    todayQuests: 'Bugünün Görevleri',
+    subjects: 'Dersler',
+    aiCoach: 'AI Koç',
+    progress: 'İlerleme',
+    achievements: 'Başarılar',
+    rewards: 'Ödüller',
+    profile: 'Profil',
+    hello: 'İyi akşamlar, Dillola 👋',
+    ready: 'Bugünün görevi hazır mı?',
+    darkMode: 'Koyu mod',
+    lightMode: 'Açık mod',
+    startJourney: 'Bugünün yolculuğunu başlat',
+    level: 'Seviye',
+    currentLevel: 'Mevcut seviye',
+    xp: 'XP',
+    currentStreak: 'Mevcut seri',
+    streakDays: '{count} gün',
+    nextLevel: 'Sonraki seviyeye {count}',
+    missions: 'Bugünün Görevleri',
+    bonus: '+50 bonus',
+    progressLabel: 'İlerleme',
+    semesterProgress: 'Dönem ilerlemesi',
+    studyTime: 'Çalışma süresi',
+    tasks: 'Görevler',
+    accuracy: 'Doğruluk',
+    xpGained: 'Kazanılan XP',
+    semesterOverview: 'Dönem özeti',
+    aiAnalyzed: 'AI analiz etti',
+    progressMap: 'İlerleme haritası',
+    focusMode: 'Odak modu',
+    session25: '25:00',
+    currentMission: 'Mevcut görev: {value}',
+    weakTopic: 'Zayıf konu',
+    submit: 'Gönder',
+    skip: 'Atla',
+    pause: 'Duraklat',
+    finish: 'Bitir',
+    subjectRoadmap: 'Ders yol haritası',
+    adaptive: 'Uyarlanabilir öğrenme',
+    nextMilestone: 'Sonraki aşama',
+    aiStudyCoach: 'AI Öğrenme Koçu',
+    supportive: 'Destekleyici',
+    dailyInsight: 'Günlük özet',
+    askTutor: "Sor: 'SQL JOIN nasıl çalışır?'",
+    send: 'Gönder',
+    saveReflection: 'Yansımayı kaydet',
+    reflectionPlaceholder: 'Bugünkü oturum nasıl geçti?',
+    progressAnalytics: 'İlerleme analitiği',
+    weeklyStudyTime: 'Haftalık çalışma süresi',
+    xpGrowth: 'XP büyümesi',
+    aiSummary: 'AI özeti:',
+    achievementCollection: 'Başarı koleksiyonu',
+    unlocked: 'açıldı',
+    virtualRewards: 'Sanal ödüller',
+    profileName: 'Dillola',
+    digitalApprentice: 'Dijital Çırak',
+    streak: '🔥 {count} Günlük Seri',
+    achievementsCount: '{count} Başarı',
+    semesterProgressNumber: '{count}% Dönem İlerlemesi',
+    seed: '🌱 Tohum',
+    sprout: '🌿 Filiz',
+    growingTree: '🌳 Büyüyen Ağaç',
+    knowledgeTree: '🌲 Bilgi Ağacı',
+    titleBrand: 'Senin dönemin. Senin yolculuğun. Senin seviyen.',
+    languageLabel: 'Türkçe',
+    languageSelector: '🌐 Türkçe ▾',
+    questLanguage: 'Görev dili',
+    lessonComplete: 'Ders tamamlandı!',
+    welcomeBack: 'Tekrar hoş geldin! Yolculuğumuza devam edelim.',
+    missionReady: 'Bugünün görevi hazır! 25 dakika çalış ve +30 XP kazan.',
+  },
+  uz: {
+    brandMessage: 'Sening semestring. Sening yo‘ling. Sening darajang.',
+    appName: 'Semester Quest',
+    universityQuest: 'University Quest',
+    panel: 'Panel',
+    semester: 'Semestrim',
+    learningMap: 'Ta\'lim xaritasi',
+    todayQuests: 'Bugungi vazifalar',
+    subjects: 'Fanlar',
+    aiCoach: 'AI murabbiy',
+    progress: 'Rivojlanish',
+    achievements: 'Yutuqlar',
+    rewards: 'Mukofotlar',
+    profile: 'Profil',
+    hello: 'Xayrli kech, Dillola 👋',
+    ready: 'Bugungi vazifang tayyormi?',
+    darkMode: 'Qora rejim',
+    lightMode: 'Yorug\' rejim',
+    startJourney: 'Bugungi sayohatni boshlash',
+    level: 'Daraja',
+    currentLevel: 'Joriy daraja',
+    xp: 'XP',
+    currentStreak: 'Joriy seriya',
+    streakDays: '{count} kun',
+    nextLevel: 'Keyingi darajagacha {count}',
+    missions: 'Bugungi vazifalar',
+    bonus: '+50 bonus',
+    progressLabel: 'Rivojlanish',
+    semesterProgress: 'Semestr rivojlanishi',
+    studyTime: 'Oqish vaqti',
+    tasks: 'Vazifalar',
+    accuracy: 'Aniqlik',
+    xpGained: 'Yig\'ilgan XP',
+    semesterOverview: 'Semestr haqida umumiy ma\'lumot',
+    aiAnalyzed: 'AI tahlil qildi',
+    progressMap: 'Rivojlanish xaritasi',
+    focusMode: 'Diqqat rejimi',
+    session25: '25:00',
+    currentMission: 'Joriy vazifa: {value}',
+    weakTopic: 'Zaif mavzu',
+    submit: 'Yuborish',
+    skip: 'O\'tkazib yuborish',
+    pause: 'Pauza',
+    finish: 'Tugatish',
+    subjectRoadmap: 'Fanlar rejası',
+    adaptive: 'Moslashuvchan o\'qitish',
+    nextMilestone: 'Keyingi bosqich',
+    aiStudyCoach: 'AI o\'quv murabbiyi',
+    supportive: 'Qo\'llab-quvvatlovchi',
+    dailyInsight: 'Kundalik xulosa',
+    askTutor: "So\'rang: 'SQL JOINni tushuntirib bering'",
+    send: 'Yuborish',
+    saveReflection: 'Refleksiyani saqlash',
+    reflectionPlaceholder: 'Bugungi sessiya qanday o\'tdi?',
+    progressAnalytics: 'Rivojlanishni tahlil qilish',
+    weeklyStudyTime: 'Haftalik o\'qish vaqti',
+    xpGrowth: 'XP o\'sishi',
+    aiSummary: 'AI xulosasi:',
+    achievementCollection: 'Yutuqlar to\'plami',
+    unlocked: 'ochildi',
+    virtualRewards: 'Virtual mukofotlar',
+    profileName: 'Dillola',
+    digitalApprentice: 'Raqamli shogird',
+    streak: '🔥 {count} kunlik seriya',
+    achievementsCount: '{count} ta yutuq',
+    semesterProgressNumber: '{count}% semestr rivojlanishi',
+    seed: '🌱 Urug\'',
+    sprout: '🌿 Kurtak',
+    growingTree: '🌳 O\'sayotgan daraxt',
+    knowledgeTree: '🌲 Bilim daraxti',
+    titleBrand: 'Sening semestring. Sening yo\'ling. Sening darajang.',
+    languageLabel: 'O‘zbekcha',
+    languageSelector: '🌐 O‘zbekcha ▾',
+    questLanguage: 'Vazifa tili',
+    lessonComplete: 'Dars tugadi!',
+    welcomeBack: 'Qaytganingizdan xursandmiz! Keling, davom ettiramiz.',
+    missionReady: 'Bugungi vazifang tayyor! 25 daqiqa o‘qi va +30 XP kazan.',
+  },
+};
+
+const DOCUMENT_I18N = {
+  kk: {
+    navUpload: 'Құжат жүктеу', uploadButton: 'Құжаттан курс жасау', uploadTitle: 'Құжаттан курс жасау',
+    uploadIntro: 'PDF, DOCX, PPTX немесе TXT құжатын жүктеп, жеке оқу миссияларын жаса.', unreadableDocument: 'Құжаттан оқылатын мәтін табылмады. PDF сканерленген болуы мүмкін.',
+    dropTitle: 'Құжатыңды осында сүйреп апар', browse: 'Файлды таңдау', supportedFiles: 'PDF · DOCX · PPTX · TXT · ең көбі 10 МБ',
+    invalidType: 'Бұл файл түріне қолдау көрсетілмейді.', tooLarge: 'Файл өлшемі 10 МБ-тан аспауы керек.',
+    backendUnavailable: 'Құжат өңдеу қызметіне қосылу мүмкін болмады. Серверді іске қосып көр.',
+    llmNotConfigured: 'Миссия генерациялау үшін сервердегі LLM_API_KEY параметрін орнат.',
+    reading: 'Оқу', splitting: 'Тақырыптарға бөлу', generating: 'Миссияларды жасау', ready: 'Дайын',
+    processingTitle: 'Оқу курсы дайындалып жатыр', coursePreview: 'Курсқа шолу', courseTitle: 'Курс атауы',
+    topics: 'Тақырыптар', missionsAndQuizzes: '{count} миссия · әрқайсысында 5 сұрақ', rename: 'Атауын өзгерту',
+    delete: 'Жою', regenerate: 'Қайта жасау', saveCourse: 'Курсты сақтау', courseSaved: 'Курс сақталды!',
+    emptyCourses: 'Құжаттан жасалған курстар әлі жоқ.', uploadedCourses: 'Құжат курстары',
+    openCourse: 'Курсты ашу', available: 'Қолжетімді', locked: 'Құлыпталған', completed: 'Аяқталған',
+    mission: 'Миссия',             backToCourses: 'Курстарға оралу', summary: 'Қысқаша мазмұны', loadingCourses: 'Курстар жүктелуде…', loadingMission: 'Миссия жүктелуде…', loadingReview: 'Қайталау сұрақтары жүктелуде…', submitting: 'Жіберілуде…',
+    flashcards: 'Карточкалар', quiz: '5 сұрақтық тест', practicalTasks: 'Практикалық тапсырмалар',
+    submitQuiz: 'Жауаптарды жіберу', missionReward: 'Миссия сыйлығы', correctAnswers: '{count}/5 дұрыс',
+    missionComplete: 'Миссия аяқталды', reviewTitle: 'Қайталау кезегі', reviewEmpty: 'Қазір қайталау керек сұрақ жоқ.',
+    reviewDue: 'Қайталауға дайын', uploadAgain: 'Тағы құжат жүктеу', genericError: 'Әрекетті орындау мүмкін болмады. Қайталап көр.',
+    courseNameRequired: 'Курс атауы кемінде 2 таңба болуы керек.', quizRequired: 'Жібермес бұрын барлық сұраққа жауап бер.',
+    recommendation: 'AI Coach ұсынысы', reviewBefore: 'Келесі тақырыпқа дейін 10 минут қайтала.',
+    difficultyEasy: 'Оңай', difficultyMedium: 'Орташа', difficultyHard: 'Қиын', savedCoursesMap: 'Курс тақырыптарының жолы',
+    achievementFirstUpload: 'Алғашқы жүктеу', achievementFirstMission: 'Алғашқы миссия',
+    achievementStreak: '3 күн қатарынан', achievementPerfect: 'Мінсіз тест',
+    achievementCourse: 'Курс аяқталды', achievementFirstUploadDesc: 'Құжаттан алғашқы курсыңды жаса.', achievementFirstMissionDesc: 'Алғашқы оқу миссиясын аяқта.', achievementStreakDesc: 'Үш күн қатарынан миссия орында.', achievementPerfectDesc: 'Тестке бірінші әрекетте дұрыс жауап бер.', achievementCourseDesc: 'Курстың барлық тақырыбын аяқта.', retry: 'Қайталау', tryAgain: 'Тағы байқап көру', reviewCorrect: 'Дұрыс жауап!', reviewWrong: 'Әлі емес. Қайталап көр.', answerExplanations: 'Жауаптарға түсіндірме',
+  },
+  en: {
+    navUpload: 'Upload Document', uploadButton: 'Create a course from a document', uploadTitle: 'Create a course from a document',
+    uploadIntro: 'Upload a PDF, DOCX, PPTX, or TXT file to create your own learning missions.', unreadableDocument: 'No readable text was found. The PDF may be scanned or image-only.',
+    dropTitle: 'Drag your document here', browse: 'Choose a file', supportedFiles: 'PDF · DOCX · PPTX · TXT · up to 10 MB',
+    invalidType: 'This file type is not supported.', tooLarge: 'The file must be no larger than 10 MB.',
+    backendUnavailable: 'Could not reach the document service. Make sure the server is running.',
+    llmNotConfigured: 'Set LLM_API_KEY on the server to generate missions.',
+    reading: 'Reading', splitting: 'Splitting topics', generating: 'Generating missions', ready: 'Ready',
+    processingTitle: 'Preparing your learning course', coursePreview: 'Course preview', courseTitle: 'Course title',
+    topics: 'Topics', missionsAndQuizzes: '{count} missions · 5 questions each', rename: 'Rename',
+    delete: 'Delete', regenerate: 'Regenerate', saveCourse: 'Save course', courseSaved: 'Course saved!',
+    emptyCourses: 'You have no document courses yet.', uploadedCourses: 'Document courses',
+    openCourse: 'Open course', available: 'Available', locked: 'Locked', completed: 'Completed',
+    mission: 'Mission',             backToCourses: 'Back to courses', summary: 'Summary', loadingCourses: 'Loading courses…', loadingMission: 'Loading mission…', loadingReview: 'Loading review questions…', submitting: 'Submitting…',
+    flashcards: 'Flashcards', quiz: '5-question quiz', practicalTasks: 'Practical tasks',
+    submitQuiz: 'Submit answers', missionReward: 'Mission reward', correctAnswers: '{count}/5 correct',
+    missionComplete: 'Mission complete', reviewTitle: 'Review queue', reviewEmpty: 'No questions are due for review.',
+    reviewDue: 'Ready to review', uploadAgain: 'Upload another document', genericError: 'That action failed. Please try again.',
+    courseNameRequired: 'Course title must be at least 2 characters.', quizRequired: 'Answer every question before submitting.',
+    recommendation: 'AI Coach suggestion', reviewBefore: 'Review for 10 minutes before your next topic.',
+    difficultyEasy: 'Easy', difficultyMedium: 'Medium', difficultyHard: 'Hard', savedCoursesMap: 'Course topic path',
+    achievementFirstUpload: 'First Upload', achievementFirstMission: 'First Mission',
+    achievementStreak: '3-day streak', achievementPerfect: 'Perfect Quiz',
+    achievementCourse: 'Course Completed', achievementFirstUploadDesc: 'Create your first course from a document.', achievementFirstMissionDesc: 'Complete your first learning mission.', achievementStreakDesc: 'Complete missions on three consecutive days.', achievementPerfectDesc: 'Get every quiz answer right on your first attempt.', achievementCourseDesc: 'Complete every topic in a course.', retry: 'Review', tryAgain: 'Try again', reviewCorrect: 'Correct!', reviewWrong: 'Not quite. Review it again.', answerExplanations: 'Answer explanations',
+  },
+  ru: {
+    navUpload: 'Загрузить документ', uploadButton: 'Создать курс из документа', uploadTitle: 'Создать курс из документа',
+    uploadIntro: 'Загрузи PDF, DOCX, PPTX или TXT, чтобы создать собственные учебные миссии.', unreadableDocument: 'Не удалось прочитать текст. Возможно, PDF отсканирован или содержит только изображения.',
+    dropTitle: 'Перетащи документ сюда', browse: 'Выбрать файл', supportedFiles: 'PDF · DOCX · PPTX · TXT · до 10 МБ',
+    invalidType: 'Этот тип файла не поддерживается.', tooLarge: 'Размер файла не должен превышать 10 МБ.',
+    backendUnavailable: 'Не удалось подключиться к обработчику документов. Проверь, запущен ли сервер.',
+    llmNotConfigured: 'Для создания миссий укажи LLM_API_KEY на сервере.',
+    reading: 'Чтение', splitting: 'Разделение на темы', generating: 'Создание миссий', ready: 'Готово',
+    processingTitle: 'Подготавливаем учебный курс', coursePreview: 'Предпросмотр курса', courseTitle: 'Название курса',
+    topics: 'Темы', missionsAndQuizzes: '{count} миссий · по 5 вопросов в каждой', rename: 'Переименовать',
+    delete: 'Удалить', regenerate: 'Создать заново', saveCourse: 'Сохранить курс', courseSaved: 'Курс сохранён!',
+    emptyCourses: 'Пока нет курсов из документов.', uploadedCourses: 'Курсы из документов',
+    openCourse: 'Открыть курс', available: 'Доступно', locked: 'Закрыто', completed: 'Завершено',
+    mission: 'Миссия',             backToCourses: 'Назад к курсам', summary: 'Краткое содержание', loadingCourses: 'Загружаем курсы…', loadingMission: 'Загружаем миссию…', loadingReview: 'Загружаем вопросы для повторения…', submitting: 'Отправляем…',
+    flashcards: 'Карточки', quiz: 'Тест из 5 вопросов', practicalTasks: 'Практические задания',
+    submitQuiz: 'Отправить ответы', missionReward: 'Награда за миссию', correctAnswers: '{count}/5 верно',
+    missionComplete: 'Миссия завершена', reviewTitle: 'Очередь повторения', reviewEmpty: 'Сейчас нет вопросов для повторения.',
+    reviewDue: 'Пора повторить', uploadAgain: 'Загрузить ещё документ', genericError: 'Не удалось выполнить действие. Попробуй ещё раз.',
+    courseNameRequired: 'Название курса должно содержать не менее 2 символов.', quizRequired: 'Ответь на все вопросы перед отправкой.',
+    recommendation: 'Совет AI Coach', reviewBefore: 'Повтори материал 10 минут перед следующей темой.',
+    difficultyEasy: 'Лёгкая', difficultyMedium: 'Средняя', difficultyHard: 'Сложная', savedCoursesMap: 'Путь по темам курса',
+    achievementFirstUpload: 'Первая загрузка', achievementFirstMission: 'Первая миссия',
+    achievementStreak: '3 дня подряд', achievementPerfect: 'Идеальный тест',
+    achievementCourse: 'Курс завершён', achievementFirstUploadDesc: 'Создай первый курс из документа.', achievementFirstMissionDesc: 'Заверши первую учебную миссию.', achievementStreakDesc: 'Выполняй миссии три дня подряд.', achievementPerfectDesc: 'Ответь правильно на все вопросы с первой попытки.', achievementCourseDesc: 'Заверши все темы курса.', retry: 'Повторить', tryAgain: 'Попробовать ещё раз', reviewCorrect: 'Верно!', reviewWrong: 'Пока нет. Повтори ещё раз.', answerExplanations: 'Пояснения к ответам',
+  },
+};
+
+const PAGE_DATA = {
+  student: {
+    name: 'Dillola',
+    level: 8,
+    xp: 3290,
+    nextLevelXp: 4000,
+    streak: 12,
+    semesterProgress: 78,
+    achievements: 14,
+    studyMinutes: 275,
+    accuracy: 86,
+    completedActivities: 24,
+  },
+  subjects: [
+    { name: 'C# Programming', world: 'Code World', progress: 72, xp: 420, level: 5, color: 'purple', topics: ['Variables', 'Data types', 'Loops', 'Methods', 'OOP'] },
+    { name: 'Computer Networks', world: 'Network City', progress: 64, xp: 360, level: 4, color: 'blue', topics: ['OSI model', 'IP addressing', 'Routing', 'LAN topologies'] },
+    { name: 'Linux', world: 'Terminal World', progress: 81, xp: 480, level: 6, color: 'mint', topics: ['Shell', 'Permissions', 'Processes', 'Pipelines'] },
+    { name: 'SQL', world: 'Database City', progress: 58, xp: 290, level: 3, color: 'cyan', topics: ['SELECT', 'JOIN', 'GROUP BY', 'Normalization'] },
+    { name: 'Information Systems', world: 'Digital Campus', progress: 75, xp: 390, level: 5, color: 'amber', topics: ['Requirements', 'ERD', 'Business logic', 'Analysis'] },
+    { name: 'Mathematics', world: 'Logic Universe', progress: 69, xp: 340, level: 4, color: 'violet', topics: ['Logic', 'Functions', 'Sets', 'Proofs'] },
+  ],
+  quests: [
+    { id: 'csharp-practice', title: 'Complete 2 C# exercises', subject: 'C# Programming', category: 'practice', xp: 30 },
+    { id: 'loop-review', title: 'Study Loops', subject: 'C# Programming', category: 'review', xp: 20 },
+    { id: 'daily-quiz', title: 'Complete AI-generated quiz', subject: 'C# Programming', category: 'quiz', xp: 20 },
+    { id: 'mistake-review', title: "Review yesterday's mistakes", subject: 'C# Programming', category: 'review', xp: 15 },
+  ],
+  assignments: [
+    { id: 'sample-csharp-lab', title: 'C# console loops lab', subject: 'C# Programming', kind: 'lab', dueDate: new Date(Date.now() + 4 * 86400000).toISOString().slice(0, 10), xp: 50 },
+    { id: 'sample-network-homework', title: 'Network topology worksheet', subject: 'Computer Networks', kind: 'homework', dueDate: new Date(Date.now() + 8 * 86400000).toISOString().slice(0, 10), xp: 30 },
+  ],
+  achievements: [
+    { name: 'First Step', icon: '🏅', desc: 'Complete your first task.', unlocked: true },
+    { name: 'Consistency Master', icon: '🔥', desc: 'Study consistently for 7 days.', unlocked: true },
+    { name: 'Knowledge Seeker', icon: '📚', desc: 'Complete 20 learning activities.', unlocked: true },
+    { name: 'Code Explorer', icon: '💻', desc: 'Complete 20 programming exercises.', unlocked: false },
+    { name: 'Quiz Master', icon: '🧠', desc: 'Achieve 90%+ on multiple quizzes.', unlocked: true },
+    { name: 'Goal Hunter', icon: '🎯', desc: 'Complete a major learning goal.', unlocked: false },
+    { name: 'Comeback', icon: '🚀', desc: 'Return after missing several days.', unlocked: true },
+    { name: 'Semester Master', icon: '🏆', desc: 'Complete the semester journey.', unlocked: false },
+  ],
+  rewards: [
+    { name: 'Profile Theme', cost: 2000, unlocked: true },
+    { name: 'Avatar Style', cost: 3000, unlocked: true },
+    { name: 'Knowledge Forest', cost: 5000, unlocked: false },
+    { name: 'Legendary Badge', cost: 10000, unlocked: false },
+  ],
+  roadmap: [
+    { label: 'Beginner Zone', icon: '🌱', done: true },
+    { label: 'Programming Village', icon: '🏕', done: true },
+    { label: 'Logic Forest', icon: '🌲', done: true },
+    { label: 'Loop Mountains', icon: '⛰', done: true },
+    { label: 'OOP Castle', icon: '🏰', done: false },
+    { label: 'Final Project', icon: '🌌', done: false },
+    { label: 'Semester Master', icon: '🏆', done: false },
+  ],
+  quiz: [
+    {
+      type: 'Code Output',
+      text: 'What will this C# loop print?\nfor (int i = 0; i < 3; i++) { Console.WriteLine(i); }',
+      options: ['0 1 2', '1 2 3', '0 1 2 3', '3 2 1'],
+      answer: '0 1 2',
+    },
+    {
+      type: 'Multiple Choice',
+      text: 'A SQL JOIN that returns only matching rows from both tables is called:',
+      options: ['LEFT JOIN', 'INNER JOIN', 'FULL JOIN', 'CROSS JOIN'],
+      answer: 'INNER JOIN',
+    },
+    {
+      type: 'Multiple Choice',
+      text: 'A Linux command used to list files in the current directory is:',
+      options: ['pwd', 'ls', 'mkdir', 'chmod'],
+      answer: 'ls',
+    },
+  ],
+};
+
+const DASHBOARD_I18N = {
+  kk: {
+    greeting: 'Бүгінгі миссияң дайын.', subtitle: 'Кішкентай қадам. Үлкен прогресс.',
+    apprentice: 'Цифрлық шәкірт', xpToNext: '{level}-деңгейге дейін {count} XP', viewProfile: 'Профильді көру',
+    streakTitle: '12 КҮН ҚАТАРЫНАН', streakLine: 'Сен 12 күн қатарынан оқып жатырсың!', streakNudge: 'Бүгінгі миссияны орындап, серияны жалғастыр.', streakPaused: 'Серия тоқтады', streakReturn: 'Ештеңе етпейді — бүгін қайта бастайық.', niceWork: 'Жарайсың! ✨',
+    days: ['Д', 'С', 'С', 'Б', 'Ж', 'С', 'Ж'], coachTitle: 'AI ОҚУ КӨМЕКШІСІ', coachHello: 'Сәлем! Бүгін сенің C# бойынша 2 тапсырмаң бар.', coachTip: 'Алдымен for циклін 10 минут қайталап алуды ұсынамын.', coachAction: 'AI кеңесін көру', planAction: 'Жоспар құру',
+    questEyebrow: 'БҮГІНГІ МИССИЯ', questSubject: 'C# Programming', questName: 'For Loop Challenge', taskOne: '10-нан 1-ге дейін сандарды шығару', taskTwo: '3 практикалық тапсырма', taskThree: '5 сұрақтық AI Quiz', difficulty: 'ҚИЫНДЫҚ', estimated: 'ШАМАЛАНҒАН УАҚЫТ', minutes: '25 мин', startQuest: 'МИССИЯНЫ БАСТАУ',
+    treeTitle: 'МЕНІҢ БІЛІМ АҒАШЫМ', treeStage: 'Өсіп келе жатқан білім', treeCopy: 'Әр орындалған тапсырма сенің біліміңді өсіреді.', viewTree: 'Ағашымды көру',
+    semesterTitle: 'МЕНІҢ СЕМЕСТРІМ', learningJourney: 'СЕНІҢ ОҚУ САПАРЫҢ', journeyStart: 'БАСТАУ', journeyMap: 'Картаны көру', achievementsTitle: 'СОҢҒЫ ЖЕТІСТІКТЕР', journeyLabels: 'Бастаушы|Бағдарламалау ауылы|Логика орманы|Цикл таулары|OOP қамалы|Қорытынды жоба|Семестр шебері', achievementNames: 'Алғашқы қадам|Тұрақтылық шебері|Білім іздеуші',
+    adviceReady: 'AI кеңесі ашылды. Қиын тақырыптарыңды бірге талдайық.', planReady: 'Оқу жоспары дайын. Бүгінгі миссиядан бастайық.',
+  },
+  en: {
+    greeting: "Today's mission is ready.", subtitle: 'Small steps. Big progress.',
+    apprentice: 'Digital Apprentice', xpToNext: '{count} XP to Level {level}', viewProfile: 'View profile',
+    streakTitle: '12 DAY STREAK', streakLine: "You've studied 12 days in a row!", streakNudge: "Complete today's mission to keep your rhythm going.", streakPaused: 'Your streak paused', streakReturn: "That's okay. Let's start again today.", niceWork: 'Nice work! ✨',
+    days: ['M', 'T', 'W', 'T', 'F', 'S', 'S'], coachTitle: 'AI STUDY COACH', coachHello: 'Hi! You have 2 C# tasks on your plan today.', coachTip: 'I recommend a 10-minute review of for loops first.', coachAction: 'Get AI advice', planAction: 'Build a plan',
+    questEyebrow: "TODAY'S QUEST", questSubject: 'C# Programming', questName: 'For Loop Challenge', taskOne: 'Count down from 10 to 1', taskTwo: 'Complete 3 practice exercises', taskThree: 'Take a 5-question AI quiz', difficulty: 'DIFFICULTY', estimated: 'ESTIMATED TIME', minutes: '25 min', startQuest: 'START QUEST',
+    treeTitle: 'MY KNOWLEDGE TREE', treeStage: 'Growing Knowledge', treeCopy: 'Every completed task helps your knowledge grow.', viewTree: 'View my tree',
+    semesterTitle: 'MY SEMESTER', learningJourney: 'YOUR LEARNING JOURNEY', journeyStart: 'START', journeyMap: 'View map', achievementsTitle: 'RECENT ACHIEVEMENTS', journeyLabels: 'Beginner|Programming Village|Logic Forest|Loop Mountains|OOP Castle|Final Project|Semester Master', achievementNames: 'First Step|Consistency Master|Knowledge Seeker',
+    adviceReady: "Here's your AI advice. Let's work through your tricky topics together.", planReady: "Your study plan is ready. Let's begin with today's quest.",
+  },
+  ru: {
+    greeting: 'Твоя сегодняшняя миссия готова.', subtitle: 'Маленький шаг. Большой прогресс.',
+    apprentice: 'Цифровой ученик', xpToNext: '{count} XP до уровня {level}', viewProfile: 'Профиль',
+    streakTitle: '12 ДНЕЙ ПОДРЯД', streakLine: 'Ты учишься уже 12 дней подряд!', streakNudge: 'Выполни сегодняшнюю миссию, чтобы продолжить серию.', streakPaused: 'Серия прервалась', streakReturn: 'Ничего страшного — начнём снова сегодня.', niceWork: 'Отличная работа! ✨',
+    days: ['П', 'В', 'С', 'Ч', 'П', 'С', 'В'], coachTitle: 'AI-КОУЧ ПО УЧЁБЕ', coachHello: 'Привет! Сегодня у тебя 2 задания по C#.', coachTip: 'Сначала советую 10 минут повторить циклы for.', coachAction: 'Совет AI', planAction: 'Составить план',
+    questEyebrow: 'МИССИЯ НА СЕГОДНЯ', questSubject: 'C# Programming', questName: 'Задание по циклу For', taskOne: 'Вывести числа от 10 до 1', taskTwo: 'Выполнить 3 практических задания', taskThree: 'Пройти AI-тест из 5 вопросов', difficulty: 'СЛОЖНОСТЬ', estimated: 'ПРИМЕРНОЕ ВРЕМЯ', minutes: '25 мин', startQuest: 'НАЧАТЬ МИССИЮ',
+    treeTitle: 'МОЁ ДЕРЕВО ЗНАНИЙ', treeStage: 'Растущие знания', treeCopy: 'Каждое выполненное задание помогает твоим знаниям расти.', viewTree: 'Моё дерево',
+    semesterTitle: 'МОЙ СЕМЕСТР', learningJourney: 'ТВОЙ УЧЕБНЫЙ ПУТЬ', journeyStart: 'СТАРТ', journeyMap: 'К карте', achievementsTitle: 'ПОСЛЕДНИЕ ДОСТИЖЕНИЯ', journeyLabels: 'Новичок|Деревня программирования|Лес логики|Горы циклов|Замок ООП|Финальный проект|Мастер семестра', achievementNames: 'Первый шаг|Мастер постоянства|Искатель знаний',
+    adviceReady: 'Совет AI открыт. Давай вместе разберём сложные темы.', planReady: 'Учебный план готов. Начнём с сегодняшней миссии.',
+  },
+  ko: {
+    greeting: '오늘의 미션이 준비됐어요.', subtitle: '작은 한 걸음, 큰 성장.',
+    apprentice: '디지털 수습생', xpToNext: '레벨 {level}까지 {count} XP', viewProfile: '프로필 보기',
+    streakTitle: '12일 연속 학습', streakLine: '12일 연속으로 공부하고 있어요!', streakNudge: '오늘의 미션을 완료하고 꾸준함을 이어가세요.', streakPaused: '연속 기록이 멈췄어요', streakReturn: '괜찮아요. 오늘 다시 시작해요.', niceWork: '잘했어요! ✨',
+    days: ['월', '화', '수', '목', '금', '토', '일'], coachTitle: 'AI 학습 코치', coachHello: '안녕하세요! 오늘 C# 과제가 2개 있어요.', coachTip: '먼저 for 반복문을 10분 복습해 보세요.', coachAction: 'AI 조언 보기', planAction: '학습 계획 만들기',
+    questEyebrow: '오늘의 미션', questSubject: 'C# Programming', questName: 'For 반복문 챌린지', taskOne: '10부터 1까지 출력하기', taskTwo: '실습 문제 3개 풀기', taskThree: 'AI 퀴즈 5문제 풀기', difficulty: '난이도', estimated: '예상 시간', minutes: '25분', startQuest: '미션 시작',
+    treeTitle: '나의 지식 나무', treeStage: '자라나는 지식', treeCopy: '완료한 과제마다 지식이 자라납니다.', viewTree: '나무 보기',
+    semesterTitle: '나의 학기', learningJourney: '나의 학습 여정', journeyStart: '시작', journeyMap: '지도 보기', achievementsTitle: '최근 업적', journeyLabels: '초보자|프로그래밍 마을|논리의 숲|반복문 산맥|객체지향 성|최종 프로젝트|학기 마스터', achievementNames: '첫걸음|꾸준함의 달인|지식 탐험가',
+    adviceReady: 'AI 조언을 확인해 보세요. 어려운 주제를 함께 살펴봐요.', planReady: '학습 계획이 준비됐어요. 오늘의 미션부터 시작해요.',
+  },
+  tr: {
+    greeting: 'Bugünün görevi hazır.', subtitle: 'Küçük adımlar. Büyük ilerleme.',
+    apprentice: 'Dijital Çırak', xpToNext: 'Seviye {level} için {count} XP', viewProfile: 'Profili gör',
+    streakTitle: '12 GÜNLÜK SERİ', streakLine: '12 gündür aralıksız çalışıyorsun!', streakNudge: 'Serini sürdürmek için bugünkü görevi tamamla.', streakPaused: 'Seri sona erdi', streakReturn: 'Sorun değil, bugün yeniden başlayalım.', niceWork: 'Harika iş! ✨',
+    days: ['P', 'S', 'Ç', 'P', 'C', 'C', 'P'], coachTitle: 'AI ÇALIŞMA KOÇU', coachHello: 'Merhaba! Bugün planında 2 C# görevi var.', coachTip: 'Önce for döngülerini 10 dakika gözden geçirmeni öneririm.', coachAction: 'AI tavsiyesini gör', planAction: 'Plan oluştur',
+    questEyebrow: 'BUGÜNÜN GÖREVİ', questSubject: 'C# Programming', questName: 'For Döngüsü Görevi', taskOne: '10’dan 1’e kadar sayıları yazdır', taskTwo: '3 alıştırma tamamla', taskThree: '5 soruluk AI testini çöz', difficulty: 'ZORLUK', estimated: 'TAHMİNİ SÜRE', minutes: '25 dk', startQuest: 'GÖREVE BAŞLA',
+    treeTitle: 'BİLGİ AĞACIM', treeStage: 'Gelişen Bilgi', treeCopy: 'Tamamladığın her görev bilgini büyütür.', viewTree: 'Ağacımı gör',
+    semesterTitle: 'DÖNEMİM', learningJourney: 'ÖĞRENME YOLCULUĞUN', journeyStart: 'BAŞLA', journeyMap: 'Haritayı gör', achievementsTitle: 'SON BAŞARILAR', journeyLabels: 'Başlangıç|Programlama Köyü|Mantık Ormanı|Döngü Dağları|OOP Kalesi|Bitirme Projesi|Dönem Ustası', achievementNames: 'İlk Adım|İstikrar Ustası|Bilgi Kaşifi',
+    adviceReady: 'AI tavsiyen hazır. Zorlandığın konuları birlikte inceleyelim.', planReady: 'Çalışma planın hazır. Bugünün göreviyle başlayalım.',
+  },
+  uz: {
+    greeting: 'Bugungi vazifang tayyor.', subtitle: 'Kichik qadam. Katta rivoj.',
+    apprentice: 'Raqamli shogird', xpToNext: '{level}-darajagacha {count} XP', viewProfile: 'Profilni ko‘rish',
+    streakTitle: '12 KUNLIK SERIYA', streakLine: 'Sen 12 kundan beri muntazam o‘qiyapsan!', streakNudge: 'Seriyani davom ettirish uchun bugungi vazifani bajar.', streakPaused: 'Seriya to‘xtadi', streakReturn: 'Hechqisi yo‘q — bugun yana boshlaymiz.', niceWork: 'Barakalla! ✨',
+    days: ['Du', 'Se', 'Cho', 'Pa', 'Ju', 'Sha', 'Ya'], coachTitle: 'AI O‘QUV MURABBIYI', coachHello: 'Salom! Bugun rejangda C# bo‘yicha 2 ta vazifa bor.', coachTip: 'Avval for siklini 10 daqiqa takrorlashni tavsiya qilaman.', coachAction: 'AI maslahatini ko‘rish', planAction: 'Reja tuzish',
+    questEyebrow: 'BUGUNGI VAZIFA', questSubject: 'C# Programming', questName: 'For sikli sinovi', taskOne: '10 dan 1 gacha sonlarni chiqarish', taskTwo: '3 ta amaliy mashqni bajarish', taskThree: '5 savolli AI testini yechish', difficulty: 'QIYINLIK', estimated: 'TAXMINIY VAQT', minutes: '25 daq', startQuest: 'VAZIFANI BOSHLASH',
+    treeTitle: 'MENING BILIM DARAXTIM', treeStage: 'O‘sib borayotgan bilim', treeCopy: 'Har bir bajarilgan vazifa bilimingni oshiradi.', viewTree: 'Daraxtimni ko‘rish',
+    semesterTitle: 'SEMESTRIM', learningJourney: 'SENING O‘QUV SAYOHATING', journeyStart: 'BOSHLASH', journeyMap: 'Xaritani ko‘rish', achievementsTitle: 'SO‘NGGI YUTUQLAR', journeyLabels: 'Boshlovchi|Dasturlash qishlog‘i|Mantiq o‘rmoni|Sikllar tog‘i|OOP qal’asi|Yakuniy loyiha|Semestr ustasi', achievementNames: 'Birinchi qadam|Izchillik ustasi|Bilim izlovchi',
+    adviceReady: 'AI maslahati tayyor. Qiyin mavzularni birga ko‘rib chiqamiz.', planReady: 'O‘quv rejang tayyor. Bugungi vazifadan boshlaymiz.',
+  },
+};
+
+function d(key, params = {}) {
+  const copy = DASHBOARD_I18N[state.language] || DASHBOARD_I18N.kk;
+  const value = copy[key] || DASHBOARD_I18N.en[key] || key;
+  const text = Array.isArray(value) ? value.join(' ') : value;
+  return text.replace(/\{(\w+)\}/g, (_, name) => params[name] ?? `{${name}}`);
+}
+
+const WORKFLOW_I18N = {
+  kk: {
+    setupTitle: 'Семестр жоспары', outlineLabel: 'Силлабусты немесе семестр жоспарын енгіз', outlinePlaceholder: 'C# Programming: айнымалылар, циклдер, массивтер\nLab 1: тапсыру күні 2026-10-16', analyze: 'Жоспарды құрастыру', upload: 'Файлды таңдау', fileHint: 'PDF/DOCX файлдарын талдау үшін серверлік AI қызметін қосыңыз. Мәтін мен TXT/CSV жергілікті өңделеді.', subjectName: 'Пән атауы', addSubject: 'Пән қосу', assignmentName: 'Тапсырма атауы', dueDate: 'Тапсыру күні', addAssignment: 'Тапсырма қосу', assignments: 'Алдағы тапсырмалар', noAssignments: 'Әзірге тапсырма жоқ.', tasks: 'Күнделікті тапсырмалар', complete: 'Орындалды деп белгілеу', completed: 'Орындалды', result: '{subjects} пән және {tasks} тапсырма жоспарға қосылды.', emptyOutline: 'Алдымен силлабус мәтінін енгізіңіз.', focusStart: 'Фокусты бастау', focusPause: 'Кідірту', focusFinish: 'Сеансты аяқтау', focusPartial: 'Сеанс сақталды. Бүгінгі уақытың да маңызды.', quizCorrect: 'Дұрыс! +20 XP', quizRetry: 'Әлі емес. Басқа тәсілді байқап көрейік.',
+  },
+  en: {
+    setupTitle: 'Semester plan', outlineLabel: 'Paste your syllabus or semester outline', outlinePlaceholder: 'C# Programming: variables, loops, arrays\nLab 1: due 2026-10-16', analyze: 'Build my plan', upload: 'Choose a file', fileHint: 'PDF/DOCX extraction needs a configured AI backend. Pasted text, TXT, and CSV work locally.', subjectName: 'Subject name', addSubject: 'Add subject', assignmentName: 'Assignment title', dueDate: 'Due date', addAssignment: 'Add assignment', assignments: 'Upcoming assignments', noAssignments: 'No assignments yet.', tasks: 'Daily tasks', complete: 'Mark complete', completed: 'Completed', result: 'Added {subjects} subjects and {tasks} tasks to your plan.', emptyOutline: 'Paste your semester outline first.', focusStart: 'Start focus', focusPause: 'Pause', focusFinish: 'Finish session', focusPartial: 'Session saved. The time you studied still counts.', quizCorrect: 'Correct! +20 XP', quizRetry: 'Not quite yet. Let’s try another approach.',
+  },
+  ru: {
+    setupTitle: 'План семестра', outlineLabel: 'Вставь программу или план семестра', outlinePlaceholder: 'C# Programming: переменные, циклы, массивы\nЛабораторная 1: срок 2026-10-16', analyze: 'Составить план', upload: 'Выбрать файл', fileHint: 'Для PDF/DOCX нужен настроенный AI-бэкенд. Текст, TXT и CSV обрабатываются локально.', subjectName: 'Название предмета', addSubject: 'Добавить предмет', assignmentName: 'Название задания', dueDate: 'Срок сдачи', addAssignment: 'Добавить задание', assignments: 'Ближайшие задания', noAssignments: 'Пока заданий нет.', tasks: 'Задания на сегодня', complete: 'Отметить выполненным', completed: 'Выполнено', result: 'Добавлено предметов: {subjects}, заданий: {tasks}.', emptyOutline: 'Сначала вставь программу семестра.', focusStart: 'Начать фокус', focusPause: 'Пауза', focusFinish: 'Завершить сеанс', focusPartial: 'Сеанс сохранён. Время занятий тоже важно.', quizCorrect: 'Верно! +20 XP', quizRetry: 'Пока нет. Давай попробуем другой подход.',
+  },
+  ko: {
+    setupTitle: '학기 계획', outlineLabel: '강의 계획서 또는 학기 계획 붙여넣기', outlinePlaceholder: 'C# Programming: 변수, 반복문, 배열\n실습 1: 마감일 2026-10-16', analyze: '학습 계획 만들기', upload: '파일 선택', fileHint: 'PDF/DOCX 분석에는 AI 백엔드가 필요합니다. 붙여넣은 텍스트, TXT, CSV는 로컬에서 처리됩니다.', subjectName: '과목명', addSubject: '과목 추가', assignmentName: '과제명', dueDate: '마감일', addAssignment: '과제 추가', assignments: '예정된 과제', noAssignments: '아직 과제가 없어요.', tasks: '오늘의 할 일', complete: '완료로 표시', completed: '완료', result: '과목 {subjects}개와 과제 {tasks}개를 추가했어요.', emptyOutline: '먼저 학기 계획을 붙여넣어 주세요.', focusStart: '집중 시작', focusPause: '일시정지', focusFinish: '세션 종료', focusPartial: '세션을 저장했어요. 공부한 시간도 소중합니다.', quizCorrect: '정답! +20 XP', quizRetry: '아직이에요. 다른 방법으로 다시 살펴봐요.',
+  },
+  tr: {
+    setupTitle: 'Dönem planı', outlineLabel: 'Ders planını veya dönem programını yapıştır', outlinePlaceholder: 'C# Programming: değişkenler, döngüler, diziler\nLab 1: teslim 2026-10-16', analyze: 'Planımı oluştur', upload: 'Dosya seç', fileHint: 'PDF/DOCX için yapılandırılmış bir AI sunucusu gerekir. Yapıştırılan metin, TXT ve CSV yerel işlenir.', subjectName: 'Ders adı', addSubject: 'Ders ekle', assignmentName: 'Ödev adı', dueDate: 'Teslim tarihi', addAssignment: 'Ödev ekle', assignments: 'Yaklaşan ödevler', noAssignments: 'Henüz ödev yok.', tasks: 'Günlük görevler', complete: 'Tamamlandı olarak işaretle', completed: 'Tamamlandı', result: 'Plana {subjects} ders ve {tasks} görev eklendi.', emptyOutline: 'Önce dönem planını yapıştır.', focusStart: 'Odaklanmayı başlat', focusPause: 'Duraklat', focusFinish: 'Oturumu bitir', focusPartial: 'Oturum kaydedildi. Çalıştığın süre de değerlidir.', quizCorrect: 'Doğru! +20 XP', quizRetry: 'Henüz değil. Başka bir yöntem deneyelim.',
+  },
+  uz: {
+    setupTitle: 'Semestr rejasi', outlineLabel: 'O‘quv dasturini yoki semestr rejasini kiriting', outlinePlaceholder: 'C# Programming: o‘zgaruvchilar, sikllar, massivlar\nLab 1: muddat 2026-10-16', analyze: 'Rejamni tuzish', upload: 'Fayl tanlash', fileHint: 'PDF/DOCX uchun sozlangan AI serveri kerak. Matn, TXT va CSV mahalliy qayta ishlanadi.', subjectName: 'Fan nomi', addSubject: 'Fan qo‘shish', assignmentName: 'Vazifa nomi', dueDate: 'Topshirish muddati', addAssignment: 'Vazifa qo‘shish', assignments: 'Yaqin vazifalar', noAssignments: 'Hozircha vazifalar yo‘q.', tasks: 'Kunlik vazifalar', complete: 'Bajarildi deb belgilash', completed: 'Bajarildi', result: 'Rejaga {subjects} fan va {tasks} vazifa qo‘shildi.', emptyOutline: 'Avval semestr rejasini kiriting.', focusStart: 'Diqqatni boshlash', focusPause: 'Pauza', focusFinish: 'Sessiyani tugatish', focusPartial: 'Sessiya saqlandi. O‘qigan vaqting ham muhim.', quizCorrect: 'To‘g‘ri! +20 XP', quizRetry: 'Hali emas. Boshqa usulni sinab ko‘raylik.',
+  },
+};
+
+const WORKFLOW_EXTRA_I18N = {
+  kk: { focusDone: 'Фокус сеансы аяқталды! +25 XP', levelUp: 'ДЕҢГЕЙ ӨСТІ! 🚀', goalLabel: 'Оқу мақсаты', goalPlaceholder: 'Мысалы: C# циклдерін меңгеру', buildPlan: 'Жоспар құру', profileName: 'Атың', saveProfile: 'Профильді сақтау', loadingAI: 'Ойланып жатырмын…', planStep1: '{topic} тақырыбын қайтала', planStep2: 'Екі қысқа жаттығуды орында', planStep3: 'Бір аралық тексеруден өт', planStep4: 'Мақсатты жобада қолдан' },
+  en: { focusDone: 'Focus session complete! +25 XP', levelUp: 'LEVEL UP! 🚀', goalLabel: 'Learning goal', goalPlaceholder: 'For example: master C# loops', buildPlan: 'Build my plan', profileName: 'Your name', saveProfile: 'Save profile', loadingAI: 'Thinking it through…', planStep1: 'Review {topic}', planStep2: 'Complete two short practice tasks', planStep3: 'Take a quick knowledge check', planStep4: 'Apply it in a small project' },
+  ru: { focusDone: 'Сеанс фокуса завершён! +25 XP', levelUp: 'НОВЫЙ УРОВЕНЬ! 🚀', goalLabel: 'Учебная цель', goalPlaceholder: 'Например: освоить циклы C#', buildPlan: 'Составить план', profileName: 'Твоё имя', saveProfile: 'Сохранить профиль', loadingAI: 'Подбираю ответ…', planStep1: 'Повтори тему «{topic}»', planStep2: 'Выполни два коротких упражнения', planStep3: 'Пройди небольшую проверку', planStep4: 'Примени знания в мини-проекте' },
+  ko: { focusDone: '집중 세션 완료! +25 XP', levelUp: '레벨 업! 🚀', goalLabel: '학습 목표', goalPlaceholder: '예: C# 반복문 익히기', buildPlan: '계획 만들기', profileName: '이름', saveProfile: '프로필 저장', loadingAI: '답변을 생각하고 있어요…', planStep1: '{topic} 복습하기', planStep2: '짧은 연습 문제 두 개 풀기', planStep3: '간단한 이해도 확인하기', planStep4: '작은 프로젝트에 적용하기' },
+  tr: { focusDone: 'Odak oturumu tamamlandı! +25 XP', levelUp: 'SEVİYE ATLADIN! 🚀', goalLabel: 'Öğrenme hedefi', goalPlaceholder: 'Örnek: C# döngülerini öğrenmek', buildPlan: 'Planımı oluştur', profileName: 'Adın', saveProfile: 'Profili kaydet', loadingAI: 'Yanıtı hazırlıyorum…', planStep1: '{topic} konusunu gözden geçir', planStep2: 'İki kısa alıştırma tamamla', planStep3: 'Kısa bir bilgi kontrolü yap', planStep4: 'Küçük bir projede uygula' },
+  uz: { focusDone: 'Diqqat sessiyasi tugadi! +25 XP', levelUp: 'DARAJA OSHDI! 🚀', goalLabel: 'O‘quv maqsadi', goalPlaceholder: 'Masalan: C# sikllarini o‘rganish', buildPlan: 'Reja tuzish', profileName: 'Ismingiz', saveProfile: 'Profilni saqlash', loadingAI: 'Javob tayyorlanmoqda…', planStep1: '{topic} mavzusini takrorla', planStep2: 'Ikkita qisqa mashqni bajar', planStep3: 'Qisqa bilim tekshiruvidan o‘t', planStep4: 'Kichik loyihada qo‘llab ko‘r' },
+};
+
+const LEVEL_TITLES = {
+  kk: ['Жаңа зерттеуші', 'Ізденімпаз оқушы', 'Дағды қалыптастырушы', 'Мәселе шешуші', 'Код зерттеушісі', 'Білім іздеуші', 'IT саяхатшысы', 'Цифрлық шәкірт', 'IT маманы', 'Семестр шебері'],
+  en: ['New Explorer', 'Curious Learner', 'Skill Builder', 'Problem Solver', 'Code Explorer', 'Knowledge Seeker', 'IT Adventurer', 'Digital Apprentice', 'IT Specialist', 'Semester Master'],
+  ru: ['Новый исследователь', 'Любознательный ученик', 'Создатель навыков', 'Решатель задач', 'Исследователь кода', 'Искатель знаний', 'IT-путешественник', 'Цифровой ученик', 'IT-специалист', 'Мастер семестра'],
+  ko: ['새로운 탐험가', '호기심 많은 학습자', '기술 개발자', '문제 해결사', '코드 탐험가', '지식 탐구자', 'IT 모험가', '디지털 수습생', 'IT 전문가', '학기 마스터'],
+  tr: ['Yeni Kaşif', 'Meraklı Öğrenci', 'Beceri Geliştirici', 'Problem Çözücü', 'Kod Kaşifi', 'Bilgi Arayıcısı', 'BT Maceracısı', 'Dijital Çırak', 'BT Uzmanı', 'Dönem Ustası'],
+  uz: ['Yangi kashfiyotchi', 'Qiziquvchan o‘quvchi', 'Ko‘nikma yaratuvchi', 'Muammo yechuvchi', 'Kod izlovchi', 'Bilim izlovchi', 'IT sarguzashtchisi', 'Raqamli shogird', 'IT mutaxassisi', 'Semestr ustasi'],
+};
+const PROGRESS_COPY = {
+  kk: 'Сен {tasks} оқу әрекетін орындадың. Дәлдік: {accuracy}%. Келесі қадам: {topic} тақырыбын қайталау.',
+  en: 'You have completed {tasks} learning activities at {accuracy}% accuracy. Next step: review {topic}.',
+  ru: 'Ты выполнил(а) {tasks} учебных действий с точностью {accuracy}%. Следующий шаг: повторить тему «{topic}».',
+  ko: '학습 활동 {tasks}개를 완료했고 정확도는 {accuracy}%예요. 다음 단계: {topic} 복습하기.',
+  tr: '{tasks} öğrenme etkinliğini %{accuracy} doğrulukla tamamladın. Sıradaki adım: {topic} konusunu gözden geçir.',
+  uz: '{tasks} ta o‘quv faoliyatini {accuracy}% aniqlik bilan bajarding. Keyingi qadam: {topic} mavzusini takrorlash.',
+};
+const PROGRESS_TITLES = {
+  kk: 'Оқу қорытындысы', en: 'Study summary', ru: 'Итог обучения', ko: '학습 요약', tr: 'Çalışma özeti', uz: 'O‘qish xulosasi',
+};
+const QUIZ_COPY = {
+  kk: { title: 'AI жасаған тест', generate: 'Тақырыпқа сай сұрақ' },
+  en: { title: 'Adaptive quiz', generate: 'New topic question' },
+  ru: { title: 'Адаптивный тест', generate: 'Вопрос по теме' },
+  ko: { title: '맞춤 퀴즈', generate: '주제별 문제' },
+  tr: { title: 'Uyarlanabilir test', generate: 'Konu sorusu' },
+  uz: { title: 'Moslashuvchan test', generate: 'Mavzu savoli' },
+};
+const ACCESSIBILITY_COPY = {
+  kk: 'Қозғалысты азайту', en: 'Reduce motion', ru: 'Уменьшить анимацию', ko: '동작 줄이기', tr: 'Hareketi azalt', uz: 'Harakatni kamaytirish',
+};
+const NEXT_LEVEL_THRESHOLDS = [100, 250, 500, 900, 1400, 2000, 2700, 4000, 5500, 7200];
+const REWARD_COPY = {
+  kk: { owned: 'Ашылды', unlock: 'Ашу' }, en: { owned: 'Unlocked', unlock: 'Unlock' }, ru: { owned: 'Открыто', unlock: 'Открыть' },
+  ko: { owned: '해제됨', unlock: '해제하기' }, tr: { owned: 'Açıldı', unlock: 'Kilidi aç' }, uz: { owned: 'Ochildi', unlock: 'Ochish' },
+};
+
+function w(key, params = {}) {
+  const value = WORKFLOW_I18N[state.language]?.[key]
+    || WORKFLOW_EXTRA_I18N[state.language]?.[key]
+    || QUIZ_COPY[state.language]?.[key]
+    || (key === 'progressSummary' ? PROGRESS_COPY[state.language] : null)
+    || (key === 'progressSummaryTitle' ? PROGRESS_TITLES[state.language] : null)
+    || (key === 'reducedMotion' ? ACCESSIBILITY_COPY[state.language] : null)
+    || WORKFLOW_EXTRA_I18N.en[key]
+    || WORKFLOW_I18N.en[key]
+    || QUIZ_COPY.en[key]
+    || ACCESSIBILITY_COPY.en
+    || key;
+  return value.replace(/\{(\w+)\}/g, (_, name) => params[name] ?? `{${name}}`);
+}
+
+function getLevelTitle() {
+  return (LEVEL_TITLES[state.language] || LEVEL_TITLES.en)[Math.max(0, Math.min(9, PAGE_DATA.student.level - 1))];
+}
+
+function createSampleStudyLog() {
+  return [25, 40, 0, 35, 60, 45, 70].map((minutes, offset) => {
+    const date = new Date();
+    date.setDate(date.getDate() - (6 - offset));
+    return { date: getLocalDateKey(date), minutes };
+  });
+}
+
+const state = {
+  activeTab: 'Dashboard',
+  darkMode: false,
+    reducedMotion: false,
+  timerMinutes: 25,
+  timerProgress: 0,
+  currentQuest: 'Practice C# loops',
+  xpBurst: 0,
+  selectedAnswer: '',
+  quizIndex: 0,
+  language: loadStoredLanguage(),
+  languageMenuOpen: false,
+  selectedSubject: '',
+  streakActive: true,
+  levelUp: false,
+  coachMessages: [],
+  tutorInput: '',
+  reflection: '',
+  completedQuestIds: [],
+  completedAssignmentIds: [],
+  completedSubjectNames: [],
+  semesterOutline: '',
+  semesterStatus: '',
+  weeklyStudyMinutes: 275,
+  studyLog: createSampleStudyLog(),
+  xpHistory: [],
+  quizStats: { correct: 0, total: 0 },
+  quizFeedback: '',
+  timerSecondsRemaining: 1500,
+  timerRunning: false,
+  focusElapsedSeconds: 0,
+  focusSessions: 0,
+  dailyBonusClaimed: false,
+  taskDayKey: getLocalDateKey(),
+  lastActivityDate: getLocalDateKey(),
+  focusMessage: '',
+  learningGoal: '',
+  goalPlan: [],
+  documentCourses: [],
+  documentCoursesLoaded: false,
+  documentCoursesLoading: false,
+  documentCoursesError: '',
+  documentCourseDetails: null,
+  selectedMissionId: '',
+  documentUpload: { status: 'idle', progress: 0, step: 'reading', error: '', documentId: '', courseId: '', draft: null },
+  documentReviews: [],
+  documentReviewsLoading: false,
+  documentRecommendation: null,
+  documentMissionResult: null,
+  documentMissionAnswers: {},
+  documentGamification: null,
+  newDocumentAchievements: [],
+  documentMissionLoading: false,
+  documentMissionSubmitting: false,
+  documentMissionError: '',
+};
+
+const app = document.getElementById('app');
+const APP_STORAGE_KEY = 'semesterQuest.app.v1';
+
+function loadStoredLanguage() {
+  const saved = localStorage.getItem('semesterQuestLanguage');
+  if (saved && LANGUAGES[saved]) return saved;
+  return 'kk';
+}
+
+function saveLanguage(language) {
+  localStorage.setItem('semesterQuestLanguage', language);
+}
+
+function persistAppState() {
+  try {
+    localStorage.setItem(APP_STORAGE_KEY, JSON.stringify({
+      student: PAGE_DATA.student,
+      subjects: PAGE_DATA.subjects,
+      quests: PAGE_DATA.quests,
+      assignments: PAGE_DATA.assignments,
+      quiz: PAGE_DATA.quiz,
+      achievements: PAGE_DATA.achievements,
+      rewards: PAGE_DATA.rewards,
+      state: {
+        darkMode: state.darkMode,
+          reducedMotion: state.reducedMotion,
+        reflection: state.reflection,
+        completedQuestIds: state.completedQuestIds,
+        completedAssignmentIds: state.completedAssignmentIds,
+        completedSubjectNames: state.completedSubjectNames,
+        dailyBonusClaimed: state.dailyBonusClaimed,
+        taskDayKey: state.taskDayKey,
+        lastActivityDate: state.lastActivityDate,
+        semesterOutline: state.semesterOutline,
+        semesterStatus: state.semesterStatus,
+        weeklyStudyMinutes: state.weeklyStudyMinutes,
+        studyLog: state.studyLog,
+        xpHistory: state.xpHistory,
+        quizStats: state.quizStats,
+        focusSessions: state.focusSessions,
+        learningGoal: state.learningGoal,
+        goalPlan: state.goalPlan,
+        coachMessages: state.coachMessages,
+        coachMessages: state.coachMessages,
+      },
+    }));
+  } catch (error) {
+    console.warn('Semester Quest progress could not be saved.', error);
+  }
+}
+
+function restoreAppState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(APP_STORAGE_KEY) || 'null');
+    if (!saved) return;
+    if (saved.student && typeof saved.student === 'object') Object.assign(PAGE_DATA.student, saved.student);
+    for (const key of ['subjects', 'assignments', 'quiz', 'achievements', 'rewards']) {
+      if (Array.isArray(saved[key])) PAGE_DATA[key] = saved[key];
+    }
+    if (Array.isArray(saved.quests)) {
+      PAGE_DATA.quests = saved.quests.map((quest, index) => ({
+        ...(PAGE_DATA.quests[index] || {}),
+        ...quest,
+        id: quest.id || PAGE_DATA.quests[index]?.id || createId('quest'),
+        subject: quest.subject || PAGE_DATA.quests[index]?.subject || PAGE_DATA.subjects[0]?.name || '',
+        category: quest.category || PAGE_DATA.quests[index]?.category || 'practice',
+      }));
+    }
+    if (saved.state && typeof saved.state === 'object') {
+      Object.assign(state, saved.state);
+      state.timerRunning = false;
+      state.timerSecondsRemaining = 1500;
+      state.focusElapsedSeconds = 0;
+      const today = getLocalDateKey();
+      if (state.taskDayKey !== today) {
+        state.completedQuestIds = [];
+        state.dailyBonusClaimed = false;
+        state.taskDayKey = today;
+      }
+      const daysSinceActivity = Math.floor((Date.now() - new Date(`${state.lastActivityDate}T00:00:00`).getTime()) / 86400000);
+      if (daysSinceActivity > 1) state.streakActive = false;
+      if (!state.studyLog.length) state.studyLog = createSampleStudyLog();
+      state.weeklyStudyMinutes = state.studyLog.reduce((total, entry) => total + entry.minutes, 0);
+    }
+  } catch (error) {
+    console.warn('Saved Semester Quest progress could not be read.', error);
+  }
+}
+
+function t(key, params = {}) {
+  const lang = I18N[state.language] || I18N.kk;
+  const value = key.split('.').reduce((obj, segment) => obj && obj[segment], lang) || key;
+  return value.replace(/\{(\w+)\}/g, (_, name) => params[name] ?? `{${name}}`);
+}
+
+function docT(key, params = {}) {
+  const copy = DOCUMENT_I18N[state.language] || DOCUMENT_I18N.en;
+  return (copy[key] || DOCUMENT_I18N.en[key] || key).replace(/\{(\w+)\}/g, (_, name) => params[name] ?? `{${name}}`);
+}
+
+function getNavLabels() {
+  return {
+    Dashboard: t('panel'),
+    'My Semester': t('semester'),
+    'Learning Map': t('learningMap'),
+    "Today's Quests": t('todayQuests'),
+    'Document Upload': docT('navUpload'),
+    Subjects: t('subjects'),
+    'AI Coach': t('aiCoach'),
+    Progress: t('progress'),
+    Achievements: t('achievements'),
+    Rewards: t('rewards'),
+    Profile: t('profile'),
+  };
+}
+
+function formatXp(xp) {
+  return xp.toLocaleString();
+}
+
+function formatStudyTime(minutes) {
+  const hours = Math.floor(minutes / 60);
+  const remaining = minutes % 60;
+  return `${hours}h ${remaining}m`;
+}
+
+function getLocalDateKey(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function formatFocusTimer() {
+  const minutes = Math.floor(state.timerSecondsRemaining / 60);
+  const seconds = state.timerSecondsRemaining % 60;
+  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+}
+
+function refreshAchievements() {
+  const completedCount = state.completedQuestIds.length + state.completedAssignmentIds.length;
+  const lifetimeActivities = PAGE_DATA.student.completedActivities || completedCount;
+  const unlock = (name, condition) => {
+    const achievement = PAGE_DATA.achievements.find((item) => item.name === name);
+    if (achievement && condition && !achievement.unlocked) {
+      achievement.unlocked = true;
+      PAGE_DATA.student.achievements += 1;
+    }
+  };
+  unlock('First Step', completedCount >= 1);
+  unlock('Knowledge Seeker', lifetimeActivities >= 20);
+  unlock('Code Explorer', (PAGE_DATA.student.programmingExercises || 0) >= 20);
+  unlock('Quiz Master', state.quizStats.total >= 5 && state.quizStats.correct / state.quizStats.total >= 0.9);
+  unlock('Consistency Master', PAGE_DATA.student.streak >= 7);
+  unlock('Semester Master', PAGE_DATA.student.level >= 10);
+  unlock('Goal Hunter', state.goalPlan.length >= 4);
+}
+
+function recordStudyActivity(minutes) {
+  const today = getLocalDateKey();
+  if (state.lastActivityDate !== today) {
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    state.streakActive = state.lastActivityDate === getLocalDateKey(yesterday);
+    const returnedAfterBreak = !state.streakActive && Boolean(state.lastActivityDate);
+    PAGE_DATA.student.streak = state.streakActive ? PAGE_DATA.student.streak + 1 : 1;
+    state.lastActivityDate = today;
+    if (returnedAfterBreak) {
+      const comeback = PAGE_DATA.achievements.find((item) => item.name === 'Comeback');
+      if (comeback) comeback.unlocked = true;
+    }
+  }
+  state.streakActive = true;
+  PAGE_DATA.student.studyMinutes = (PAGE_DATA.student.studyMinutes || 0) + minutes;
+  state.weeklyStudyMinutes += minutes;
+  const entry = state.studyLog.find((item) => item.date === today);
+  if (entry) entry.minutes += minutes;
+  else state.studyLog.push({ date: today, minutes });
+  state.studyLog = state.studyLog.slice(-14);
+  PAGE_DATA.student.completedActivities = (PAGE_DATA.student.completedActivities || 24) + 1;
+}
+
+function updateSubjectProgress(subject, amount) {
+  if (!subject) return 0;
+  subject.xp = subject.xp || 0;
+  subject.progress = Math.min(100, (subject.progress || 0) + amount);
+  if (subject.progress < 100 || state.completedSubjectNames.includes(subject.name)) return 0;
+  state.completedSubjectNames.push(subject.name);
+  subject.completed = true;
+  PAGE_DATA.student.semesterProgress = Math.min(100, PAGE_DATA.student.semesterProgress + 5);
+  return 500;
+}
+
+function getLevelProgress() {
+  if (state.documentGamification) {
+    const levelFloor = PAGE_DATA.student.level > 1
+      ? PAGE_DATA.student.level * state.documentGamification.xpPerLevel
+      : 0;
+    const span = PAGE_DATA.student.nextLevelXp - levelFloor;
+    return Math.max(0, Math.min(100, Math.round(((PAGE_DATA.student.xp - levelFloor) / span) * 100)));
+  }
+  if (PAGE_DATA.student.level === 8) return Math.round((PAGE_DATA.student.xp / PAGE_DATA.student.nextLevelXp) * 100);
+  const levelFloor = PAGE_DATA.student.level > 1 ? NEXT_LEVEL_THRESHOLDS[PAGE_DATA.student.level - 2] : 0;
+  const span = PAGE_DATA.student.nextLevelXp - levelFloor;
+  return Math.max(0, Math.min(100, Math.round(((PAGE_DATA.student.xp - levelFloor) / span) * 100)));
+}
+
+function completeQuest(questId) {
+  const quest = PAGE_DATA.quests.find((item) => item.id === questId);
+  if (!quest || state.completedQuestIds.includes(questId)) return;
+  state.completedQuestIds.push(questId);
+  const subject = PAGE_DATA.subjects.find((item) => item.name === quest.subject);
+  if (quest.category === 'practice' && quest.subject === 'C# Programming') PAGE_DATA.student.programmingExercises = (PAGE_DATA.student.programmingExercises || 0) + 2;
+  if (subject) subject.xp = (subject.xp || 0) + quest.xp;
+  const subjectBonus = updateSubjectProgress(subject, 2);
+  PAGE_DATA.student.semesterProgress = Math.min(100, PAGE_DATA.student.semesterProgress + 1);
+  recordStudyActivity(10);
+  refreshAchievements();
+  addXp(quest.xp + subjectBonus);
+
+  if (state.completedQuestIds.length === PAGE_DATA.quests.length && !state.dailyBonusClaimed) {
+    state.dailyBonusClaimed = true;
+    addXp(50);
+  }
+  persistAppState();
+  render();
+}
+
+function completeAssignment(assignmentId) {
+  const assignment = PAGE_DATA.assignments.find((item) => item.id === assignmentId);
+  if (!assignment || state.completedAssignmentIds.includes(assignmentId)) return;
+  state.completedAssignmentIds.push(assignmentId);
+  const subject = PAGE_DATA.subjects.find((item) => item.name === assignment.subject);
+  if (subject) subject.xp = (subject.xp || 0) + assignment.xp;
+  const subjectBonus = updateSubjectProgress(subject, assignment.kind === 'lab' ? 5 : 3);
+  PAGE_DATA.student.semesterProgress = Math.min(100, PAGE_DATA.student.semesterProgress + 2);
+  recordStudyActivity(20);
+  refreshAchievements();
+  addXp(assignment.xp + subjectBonus);
+  persistAppState();
+  render();
+}
+
+function finishFocusSession() {
+  if (!state.timerRunning && state.focusElapsedSeconds === 0) return;
+  state.timerRunning = false;
+  const minutes = Math.floor(state.focusElapsedSeconds / 60);
+  if (minutes >= 25) {
+    state.focusSessions += 1;
+    recordStudyActivity(25);
+    state.focusMessage = w('focusDone');
+    state.timerSecondsRemaining = 1500;
+    state.focusElapsedSeconds = 0;
+    state.timerProgress = 0;
+    addXp(25);
+    return;
+  }
+  if (minutes > 0) recordStudyActivity(minutes);
+  state.focusMessage = w('focusPartial');
+  state.timerSecondsRemaining = 1500;
+  state.focusElapsedSeconds = 0;
+  state.timerProgress = 0;
+  persistAppState();
+  render();
+}
+
+function getCoachReply(query) {
+  const q = query.toLowerCase();
+  const replies = {
+    kk: {
+      loop: 'for циклі белгілі бір ретте қайталанатын цикл. Мысалы: for (int i = 0; i < 5; i++) { Console.WriteLine(i); } 0-ден 4-ке дейін басып шығарады.',
+      sql: 'JOIN екі кестенің жолдарын біріктіреді. INNER JOIN тек сәйкес келетін жолдарды алып қалады, LEFT JOIN сол жақ кестедегі барлық жолдарды сақтайды.',
+      code: 'Алдымен шартты, цикл шектерін және айнымалы инициализациясын тексер. Кішкентай, тексерілетін қадамдар қателерді тез табуға көмектеседі.',
+      default: 'Мұны қарапайым мысал арқылы бөліп, кейін кеңес пен практика сұрағын беремін.',
+    },
+    en: {
+      loop: 'A for loop repeats a block of code a set number of times. Example: for (int i = 0; i < 5; i++) { Console.WriteLine(i); } prints 0 through 4.',
+      sql: 'A JOIN combines rows from tables. INNER JOIN keeps only matching rows, while LEFT JOIN keeps all rows from the left table.',
+      code: 'Check the condition, loop boundaries, and variable initialization first. Small, testable steps usually reveal the bug quickly.',
+      default: 'Let\'s break this into a simple example, then I\'ll give you a hint and a practice question so the concept clicks.',
+    },
+    ru: {
+      loop: 'Цикл for выполняет блок кода заданное количество раз. Пример: for (int i = 0; i < 5; i++) { Console.WriteLine(i); } выводит числа от 0 до 4.',
+      sql: 'JOIN объединяет строки из таблиц. INNER JOIN возвращает только совпадающие строки, а LEFT JOIN сохраняет все строки из левой таблицы.',
+      code: 'Сначала проверь условие, границы цикла и инициализацию переменной. Небольшие проверяемые шаги обычно быстро показывают ошибку.',
+      default: 'Разберём это на простом примере, а затем дам подсказку и практический вопрос, чтобы идея стала понятной.',
+    },
+    ko: {
+      loop: 'for 반복문은 지정된 횟수만큼 코드 블록을 반복합니다. 예: for (int i = 0; i < 5; i++) { Console.WriteLine(i); }는 0부터 4까지 출력합니다.',
+      sql: 'JOIN은 테이블의 행을 결합합니다. INNER JOIN은 일치하는 행만 반환하고 LEFT JOIN은 왼쪽 테이블의 모든 행을 유지합니다.',
+      code: '먼저 조건, 반복문 경계, 변수 초기화를 확인하세요. 작은 단계로 검증하면 버그를 빠르게 찾을 수 있습니다.',
+      default: '이 내용을 간단한 예제로 나눈 뒤 힌트와 연습 문제를 통해 이해를 돕겠습니다.',
+    },
+    tr: {
+      loop: 'for döngüsü belirli sayıda kod bloğunu tekrarlar. Örnek: for (int i = 0; i < 5; i++) { Console.WriteLine(i); } 0 ile 4 arasını yazar.',
+      sql: 'JOIN tabloların satırlarını birleştirir. INNER JOIN yalnızca eşleşen satırları tutar, LEFT JOIN sol tablodaki tüm satırları korur.',
+      code: 'Önce koşulu, döngü sınırlarını ve değişken başlatmayı kontrol et. Küçük, test edilebilir adımlar hatayı hızlıca gösterir.',
+      default: 'Bunu basit bir örnekle açıklayıp ardından ipucu ve pratik soru vererek kavramı pekiştireceğiz.',
+    },
+    uz: {
+      loop: 'for sikli kod blokini ma\'lum soniga qadar takrorlaydi. Misol: for (int i = 0; i < 5; i++) { Console.WriteLine(i); } 0 dan 4 gacha chiqazadi.',
+      sql: 'JOIN jadval qatorlarini birlashtiradi. INNER JOIN faqat mos keladigan qatorlarni qaytaradi, LEFT JOIN esa chap jadvaldagi barcha qatorlarni saqlaydi.',
+      code: 'Avval shartni, sikl chegaralarini va o\'zgaruvchi boshlanishini tekshiring. Kichik, sinab ko\'riladigan qadamlari xatoni tez topishga yordam beradi.',
+      default: 'Buni oddiy misol orqali yoritamiz, keyin maslahat va mashq savolini beraman, shunda tushuncha mustahkam bo\'ladi.',
+    },
+  };
+
+  const langReplies = replies[state.language] || replies.en;
+  if (/(for loop|for циклі|for döngüsü|for 반복문|for sikli|for цикле|for цикли)/i.test(q)) return langReplies.loop;
+  if (/(sql|join|join \(|join\b|sql join|sql jo\u0131n|sql join)/i.test(q)) return langReplies.sql;
+  if (/(c#|code|код|kod|코드|kod|dastur)/i.test(q)) return langReplies.code;
+  return langReplies.default;
+}
+
+async function requestAiBackend(route, payload) {
+  const endpoint = apiBaseUrl();
+  if (!endpoint) return null;
+  const response = await fetch(`${endpoint}/api/ai/${route}`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...payload, language: state.language, level: PAGE_DATA.student.level }),
+  });
+  if (!response.ok) throw new Error(`AI service returned ${response.status}`);
+  return response.json();
+}
+
+async function getTutorResponse(query) {
+  try {
+    const result = await requestAiBackend('tutor', {
+      query,
+      messages: state.coachMessages.slice(-8),
+      subjects: PAGE_DATA.subjects,
+      quizStats: state.quizStats,
+    });
+    if (typeof result?.reply === 'string') return result.reply;
+  } catch (error) {
+    console.warn('AI tutor service unavailable; using the local tutor response.', error);
+  }
+  return getCoachReply(query);
+}
+
+async function createGoalPlan(goal) {
+  const weakest = [...PAGE_DATA.subjects].sort((left, right) => left.progress - right.progress)[0];
+  const topic = weakest?.topics?.[0] || weakest?.name || 'your next topic';
+  try {
+    const result = await requestAiBackend('goal-plan', { goal, subjects: PAGE_DATA.subjects, quizStats: state.quizStats });
+    if (Array.isArray(result?.steps) && result.steps.length) return result.steps.map((step) => typeof step === 'string' ? step : step.title).filter(Boolean);
+  } catch (error) {
+    console.warn('AI goal planner unavailable; using the local study plan.', error);
+  }
+  return [w('planStep1', { topic }), w('planStep2'), w('planStep3'), w('planStep4')];
+}
+
+async function submitGoalPlan() {
+  const goal = document.getElementById('learningGoal')?.value?.trim();
+  if (!goal) return;
+  state.learningGoal = goal;
+  state.goalPlan = await createGoalPlan(goal);
+  persistAppState();
+  render();
+}
+
+async function generateAdaptiveQuiz() {
+  const weakest = [...PAGE_DATA.subjects].sort((left, right) => left.progress - right.progress)[0];
+  const topic = weakest?.topics?.[0] || weakest?.name || 'programming fundamentals';
+  try {
+    const result = await requestAiBackend('quiz', {
+      subject: weakest?.name,
+      topic,
+      difficulty: 'adaptive',
+      material: state.semesterOutline,
+      quizStats: state.quizStats,
+    });
+    const question = result?.question || result;
+    if (question?.text && Array.isArray(question.options) && question.answer) {
+      PAGE_DATA.quiz.unshift({ type: question.type || 'AI practice', text: question.text, options: question.options, answer: question.answer });
+      state.quizIndex = 0;
+      state.quizFeedback = '';
+      persistAppState();
+      render();
+      return;
+    }
+  } catch (error) {
+    console.warn('AI quiz service unavailable; using the local practice set.', error);
+  }
+  state.quizIndex = (state.quizIndex + 1) % PAGE_DATA.quiz.length;
+  state.selectedAnswer = '';
+  state.quizFeedback = '';
+  render();
+}
+
+function renderNav() {
+  const items = getNavLabels();
+  return `
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">SQ</div>
+        <div>
+          <small>${t('universityQuest')}</small>
+          <h2>${t('appName')}</h2>
+        </div>
+      </div>
+      <nav class="nav">
+        ${Object.keys(items)
+          .map(
+            (key) => `
+              <button class="${key === state.activeTab ? 'active' : ''}" data-tab="${key}">
+                ${items[key]}
+              </button>
+            `,
+          )
+          .join('')}
+      </nav>
+      <div class="profile-mini">
+        <div>
+          <small>${t('currentLevel')}</small>
+          <div><strong>${t('level')} ${PAGE_DATA.student.level}</strong></div>
+        </div>
+        <div class="brand-mark" style="width: 40px; height: 40px; border-radius: 50%;">D</div>
+      </div>
+    </aside>
+  `;
+}
+
+function renderTopbar() {
+  const currentLang = LANGUAGES[state.language];
+  return `
+    <header class="topbar ${state.activeTab === 'Dashboard' ? 'topbar-compact' : ''}">
+      ${state.activeTab === 'Dashboard' ? '<div class="topbar-context">Semester Quest</div>' : `
+        <div>
+          <span class="tagline">${t('brandMessage')}</span>
+          <h1>${t('ready')}</h1>
+        </div>
+      `}
+      <div class="actions">
+        <div class="lang-menu-wrap">
+          <button class="language-selector" id="toggleLanguageMenu" aria-expanded="${state.languageMenuOpen}">
+            🌐 ${currentLang.label} ▾
+          </button>
+          ${state.languageMenuOpen ? `
+            <div class="language-menu">
+              ${Object.entries(LANGUAGES)
+                .map(
+                  ([code, item]) => `
+                    <button class="language-option ${code === state.language ? 'selected' : ''}" data-language="${code}">
+                      ${item.short} ${item.label}
+                    </button>
+                  `,
+                )
+                .join('')}
+            </div>
+          ` : ''}
+        </div>
+        <button class="secondary-btn" id="toggleTheme">
+          ${state.darkMode ? t('lightMode') : t('darkMode')}
+        </button>
+        <button class="primary-btn" id="startJourney">${t('startJourney')}</button>
+      </div>
+    </header>
+  `;
+}
+
+function renderStats() {
+  return `
+    <section class="stats-grid">
+      <div class="stat-card accent">
+        <div class="stat-label">${t('level')}</div>
+        <div class="stat-value">08</div>
+        <div class="stat-sub">${t('digitalApprentice')}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">${t('xp')}</div>
+        <div class="stat-value">${formatXp(PAGE_DATA.student.xp)}</div>
+        <div class="stat-sub">${t('nextLevel', { count: formatXp(PAGE_DATA.student.nextLevelXp) })}</div>
+        <div class="xp-bar"><span style="width:${(PAGE_DATA.student.xp / PAGE_DATA.student.nextLevelXp) * 100}%"></span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">${t('currentStreak')}</div>
+        <div class="stat-value">🔥 ${t('streakDays', { count: PAGE_DATA.student.streak })}</div>
+        <div class="stat-sub">${t('missionReady')}</div>
+      </div>
+    </section>
+    ${renderDocumentCourseMap()}
+  `;
+}
+
+function treeStageIndex(progress = PAGE_DATA.student.semesterProgress) {
+  const milestones = [12, 27, 43, 59, 75, 89, 100];
+  let stageIndex = 0;
+  milestones.forEach((milestone, index) => {
+    if (progress >= milestone) stageIndex = index;
+  });
+  return stageIndex;
+}
+
+function renderDocumentRecommendation() {
+  const recommendation = state.documentRecommendation;
+  if (!recommendation) return '';
+  return `
+    <div class="document-recommendation">
+      <strong>${docT('recommendation')}</strong>
+      <span>${escapeHtml(recommendation.courseTitle)} · ${escapeHtml(recommendation.topicTitle)}</span>
+      <small>${docT('reviewBefore')}</small>
+      <button class="text-action" data-document-course="${escapeHtml(recommendation.courseId)}" data-document-topic="${escapeHtml(recommendation.topicId)}">${docT('openCourse')} ↗</button>
+    </div>
+  `;
+}
+
+function renderKnowledgeTreeFrame() {
+  const motion = state.reducedMotion ? 'reduce' : 'full';
+  return `<iframe class="knowledge-tree-frame" title="Semester progress knowledge tree" loading="lazy" src="knowledge-tree.html?embed=1&amp;stage=${treeStageIndex()}&amp;motion=${motion}"></iframe>`;
+}
+
+function renderDashboard() {
+  const xpToNext = PAGE_DATA.student.nextLevelXp - PAGE_DATA.student.xp;
+  const levelProgress = getLevelProgress();
+  const journey = PAGE_DATA.roadmap;
+  const achievements = PAGE_DATA.achievements.filter((item) => item.unlocked).slice(0, 3);
+  return `
+    <section class="dashboard-hero">
+      <div class="hero-orbit" aria-hidden="true"></div>
+      <div class="hero-copy">
+        <div class="hero-eyebrow">${t('brandMessage')}</div>
+        <div class="hero-welcome">${t('hello').replace('Dillola', escapeHtml(PAGE_DATA.student.name))}</div>
+        <h1>${d('greeting')}</h1>
+        <p>${d('subtitle')}</p>
+        <button class="primary-btn document-dashboard-button" data-dashboard-action="upload">${docT('uploadButton')}</button>
+      </div>
+      <div class="hero-spark" aria-hidden="true">✦</div>
+    </section>
+
+    <section class="identity-grid">
+      <article class="level-card">
+        <div class="level-avatar" aria-hidden="true"><span>✦</span><strong>${escapeHtml((PAGE_DATA.student.name || 'D').slice(0, 1).toUpperCase())}</strong></div>
+        <div class="level-content">
+          <div class="level-kicker">⭐ ${t('level').toUpperCase()} ${String(PAGE_DATA.student.level).padStart(2, '0')}</div>
+          <h2>${getLevelTitle()}</h2>
+          <div class="level-xp">${formatXp(PAGE_DATA.student.xp)} <span>XP</span></div>
+          <div class="level-progress-meta"><span>${d('xpToNext', { count: formatXp(xpToNext), level: String(Math.min(10, PAGE_DATA.student.level + 1)).padStart(2, '0') })}</span><strong>${levelProgress}%</strong></div>
+          <div class="level-progress"><span style="width:${levelProgress}%"></span></div>
+          <button class="text-action" data-dashboard-action="profile">${d('viewProfile')} <span>↗</span></button>
+        </div>
+      </article>
+
+      <article class="streak-card">
+        <div class="streak-top"><div class="streak-flame">🔥</div><div><div class="streak-kicker">${state.streakActive ? d('streakTitle') : d('streakPaused')}</div><h2>${state.streakActive ? d('streakLine') : d('streakReturn')}</h2></div></div>
+        <p>${state.streakActive ? d('streakNudge') : d('streakReturn')}</p>
+        <div class="streak-week">
+          ${d('days').split(' ').map((day, index) => {
+            const activity = state.documentGamification?.weeklyActivity?.[index];
+            const isDone = activity ? activity.completed : index < 6;
+            const isToday = activity ? activity.isToday : index === 6;
+            return `<div class="streak-day"><span>${day}</span><b class="${isDone ? 'done' : isToday ? 'today' : ''}">${isDone ? '✓' : isToday ? '○' : '·'}</b></div>`;
+          }).join('')}
+        </div>
+      </article>
+    </section>
+
+    <section class="coach-feature">
+      <div class="coach-avatar" aria-hidden="true"><span>AI</span><i></i></div>
+      <div class="coach-feature-copy">
+        <div class="coach-feature-kicker">🤖 ${d('coachTitle')}</div>
+        <h2>${d('coachHello')}</h2>
+        <p>${d('coachTip')}</p>
+        ${renderDocumentRecommendation()}
+      </div>
+      <div class="coach-feature-actions">
+        <button class="secondary-btn" data-dashboard-action="advice">${d('coachAction')}</button>
+        <button class="primary-btn" data-dashboard-action="plan">${d('planAction')}</button>
+      </div>
+    </section>
+
+    <section class="quest-feature">
+      <div class="quest-glow" aria-hidden="true"></div>
+      <div class="quest-main">
+        <div class="quest-feature-kicker">⚔️ ${d('questEyebrow')} <span>+75 XP</span></div>
+        <div class="quest-subject">${d('questSubject')}</div>
+        <h2>${d('questName')}</h2>
+        <ul class="quest-objectives">
+          <li><span>○</span>${d('taskOne')}</li>
+          <li><span>○</span>${d('taskTwo')}</li>
+          <li><span>○</span>${d('taskThree')}</li>
+        </ul>
+        <button class="quest-start" data-dashboard-action="quest">${d('startQuest')} <span>→</span></button>
+      </div>
+      <div class="quest-side">
+        <div class="quest-emblem" aria-hidden="true"><span>⌘</span></div>
+        <div class="quest-facts"><div><small>${d('difficulty')}</small><strong>⭐⭐</strong></div><div><small>${d('estimated')}</small><strong>${d('minutes')}</strong></div></div>
+      </div>
+    </section>
+
+    <section class="dashboard-lower-grid">
+      <article class="tree-card">
+        <div class="section-kicker">${d('treeTitle')}</div>
+        ${renderKnowledgeTreeFrame()}
+        <h2>${d('treeStage')}</h2>
+        <p>${d('treeCopy')}</p>
+        <button class="text-action" data-dashboard-action="tree">${d('viewTree')} <span>↗</span></button>
+      </article>
+      <article class="semester-card">
+        <div class="section-heading"><h2>🎓 ${d('semesterTitle')}</h2><span>${PAGE_DATA.student.semesterProgress}%</span></div>
+        <div class="semester-subjects">
+          ${PAGE_DATA.subjects.slice(0, 5).map((subject) => `
+            <button class="semester-subject" data-subject="${subject.name}">
+              <span>${subject.name}</span><div class="semester-bar"><i style="width:${subject.progress}%"></i></div><strong>${subject.progress}%</strong>
+            </button>
+          `).join('')}
+        </div>
+      </article>
+    </section>
+
+    <section class="journey-card">
+      <div class="section-heading"><h2>🗺️ ${d('learningJourney')}</h2><button class="text-action" data-dashboard-action="map">${d('journeyMap')} <span>↗</span></button></div>
+      <div class="journey-path">
+        <div class="journey-start">${d('journeyStart')}</div>
+        ${journey.map((step, index) => `<div class="journey-stop ${index <= treeStageIndex() ? 'unlocked' : 'locked'}"><span>${step.icon}</span><b>${d('journeyLabels').split('|')[index]}</b>${index < journey.length - 1 ? '<i></i>' : ''}</div>`).join('')}
+      </div>
+    </section>
+
+    <section class="dashboard-achievements">
+      <div class="section-heading"><h2>🏅 ${d('achievementsTitle')}</h2><button class="text-action" data-dashboard-action="achievements">${t('achievements')} <span>↗</span></button></div>
+      <div class="achievement-preview">${achievements.map((achievement, index) => `<div class="achievement-preview-item"><span>${achievement.icon}</span><b>${d('achievementNames').split('|')[index]}</b></div>`).join('')}</div>
+    </section>
+  `;
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (character) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  })[character]);
+}
+
+function createId(prefix) {
+  return `${prefix}-${globalThis.crypto?.randomUUID?.() || Date.now().toString(36)}`;
+}
+
+function apiBaseUrl() {
+  return String(window.SEMESTER_QUEST_CONFIG?.apiBaseUrl || '').replace(/\/$/, '');
+}
+
+async function documentApi(path, options = {}) {
+  const response = await fetch(`${apiBaseUrl()}/api/${path}`, {
+    credentials: 'same-origin',
+    ...options,
+  });
+  let payload = {};
+  try {
+    payload = await response.json();
+  } catch {
+    payload = {};
+  }
+  if (!response.ok) {
+    const error = new Error(payload.error || 'REQUEST_FAILED');
+    error.code = payload.error || 'REQUEST_FAILED';
+    throw error;
+  }
+  return payload;
+}
+
+function documentErrorMessage(code) {
+  if (code === 'BACKEND_UNAVAILABLE' || code === 'Failed to fetch') return docT('backendUnavailable');
+  if (code === 'LLM_NOT_CONFIGURED') return docT('llmNotConfigured');
+  if (code === 'UNSUPPORTED_FILE_TYPE' || code === 'INVALID_FILE_CONTENT') return docT('invalidType');
+  if (code === 'FILE_TOO_LARGE') return docT('tooLarge');
+  if (code === 'PDF_NO_TEXT' || code === 'DOCUMENT_NO_TEXT') return docT('unreadableDocument');
+  return docT('genericError');
+}
+
+async function loadDocumentCourses(force = false) {
+  if ((state.documentCoursesLoading && !force) || (state.documentCoursesLoaded && !force) || window.location.protocol === 'file:') return;
+  state.documentCoursesLoading = true;
+  state.documentCoursesError = '';
+  if (['Subjects', 'Learning Map'].includes(state.activeTab)) render();
+  try {
+    state.documentCourses = await documentApi('courses');
+    state.documentCoursesLoaded = true;
+    state.documentCoursesError = '';
+    const profile = await documentApi('gamification');
+    applyDocumentGamification(profile);
+    state.documentReviewsLoading = true;
+    try {
+      state.documentReviews = await documentApi('reviews');
+    } catch {
+      state.documentReviews = [];
+    } finally {
+      state.documentReviewsLoading = false;
+    }
+    try {
+      state.documentRecommendation = await documentApi('coach/recommendation');
+    } catch {
+      state.documentRecommendation = null;
+    }
+  } catch (error) {
+    state.documentCoursesError = error.code || 'BACKEND_UNAVAILABLE';
+    state.documentCoursesLoaded = true;
+  } finally {
+    state.documentCoursesLoading = false;
+    if (['Subjects', 'Learning Map', 'Dashboard', 'AI Coach', 'Document Upload'].includes(state.activeTab)) render();
+  }
+}
+
+function applyDocumentGamification(profile) {
+  const hasDocumentProgress = state.documentCourses.length > 0 || profile.totalXp > 0 || profile.achievements.length > 0;
+  state.documentGamification = hasDocumentProgress ? profile : null;
+  if (!hasDocumentProgress) return;
+  PAGE_DATA.student.xp = profile.totalXp;
+  PAGE_DATA.student.level = profile.level;
+  PAGE_DATA.student.nextLevelXp = (profile.level + 1) * profile.xpPerLevel;
+  PAGE_DATA.student.streak = profile.streak;
+  PAGE_DATA.student.achievements = PAGE_DATA.achievements.filter((item) => item.unlocked).length + profile.achievements.length;
+  state.streakActive = profile.streak > 0;
+  persistAppState();
+}
+
+function validateDocumentFile(file) {
+  const extension = file?.name?.split('.').pop()?.toLowerCase();
+  if (!['pdf', 'docx', 'pptx', 'txt'].includes(extension)) return 'UNSUPPORTED_FILE_TYPE';
+  if (file.size > 10 * 1024 * 1024) return 'FILE_TOO_LARGE';
+  if (file.size === 0) return 'INVALID_FILE_CONTENT';
+  return '';
+}
+
+async function uploadDocument(file) {
+  const validationError = validateDocumentFile(file);
+  if (validationError) {
+    state.documentUpload = { ...state.documentUpload, status: 'error', error: validationError };
+    render();
+    return;
+  }
+
+  state.documentUpload = {
+    status: 'uploading', progress: 0, step: 'reading', error: '', documentId: '', courseId: '', draft: null,
+  };
+  render();
+  try {
+    const formData = new FormData();
+    formData.append('file', file);
+    const started = await documentApi('documents/upload', { method: 'POST', body: formData });
+    state.documentUpload.documentId = started.documentId;
+    state.documentUpload.courseId = started.courseId;
+    state.documentUpload.status = 'processing';
+    await pollDocumentProcessing();
+  } catch (error) {
+    state.documentUpload.status = 'error';
+    state.documentUpload.error = error.code || 'BACKEND_UNAVAILABLE';
+    render();
+  }
+}
+
+function wait(milliseconds) {
+  return new Promise((resolve) => setTimeout(resolve, milliseconds));
+}
+
+async function pollDocumentProcessing() {
+  const startedAt = Date.now();
+  while (Date.now() - startedAt < 10 * 60 * 1000) {
+    const result = await documentApi(`documents/${encodeURIComponent(state.documentUpload.documentId)}`);
+    state.documentUpload.progress = result.progress;
+    state.documentUpload.step = result.progress_step;
+    render();
+    if (result.status === 'failed') {
+      state.documentUpload.status = 'error';
+      state.documentUpload.error = result.error_code || 'PROCESSING_FAILED';
+      render();
+      return;
+    }
+    if (result.status === 'ready') {
+      state.documentUpload.draft = await documentApi(`courses/${encodeURIComponent(state.documentUpload.courseId)}`);
+      state.documentUpload.status = 'preview';
+      render();
+      return;
+    }
+    await wait(800);
+  }
+  state.documentUpload.status = 'error';
+  state.documentUpload.error = 'PROCESSING_TIMEOUT';
+  render();
+}
+
+async function renameDraftTopic(topicId) {
+  const input = document.getElementById(`topic-title-${topicId}`);
+  const title = input?.value?.trim();
+  if (!title || title.length < 2) {
+    state.documentUpload.error = 'INVALID_TOPIC_TITLE';
+    render();
+    return;
+  }
+  try {
+    await documentApi(`courses/${encodeURIComponent(state.documentUpload.courseId)}/topics/${encodeURIComponent(topicId)}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title }),
+    });
+    await refreshDraftCourse();
+  } catch (error) {
+    state.documentUpload.error = error.code || 'REQUEST_FAILED';
+    render();
+  }
+}
+
+async function refreshDraftCourse() {
+  state.documentUpload.draft = await documentApi(`courses/${encodeURIComponent(state.documentUpload.courseId)}`);
+  state.documentUpload.error = '';
+  render();
+}
+
+async function deleteDraftTopic(topicId) {
+  try {
+    await documentApi(`courses/${encodeURIComponent(state.documentUpload.courseId)}/topics/${encodeURIComponent(topicId)}`, { method: 'DELETE' });
+    await refreshDraftCourse();
+  } catch (error) {
+    state.documentUpload.error = error.code || 'REQUEST_FAILED';
+    render();
+  }
+}
+
+async function regenerateDraftTopic(topicId) {
+  state.documentUpload.regeneratingTopicId = topicId;
+  render();
+  try {
+    await documentApi(`courses/${encodeURIComponent(state.documentUpload.courseId)}/topics/${encodeURIComponent(topicId)}/regenerate`, { method: 'POST' });
+    state.documentUpload.regeneratingTopicId = '';
+    await refreshDraftCourse();
+  } catch (error) {
+    state.documentUpload.error = error.code || 'REQUEST_FAILED';
+    state.documentUpload.regeneratingTopicId = '';
+    render();
+  }
+}
+
+async function saveDraftCourse() {
+  const title = document.getElementById('draftCourseTitle')?.value?.trim();
+  if (!title || title.length < 2) {
+    state.documentUpload.error = 'INVALID_COURSE_TITLE';
+    render();
+    return;
+  }
+  const button = document.getElementById('saveDocumentCourse');
+  if (button) button.disabled = true;
+  try {
+    const courseId = encodeURIComponent(state.documentUpload.courseId);
+    await documentApi(`courses/${courseId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title }),
+    });
+    const saved = await documentApi(`courses/${courseId}/save`, { method: 'POST' });
+    state.newDocumentAchievements = saved.achievements || [];
+    state.documentUpload = { status: 'saved', progress: 100, step: 'ready', error: '', documentId: '', courseId: '', draft: null };
+    state.activeTab = 'Subjects';
+    await loadDocumentCourses(true);
+    render();
+    if (state.newDocumentAchievements.length) {
+      setTimeout(() => {
+        state.newDocumentAchievements = [];
+        render();
+      }, 2400);
+    }
+  } catch (error) {
+    state.documentUpload.error = error.code || 'REQUEST_FAILED';
+    render();
+  }
+}
+
+async function openDocumentMission(courseId, topicId) {
+  state.documentMissionLoading = true;
+  state.documentMissionError = '';
+  state.selectedMissionId = '';
+  state.documentCourseDetails = null;
+  state.activeTab = 'Document Upload';
+  render();
+  try {
+    const course = await documentApi(`courses/${encodeURIComponent(courseId)}`);
+    state.documentCourseDetails = course;
+    state.selectedMissionId = topicId;
+    state.documentMissionResult = null;
+    state.documentMissionAnswers = {};
+    try {
+      state.documentReviews = await documentApi('reviews');
+    } catch {
+      state.documentReviews = [];
+    }
+    render();
+  } catch (error) {
+    state.documentMissionError = error.code || 'REQUEST_FAILED';
+  } finally {
+    state.documentMissionLoading = false;
+    render();
+  }
+}
+
+async function completeDocumentMission() {
+  const topic = state.documentCourseDetails?.topics?.find((item) => item.id === state.selectedMissionId);
+  if (!topic?.mission) return;
+  const previousLevel = PAGE_DATA.student.level;
+  const answers = topic.mission.quiz.map((_, index) => state.documentMissionAnswers?.[index]);
+  if (answers.some((answer) => !Number.isInteger(answer))) {
+    state.documentMissionResult = { error: 'QUIZ_REQUIRED' };
+    render();
+    return;
+  }
+  const button = document.getElementById('submitDocumentMission');
+  if (button) button.disabled = true;
+  state.documentMissionSubmitting = true;
+  render();
+  try {
+    state.documentMissionResult = await documentApi(
+      `courses/${encodeURIComponent(state.documentCourseDetails.id)}/missions/${encodeURIComponent(topic.mission.id)}/complete`,
+      { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ answers }) },
+    );
+    state.newDocumentAchievements = state.documentMissionResult.achievements || [];
+    state.documentCourseDetails = await documentApi(`courses/${encodeURIComponent(state.documentCourseDetails.id)}`);
+    await loadDocumentCourses(true);
+    state.documentReviews = await documentApi('reviews');
+    if (state.documentMissionResult.xp_awarded > 0) {
+      state.xpBurst = state.documentMissionResult.xp_awarded;
+    state.levelUp = state.documentMissionResult.level > previousLevel;
+    }
+  } catch (error) {
+    state.documentMissionResult = { error: error.code || 'REQUEST_FAILED' };
+  }
+  state.documentMissionSubmitting = false;
+  render();
+  if (state.newDocumentAchievements.length || state.xpBurst) {
+    setTimeout(() => {
+      state.newDocumentAchievements = [];
+      state.xpBurst = 0;
+      state.levelUp = false;
+      render();
+    }, 2400);
+  }
+}
+
+async function requestSemesterAnalysis(text) {
+  const endpoint = apiBaseUrl();
+  if (!endpoint) return null;
+  const response = await fetch(`${endpoint}/api/semester/analyze`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text, language: state.language }),
+  });
+  if (!response.ok) throw new Error(`Analysis service returned ${response.status}`);
+  return response.json();
+}
+
+function analyzeOutlineLocally(text) {
+  let currentSubject = null;
+  let subjectsAdded = 0;
+  let tasksAdded = 0;
+  const lines = text.split(/[\r\n;]+/).map((line) => line.trim()).filter(Boolean);
+
+  for (const rawLine of lines) {
+    const line = rawLine.replace(/^[-*•\d.)\s]+/, '').trim();
+    if (!line) continue;
+
+    if (/\b(lab|homework|assignment|project|quiz|deadline|due)\b/i.test(line)) {
+      const dueMatch = line.match(/\b(20\d{2}-\d{2}-\d{2})\b/);
+      PAGE_DATA.assignments.push({
+        id: createId('imported'),
+        title: line,
+        subject: currentSubject?.name || PAGE_DATA.subjects[0]?.name || '',
+        kind: /lab/i.test(line) ? 'lab' : 'homework',
+        dueDate: dueMatch?.[1] || new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10),
+        xp: /lab/i.test(line) ? 50 : 30,
+      });
+      tasksAdded += 1;
+      continue;
+    }
+
+    const divider = line.indexOf(':');
+    if (divider > 1) {
+      const name = line.slice(0, divider).trim();
+      const topics = line.slice(divider + 1).split(/[,|]/).map((topic) => topic.trim()).filter(Boolean);
+      currentSubject = PAGE_DATA.subjects.find((subject) => subject.name.toLowerCase() === name.toLowerCase());
+      if (!currentSubject) {
+        currentSubject = { name, world: `${name} World`, progress: 0, xp: 0, level: 1, color: 'blue', topics: [] };
+        PAGE_DATA.subjects.push(currentSubject);
+        subjectsAdded += 1;
+      }
+      currentSubject.topics = [...new Set([...(currentSubject.topics || []), ...topics])];
+      continue;
+    }
+
+    const matchedSubject = PAGE_DATA.subjects.find((subject) => subject.name.toLowerCase() === line.toLowerCase());
+    if (matchedSubject) {
+      currentSubject = matchedSubject;
+    } else if (currentSubject && rawLine.match(/^\s*[-*•]/)) {
+      currentSubject.topics = [...new Set([...(currentSubject.topics || []), line])];
+    } else if (!currentSubject && line.length < 72) {
+      currentSubject = { name: line, world: `${line} World`, progress: 0, xp: 0, level: 1, color: 'blue', topics: [] };
+      PAGE_DATA.subjects.push(currentSubject);
+      subjectsAdded += 1;
+    } else if (currentSubject) {
+      currentSubject.topics = [...new Set([...(currentSubject.topics || []), line])];
+    }
+  }
+
+  return { subjectsAdded, tasksAdded };
+}
+
+async function analyzeSemesterOutline() {
+  const text = document.getElementById('semesterOutline')?.value?.trim() || '';
+  if (!text) {
+    state.semesterStatus = w('emptyOutline');
+    render();
+    return;
+  }
+
+  state.semesterOutline = text;
+  try {
+    const result = await requestSemesterAnalysis(text);
+    let counts;
+    if (result && Array.isArray(result.subjects)) {
+      const knownNames = new Set(PAGE_DATA.subjects.map((subject) => subject.name.toLowerCase()));
+      for (const subject of result.subjects) {
+        if (!subject?.name) continue;
+        if (!knownNames.has(subject.name.toLowerCase())) PAGE_DATA.subjects.push({ progress: 0, xp: 0, level: 1, color: 'blue', topics: [], ...subject });
+      }
+      if (Array.isArray(result.assignments)) PAGE_DATA.assignments.push(...result.assignments.map((task) => ({ id: task.id || createId('ai-task'), xp: 30, ...task })));
+      counts = { subjectsAdded: result.subjects.length, tasksAdded: result.assignments?.length || 0 };
+    } else {
+      counts = analyzeOutlineLocally(text);
+    }
+    state.semesterStatus = w('result', { subjects: counts.subjectsAdded, tasks: counts.tasksAdded });
+  } catch (error) {
+    state.semesterStatus = error.message;
+  }
+
+  persistAppState();
+  render();
+}
+
+async function importSemesterFile(file) {
+  if (!file) return;
+  const extension = file.name.split('.').pop().toLowerCase();
+  if (['txt', 'md', 'csv'].includes(extension)) {
+    document.getElementById('semesterOutline').value = await file.text();
+    state.semesterOutline = document.getElementById('semesterOutline').value;
+    persistAppState();
+    return;
+  }
+  if (!['pdf', 'docx'].includes(extension) || !apiBaseUrl()) {
+    state.semesterStatus = w('fileHint');
+    render();
+    return;
+  }
+
+  const body = new FormData();
+  body.append('file', file);
+  body.append('language', state.language);
+  try {
+    const response = await fetch(`${apiBaseUrl()}/api/semester/analyze-file`, { method: 'POST', body });
+    if (!response.ok) throw new Error(`File analysis returned ${response.status}`);
+    const result = await response.json();
+    if (Array.isArray(result.subjects)) PAGE_DATA.subjects.push(...result.subjects);
+    if (Array.isArray(result.assignments)) PAGE_DATA.assignments.push(...result.assignments);
+    state.semesterStatus = w('result', { subjects: result.subjects?.length || 0, tasks: result.assignments?.length || 0 });
+    persistAppState();
+    render();
+  } catch (error) {
+    state.semesterStatus = error.message;
+    render();
+  }
+}
+
+function renderSemester() {
+  return `
+    <section class="semester-tools panel">
+      <div class="panel-head">
+        <h3>${w('setupTitle')}</h3>
+        <span class="chip">${state.semesterStatus ? escapeHtml(state.semesterStatus) : t('adaptive')}</span>
+      </div>
+      <label class="field-label" for="semesterOutline">${w('outlineLabel')}</label>
+      <textarea id="semesterOutline" placeholder="${w('outlinePlaceholder')}">${escapeHtml(state.semesterOutline)}</textarea>
+      <div class="semester-tool-actions">
+        <label class="file-picker">${w('upload')}<input id="semesterFile" type="file" accept=".txt,.md,.csv,.pdf,.docx"></label>
+        <button class="primary-btn" id="analyzeSemester">${w('analyze')}</button>
+      </div>
+      <p class="form-hint">${w('fileHint')}</p>
+      <form class="inline-form" id="addSubjectForm">
+        <input id="newSubjectName" required maxlength="70" placeholder="${w('subjectName')}" aria-label="${w('subjectName')}">
+        <button class="secondary-btn" type="submit">${w('addSubject')}</button>
+      </form>
+      <div class="assignment-manager">
+        <h4>${w('assignments')}</h4>
+        <form class="inline-form" id="addAssignmentForm">
+          <input id="newAssignmentName" required maxlength="100" placeholder="${w('assignmentName')}" aria-label="${w('assignmentName')}">
+          <input id="newAssignmentDue" type="date" aria-label="${w('dueDate')}">
+          <button class="secondary-btn" type="submit">${w('addAssignment')}</button>
+        </form>
+        ${PAGE_DATA.assignments.length ? `<div class="assignment-list">
+          ${PAGE_DATA.assignments.map((assignment) => {
+            const done = state.completedAssignmentIds.includes(assignment.id);
+            return `<div class="assignment-row ${done ? 'completed' : ''}"><div><strong>${escapeHtml(assignment.title)}</strong><span>${escapeHtml(assignment.subject || '')} · ${escapeHtml(assignment.dueDate || '')}</span></div><button class="small-btn" data-complete-assignment="${escapeHtml(assignment.id)}" ${done ? 'disabled' : ''}>${done ? w('completed') : `+${assignment.xp || 30} XP · ${w('complete')}`}</button></div>`;
+          }).join('')}
+        </div>` : `<p class="form-hint">${w('noAssignments')}</p>`}
+      </div>
+    </section>
+    <section class="panel">
+      <div class="panel-head">
+        <h3>${t('semesterOverview')}</h3>
+        <span class="chip success">${t('adaptive')}</span>
+      </div>
+      <div class="subject-grid">
+        ${PAGE_DATA.subjects
+          .map(
+            (subject) => `
+              <div class="subject-card ${subject.color}">
+                <div class="subject-top">
+                  <div>
+                    <div class="subject-world">${escapeHtml(subject.world)}</div>
+                    <h4>${escapeHtml(subject.name)}</h4>
+                  </div>
+                  <div class="level-badge">Lv ${subject.level}</div>
+                </div>
+                <div class="progress-strip"><span style="width:${subject.progress}%"></span></div>
+                ${subject.topics?.length ? `<ul class="topic-list">${subject.topics.map((topic) => `<li>${escapeHtml(topic)}</li>`).join('')}</ul>` : ''}
+                <div class="subject-meta">
+                  <span>${subject.progress}% ${t('progress')}</span>
+                  <span>${subject.xp} XP</span>
+                </div>
+              </div>
+            `,
+          )
+          .join('')}
+      </div>
+    </section>
+  `;
+}
+
+function renderMap() {
+  return `
+    <section class="panel">
+      <div class="panel-head">
+        <h3>${t('brandMessage')}</h3>
+        <span class="chip">${t('progressMap')}</span>
+      </div>
+      <div class="roadmap">
+        ${PAGE_DATA.roadmap
+          .map(
+            (step, index) => `
+              <div class="road-node ${index <= treeStageIndex() ? 'done' : ''}">
+                <div class="road-icon">${step.icon}</div>
+                <div>${step.label}</div>
+                ${index < PAGE_DATA.roadmap.length - 1 ? '<div class="road-line"></div>' : ''}
+              </div>
+            `,
+          )
+          .join('')}
+      </div>
+    </section>
+    ${renderDocumentCourseCards()}
+  `;
+}
+
+function renderDocumentCourseCards() {
+  const contents = state.documentCoursesLoading
+    ? `<p class="muted">${docT('loadingCourses')}</p>`
+    : state.documentCoursesError
+      ? `<p class="document-error" role="alert">${documentErrorMessage(state.documentCoursesError)}</p>`
+      : state.documentCourses.length
+        ? `<div class="subject-grid">${state.documentCourses.map((course) => `
+            <article class="subject-card blue document-course-card">
+              <div class="subject-top"><div><div class="subject-world">${docT('uploadedCourses')}</div><h4>${escapeHtml(course.title)}</h4></div><div class="level-badge">${course.topics.length}</div></div>
+              <p class="document-course-meta">${docT('missionsAndQuizzes', { count: course.topics.length })}</p>
+              <div class="document-topic-list">${course.topics.map((topic) => `
+                <button class="document-topic-link ${escapeHtml(topic.status)}" data-document-course="${escapeHtml(course.id)}" data-document-topic="${escapeHtml(topic.id)}" ${topic.status === 'locked' ? 'disabled' : ''}>
+                  <span>${topic.status === 'completed' ? '✓' : topic.status === 'locked' ? '🔒' : '○'}</span>
+                  <span>${escapeHtml(topic.title)}</span>
+                  <small>${docT(topic.status)}</small>
+                </button>
+              `).join('')}</div>
+            </article>
+          `).join('')}</div>`
+        : `<p class="muted">${docT('emptyCourses')}</p>`;
+  return `
+    <section class="panel document-courses-panel">
+      <div class="panel-head"><h3>${docT('uploadedCourses')}</h3><button class="primary-btn" data-open-document-upload>${docT('uploadButton')}</button></div>
+      ${contents}
+    </section>
+  `;
+}
+
+function renderDocumentCourseMap() {
+  if (state.documentCoursesLoading) {
+    return `<section class="panel document-courses-panel"><div class="panel-head"><h3>${docT('savedCoursesMap')}</h3></div><p class="muted">${docT('loadingCourses')}</p></section>`;
+  }
+  if (state.documentCoursesError) {
+    return `<section class="panel document-courses-panel"><div class="panel-head"><h3>${docT('savedCoursesMap')}</h3></div><p class="document-error" role="alert">${documentErrorMessage(state.documentCoursesError)}</p></section>`;
+  }
+  if (!state.documentCourses.length) {
+    return `<section class="panel document-courses-panel"><div class="panel-head"><h3>${docT('savedCoursesMap')}</h3></div><p class="muted">${docT('emptyCourses')}</p><button class="primary-btn" data-open-document-upload>${docT('uploadButton')}</button></section>`;
+  }
+  return `
+    <section class="panel document-courses-panel">
+      <div class="panel-head"><h3>${docT('savedCoursesMap')}</h3></div>
+      ${state.documentCourses.map((course) => `
+        <div class="document-map-course">
+          <h4>${escapeHtml(course.title)}</h4>
+          <div class="document-map-path">
+            ${course.topics.map((topic, index) => `
+              <button class="document-map-node ${escapeHtml(topic.status)}" data-document-course="${escapeHtml(course.id)}" data-document-topic="${escapeHtml(topic.id)}" ${topic.status === 'locked' ? 'disabled' : ''} aria-label="${escapeHtml(topic.title)} · ${docT(topic.status)}">
+                <span>${topic.status === 'completed' ? '✓' : topic.status === 'locked' ? '🔒' : index + 1}</span><strong>${escapeHtml(topic.title)}</strong><small>${docT(topic.status)}</small>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `).join('')}
+    </section>
+  `;
+}
+
+function renderDocumentUploadPage() {
+  if (state.documentMissionLoading) {
+    return `<section class="panel document-mission-panel" role="status" aria-live="polite"><p class="muted">${docT('loadingMission')}</p></section>`;
+  }
+  if (state.documentMissionError && !state.documentCourseDetails) {
+    return `<section class="panel document-mission-panel"><p class="document-error" role="alert">${documentErrorMessage(state.documentMissionError)}</p><button class="secondary-btn" data-back-document-courses>${docT('backToCourses')}</button></section>`;
+  }
+  if (state.selectedMissionId && state.documentCourseDetails) return renderDocumentMissionPage();
+  const upload = state.documentUpload;
+  const uploading = upload.status === 'uploading' || upload.status === 'processing';
+  const draft = upload.draft;
+  return `
+    <section class="panel document-upload-panel">
+      <div class="panel-head"><div><h3>${docT('uploadTitle')}</h3><p class="muted">${docT('uploadIntro')}</p></div></div>
+      ${uploading ? `
+        <div class="document-processing" role="status" aria-live="polite">
+          <h4>${docT('processingTitle')}</h4>
+          <div class="document-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${upload.progress}"><span style="width:${upload.progress}%"></span></div>
+          <strong>${upload.progress}%</strong>
+          <ol class="document-processing-steps">
+            ${['reading', 'splitting', 'generating', 'ready'].map((step) => `<li class="${step === upload.step ? 'current' : ['reading', 'splitting', 'generating', 'ready'].indexOf(step) < ['reading', 'splitting', 'generating', 'ready'].indexOf(upload.step) ? 'done' : ''}">${docT(step)}</li>`).join('')}
+          </ol>
+        </div>
+      ` : ''}
+      ${upload.status === 'error' ? `<p class="document-error" role="alert">${documentErrorMessage(upload.error)}</p><button class="secondary-btn" data-reset-document-upload>${docT('tryAgain')}</button>` : ''}
+      ${draft ? `
+        <div class="document-preview">
+          <div class="document-preview-heading"><div><span class="section-kicker">${docT('coursePreview')}</span><strong>${docT('missionsAndQuizzes', { count: draft.topics.length })}</strong></div></div>
+          <label class="document-course-title">${docT('courseTitle')}<input id="draftCourseTitle" maxlength="120" value="${escapeHtml(draft.title)}"></label>
+          <h4>${docT('topics')}</h4>
+          <div class="document-draft-topics">${draft.topics.map((topic) => `
+            <article class="document-draft-topic">
+              <label for="topic-title-${escapeHtml(topic.id)}">${docT('topics')} ${topic.ordinal + 1}</label>
+              <input id="topic-title-${escapeHtml(topic.id)}" value="${escapeHtml(topic.title)}" maxlength="120">
+              <div class="document-topic-actions">
+                <button class="secondary-btn" data-rename-topic="${escapeHtml(topic.id)}">${docT('rename')}</button>
+                <button class="secondary-btn" data-regenerate-topic="${escapeHtml(topic.id)}" ${upload.regeneratingTopicId === topic.id ? 'disabled' : ''}>${upload.regeneratingTopicId === topic.id ? docT('generating') : docT('regenerate')}</button>
+                <button class="secondary-btn document-danger-button" data-delete-topic="${escapeHtml(topic.id)}" ${draft.topics.length <= 1 ? 'disabled' : ''}>${docT('delete')}</button>
+              </div>
+            </article>
+          `).join('')}</div>
+          ${upload.error ? `<p class="document-error" role="alert">${upload.error === 'INVALID_COURSE_TITLE' ? docT('courseNameRequired') : documentErrorMessage(upload.error)}</p>` : ''}
+          <button class="primary-btn" id="saveDocumentCourse">${docT('saveCourse')}</button>
+        </div>
+      ` : ''}
+      ${!uploading && upload.status !== 'error' && !draft ? `
+        <label class="document-dropzone" for="documentFileInput">
+          <span class="document-drop-icon" aria-hidden="true">↑</span>
+          <strong>${docT('dropTitle')}</strong>
+          <span>${docT('supportedFiles')}</span>
+          <span class="primary-btn">${docT('browse')}</span>
+          <input id="documentFileInput" type="file" accept=".pdf,.docx,.pptx,.txt,application/pdf,text/plain" aria-label="${docT('browse')}">
+        </label>
+        ${upload.error ? `<p class="document-error" role="alert">${upload.error === 'UNSUPPORTED_FILE_TYPE' ? docT('invalidType') : upload.error === 'FILE_TOO_LARGE' ? docT('tooLarge') : documentErrorMessage(upload.error)}</p>` : ''}
+      ` : ''}
+    </section>
+    ${!draft && !uploading ? renderDocumentCourseCards() : ''}
+    ${renderDocumentReviewQueue()}
+  `;
+}
+
+function renderDocumentMissionPage() {
+  const course = state.documentCourseDetails;
+  const topic = course.topics.find((item) => item.id === state.selectedMissionId);
+  if (!topic?.mission) return `<section class="panel"><p class="document-error" role="alert">${docT('genericError')}</p></section>`;
+  const mission = topic.mission;
+  const xpReward = mission.xpReward || { easy: 25, medium: 50, hard: 75 }[mission.difficulty];
+  const result = state.documentMissionResult;
+  return `
+    <section class="panel document-mission-panel">
+      <div class="panel-head"><div><button class="text-action" data-back-document-courses>${docT('backToCourses')} ↗</button><h3>${escapeHtml(course.title)} · ${escapeHtml(topic.title)}</h3></div><span class="chip">${docT(`difficulty${mission.difficulty[0].toUpperCase()}${mission.difficulty.slice(1)}`)}</span></div>
+      ${result?.error ? `<p class="document-error" role="alert">${result.error === 'QUIZ_REQUIRED' ? docT('quizRequired') : documentErrorMessage(result.error)}</p>` : ''}
+      ${result && !result.error ? `<div class="document-mission-result" role="status"><strong>${docT('correctAnswers', { count: result.correct_count })}</strong><span>+${result.xp_awarded} XP</span>${result.achievements?.length ? `<span>${result.achievements.map((key) => docT(({ first_upload: 'achievementFirstUpload', first_mission: 'achievementFirstMission', three_day_streak: 'achievementStreak', perfect_quiz: 'achievementPerfect', course_completed: 'achievementCourse' })[key] || 'achievementFirstMission')).join(' · ')}</span>` : ''}</div>` : ''}
+      ${result?.questionResults?.length ? `<section class="document-answer-explanations"><h4>${docT('answerExplanations')}</h4>${result.questionResults.map((item, index) => `<p><strong>${index + 1}. ${item.correct ? '✓' : '×'}</strong> ${escapeHtml(item.explanation)}</p>`).join('')}</section>` : ''}
+      <div class="document-mission-reward"><span>${docT('missionReward')}</span><strong>+${xpReward} XP</strong></div>
+      <section><h4>${docT('summary')}</h4><p>${escapeHtml(mission.summary)}</p></section>
+      <section><h4>${docT('flashcards')}</h4><div class="document-flashcards">${mission.flashcards.map((card) => `<details><summary>${escapeHtml(card.front)}</summary><p>${escapeHtml(card.back)}</p></details>`).join('')}</div></section>
+      <section><h4>${docT('practicalTasks')}</h4><ol class="document-task-list">${mission.tasks.map((task) => `<li><strong>${escapeHtml(task.title)}</strong><p>${escapeHtml(task.description)}</p></li>`).join('')}</ol></section>
+      <form class="document-quiz" id="documentMissionForm">
+        <h4>${docT('quiz')}</h4>
+        ${mission.quiz.map((question, questionIndex) => `
+          <fieldset class="document-question"><legend>${questionIndex + 1}. ${escapeHtml(question.question)}</legend>
+            ${question.options.map((option, optionIndex) => `
+              <label><input type="radio" name="mission-question-${questionIndex}" value="${optionIndex}" data-mission-answer="${questionIndex}" ${state.documentMissionAnswers?.[questionIndex] === optionIndex ? 'checked' : ''}>${escapeHtml(option)}</label>
+            `).join('')}
+          </fieldset>
+        `).join('')}
+        <button class="primary-btn" id="submitDocumentMission" type="submit" ${state.documentMissionSubmitting ? 'disabled' : ''}>${state.documentMissionSubmitting ? docT('submitting') : docT('submitQuiz')}</button>
+      </form>
+    </section>
+    ${renderDocumentReviewQueue()}
+  `;
+}
+
+function renderDocumentReviewQueue() {
+  const reviews = state.documentReviews || [];
+  return `
+    <section class="panel document-review-panel">
+      <div class="panel-head"><h3>${docT('reviewTitle')}</h3><span class="chip">${reviews.length}</span></div>
+      ${state.documentReviewFeedback ? `<p class="document-review-status" role="status">${state.documentReviewFeedback.text}</p>` : ''}
+      ${state.documentReviewsLoading ? `<p class="muted">${docT('loadingReview')}</p>` : reviews.length ? reviews.map((review) => `
+        <article class="document-review-item">
+          <strong>${escapeHtml(review.topicTitle)}</strong>
+          <p>${escapeHtml(review.question)}</p>
+          <div>${review.options.map((option, index) => `<label class="document-review-option"><input type="radio" name="review-${escapeHtml(review.id)}" value="${index}" data-review-answer="${escapeHtml(review.id)}">${escapeHtml(option)}</label>`).join('')}</div>
+          <button class="secondary-btn" data-submit-review="${escapeHtml(review.id)}">${docT('retry')}</button>
+          <span class="document-review-feedback" id="review-feedback-${escapeHtml(review.id)}">${state.documentReviewFeedback?.id === review.id ? state.documentReviewFeedback.text : ''}</span>
+        </article>
+      `).join('') : `<p class="muted">${docT('reviewEmpty')}</p>`}
+    </section>
+  `;
+}
+
+function renderQuests() {
+  const question = PAGE_DATA.quiz[state.quizIndex];
+  return `
+    <section class="two-col">
+      <div class="panel">
+        <div class="panel-head">
+          <h3>${t('focusMode')}</h3>
+          <span class="chip success">${t('session25')}</span>
+        </div>
+        <div class="session-box">
+          <div class="time-value">${formatFocusTimer()}</div>
+          <div class="timer-sub">${t('currentMission', { value: escapeHtml(state.currentQuest) })}</div>
+          <div class="progress-line"><span style="width:${state.timerProgress}%"></span></div>
+          ${state.focusMessage ? `<p class="focus-feedback">${escapeHtml(state.focusMessage)}</p>` : ''}
+          <div class="button-row">
+            <button class="secondary-btn" id="toggleFocus">${state.timerRunning ? w('focusPause') : w('focusStart')}</button>
+            <button class="primary-btn" id="finishSession">${w('focusFinish')}</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3>${w('title')}</h3>
+          <span class="chip">${LANGUAGES[state.language].label}</span>
+        </div>
+        <button class="small-btn quiz-generate" id="generateQuiz">${w('generate')}</button>
+        <div class="quiz-box">
+          <span class="chip" style="margin-bottom: 12px;">${question.type}</span>
+          <h4>${escapeHtml(question.text)}</h4>
+          ${state.quizFeedback ? `<p class="quiz-feedback">${escapeHtml(state.quizFeedback)}</p>` : ''}
+          <div class="answer-grid">
+            ${question.options
+              .map(
+                (option) => `
+                  <button class="choice ${state.selectedAnswer === option ? 'selected' : ''}" data-option="${option}">
+                    ${escapeHtml(option)}
+                  </button>
+                `,
+              )
+              .join('')}
+          </div>
+          <div class="button-row">
+            <button class="secondary-btn" id="skipQuestion">${t('skip')}</button>
+            <button class="primary-btn" id="submitQuiz" ${state.selectedAnswer ? '' : 'disabled'}>${t('submit')}</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="panel task-panel">
+      <div class="panel-head"><h3>${w('tasks')}</h3><span class="chip">${state.completedQuestIds.length}/${PAGE_DATA.quests.length}</span></div>
+      <div class="daily-task-list">
+        ${PAGE_DATA.quests.map((quest) => {
+          const done = state.completedQuestIds.includes(quest.id);
+          return `<div class="daily-task-row ${done ? 'completed' : ''}"><div><strong>${escapeHtml(quest.title)}</strong><span>${escapeHtml(quest.subject)} · ${quest.xp} XP</span></div><button class="small-btn" data-complete-quest="${escapeHtml(quest.id)}" ${done ? 'disabled' : ''}>${done ? w('completed') : w('complete')}</button></div>`;
+        }).join('')}
+      </div>
+    </section>
+  `;
+}
+
+function renderSubjects() {
+  const subjects = state.selectedSubject
+    ? PAGE_DATA.subjects.filter((subject) => subject.name === state.selectedSubject)
+    : PAGE_DATA.subjects;
+  return `
+    <section class="panel">
+      <div class="panel-head">
+        <h3>${state.selectedSubject ? `${state.selectedSubject} · ` : ''}${t('subjectRoadmap')}</h3>
+        <span class="chip">${t('adaptive')}</span>
+      </div>
+      <div class="subject-grid">
+        ${subjects
+          .map(
+            (subject) => `
+              <div class="subject-card ${subject.color}">
+                <div class="subject-top">
+                  <div>
+                    <div class="subject-world">${subject.world}</div>
+                    <h4>${subject.name}</h4>
+                  </div>
+                  <div class="level-badge">Lv ${subject.level}</div>
+                </div>
+                <div class="progress-strip"><span style="width:${subject.progress}%"></span></div>
+                ${subject.topics?.length ? `<ul class="topic-list">${subject.topics.map((topic) => `<li>${escapeHtml(topic)}</li>`).join('')}</ul>` : ''}
+                <div class="subject-meta">
+                  <span>${subject.progress}% ${t('progress')}</span>
+                  <span>${subject.xp} XP</span>
+                </div>
+              </div>
+            `,
+          )
+          .join('')}
+      </div>
+    </section>
+  `;
+}
+
+function renderCoach() {
+  const messages = state.coachMessages.length ? state.coachMessages : [
+    { role: 'coach', text: d('coachHello') },
+    { role: 'coach', text: d('coachTip') },
+  ];
+  return `
+    <section class="two-col">
+      <div class="panel">
+        <div class="panel-head">
+          <h3>${t('aiStudyCoach')}</h3>
+          <span class="chip success">${t('supportive')}</span>
+        </div>
+        <div class="coach-box">
+          ${messages
+            .map(
+              (message) => `
+                <div class="bubble ${message.role}">${escapeHtml(message.text)}</div>
+              `,
+            )
+            .join('')}
+        </div>
+        ${renderDocumentRecommendation()}
+        <div class="chat-input-row" style="margin-top: 16px;">
+          <input id="tutorInput" placeholder="${t('askTutor')}" value="${escapeHtml(state.tutorInput)}" />
+          <button class="primary-btn" id="sendTutor">${t('send')}</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3>${t('dailyInsight')}</h3>
+          <span class="chip">${t('aiStudyCoach')}</span>
+        </div>
+        <textarea id="reflectionInput" placeholder="${t('reflectionPlaceholder')}">${escapeHtml(state.reflection)}</textarea>
+        <div style="margin-top: 12px;">
+          <button class="primary-btn" id="saveReflection">${t('saveReflection')}</button>
+        </div>
+      </div>
+    </section>
+    <section class="goal-planner panel">
+      <div class="panel-head"><h3>${w('goalLabel')}</h3><span class="chip">${t('adaptive')}</span></div>
+      <form class="inline-form" id="goalPlannerForm">
+        <input id="learningGoal" required maxlength="120" value="${escapeHtml(state.learningGoal)}" placeholder="${w('goalPlaceholder')}" aria-label="${w('goalLabel')}">
+        <button class="primary-btn" type="submit">${w('buildPlan')}</button>
+      </form>
+      ${state.goalPlan.length ? `<ol class="goal-plan-list">${state.goalPlan.map((step) => `<li>${escapeHtml(step)}</li>`).join('')}</ol>` : ''}
+    </section>
+  `;
+}
+
+function renderProgress() {
+  const today = new Date();
+  const week = Array.from({ length: 7 }, (_, offset) => {
+    const date = new Date(today);
+    date.setDate(today.getDate() - (6 - offset));
+    const key = getLocalDateKey(date);
+    return {
+      date: key,
+      label: date.toLocaleDateString(state.language, { weekday: 'short' }),
+      minutes: state.studyLog.find((entry) => entry.date === key)?.minutes || 0,
+    };
+  });
+  const highestMinutes = Math.max(30, ...week.map((day) => day.minutes));
+  const quizAccuracy = state.quizStats.total ? Math.round((state.quizStats.correct / state.quizStats.total) * 100) : PAGE_DATA.student.accuracy;
+  const completedTasks = state.completedQuestIds.length + state.completedAssignmentIds.length;
+  const weakestSubject = [...PAGE_DATA.subjects].sort((left, right) => left.progress - right.progress)[0];
+  const xpStart = state.xpHistory[0]?.total ?? PAGE_DATA.student.xp;
+  const xpEnd = state.xpHistory[state.xpHistory.length - 1]?.total ?? PAGE_DATA.student.xp;
+  return `
+    <section class="panel">
+      <div class="panel-head">
+        <h3>${t('progressAnalytics')}</h3>
+        <span class="chip">${w('progressSummaryTitle')}</span>
+      </div>
+      <div class="analytics-grid">
+        <div class="chart-card">
+          <div class="metric-label">${t('weeklyStudyTime')}</div>
+          <div class="bars">
+            ${week.map((day) => `<span title="${day.label}: ${day.minutes} min" style="height:${Math.max(5, (day.minutes / highestMinutes) * 100)}%"></span>`).join('')}
+          </div>
+          <div class="chart-labels">${week.map((day) => `<span>${day.label}</span>`).join('')}</div>
+        </div>
+        <div class="chart-card">
+          <div class="metric-label">${t('xpGrowth')}</div>
+          <div class="line-chart"><strong>${formatXp(PAGE_DATA.student.xp)} XP</strong><span>+${formatXp(Math.max(0, xpEnd - xpStart))} XP logged</span></div>
+        </div>
+      </div>
+      <div class="metric-grid progress-metrics">
+        <div class="metric-card blue"><div class="metric-label">${t('tasks')}</div><div class="metric-value">${PAGE_DATA.student.completedActivities || completedTasks}</div></div>
+        <div class="metric-card mint"><div class="metric-label">${t('accuracy')}</div><div class="metric-value">${quizAccuracy}%</div></div>
+        <div class="metric-card amber"><div class="metric-label">${t('studyTime')}</div><div class="metric-value">${formatStudyTime(PAGE_DATA.student.studyMinutes || 0)}</div></div>
+        <div class="metric-card purple"><div class="metric-label">${t('semesterProgress')}</div><div class="metric-value">${PAGE_DATA.student.semesterProgress}%</div></div>
+      </div>
+      <div class="chart-card subject-completion">
+        <div class="metric-label">${t('semesterOverview')}</div>
+        ${PAGE_DATA.subjects.map((subject) => `<div class="completion-row"><span>${escapeHtml(subject.name)}</span><div class="semester-bar"><i style="width:${subject.progress}%"></i></div><strong>${subject.progress}%</strong></div>`).join('')}
+      </div>
+      <div class="insight-box">
+          <div class="insight-text">
+            <strong>${w('progressSummaryTitle')}:</strong> ${w('progressSummary', { tasks: PAGE_DATA.student.completedActivities || completedTasks, accuracy: quizAccuracy, topic: weakestSubject?.name || 'your next topic' })}
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+function renderAchievements() {
+  const documentAchievementNames = {
+    first_upload: 'achievementFirstUpload',
+    first_mission: 'achievementFirstMission',
+    three_day_streak: 'achievementStreak',
+    perfect_quiz: 'achievementPerfect',
+    course_completed: 'achievementCourse',
+  };
+  const documentAchievements = state.documentGamification?.achievements || [];
+  return `
+    <section class="panel">
+      <div class="panel-head">
+        <h3>${t('achievementCollection')}</h3>
+        <span class="chip">${t('achievementsCount', { count: PAGE_DATA.student.achievements })}</span>
+      </div>
+      <div class="achievement-grid">
+        ${PAGE_DATA.achievements
+          .map(
+            (achievement) => `
+              <div class="achievement-card ${achievement.unlocked ? 'unlocked' : ''}">
+                <div class="achievement-icon">${achievement.icon}</div>
+                <h4>${achievement.name}</h4>
+                <p>${achievement.desc}</p>
+              </div>
+            `,
+          )
+          .join('')}
+        ${Object.entries(documentAchievementNames).map(([key, titleKey]) => `
+          <div class="achievement-card ${documentAchievements.some((achievement) => achievement.achievement_key === key) ? 'unlocked' : ''}">
+           <div class="achievement-icon">${({ first_upload: '📄', first_mission: '⚔️', three_day_streak: '🔥', perfect_quiz: '🧠', course_completed: '🏆' })[key]}</div>
+           <h4>${docT(titleKey)}</h4>
+           <p>${docT(`${titleKey}Desc`)}</p>
+          </div>
+        `).join('')}
+      </div>
+    </section>
+  `;
+}
+
+function renderRewards() {
+  return `
+    <section class="panel">
+      <div class="panel-head">
+        <h3>${t('virtualRewards')}</h3>
+        <span class="chip">${formatXp(PAGE_DATA.student.xp)} XP</span>
+      </div>
+      <div class="reward-grid">
+        ${PAGE_DATA.rewards
+          .map(
+            (reward) => {
+              const labels = REWARD_COPY[state.language] || REWARD_COPY.en;
+              const canUnlock = PAGE_DATA.student.xp >= reward.cost;
+              return `
+              <div class="reward-card ${reward.unlocked ? 'unlocked' : ''}">
+                <h4>${reward.name}</h4>
+                <div class="reward-cost">${reward.cost} XP</div>
+                <p>${reward.unlocked ? t('unlocked') : `${Math.max(0, reward.cost - PAGE_DATA.student.xp)} XP`}</p>
+                <button class="secondary-btn" data-unlock-reward="${escapeHtml(reward.name)}" ${reward.unlocked || !canUnlock ? 'disabled' : ''}>${reward.unlocked ? labels.owned : labels.unlock}</button>
+              </div>
+            `;
+            },
+          )
+          .join('')}
+      </div>
+    </section>
+  `;
+}
+
+function renderProfile() {
+  return `
+    <section class="panel profile-panel">
+      <div class="profile-header">
+        <div class="brand-mark" style="width: 68px; height: 68px; border-radius: 20px; font-size: 24px;">${escapeHtml((PAGE_DATA.student.name || 'D').slice(0, 1).toUpperCase())}</div>
+        <div>
+          <div class="profile-name">${escapeHtml(PAGE_DATA.student.name)}</div>
+          <div class="profile-role">${t('level')} ${PAGE_DATA.student.level} · ${getLevelTitle()}</div>
+        </div>
+      </div>
+      <div class="profile-stats">
+        <div><strong>${t('streak', { count: PAGE_DATA.student.streak })}</strong></div>
+        <div><strong>${formatXp(PAGE_DATA.student.xp)} XP</strong></div>
+        <div><strong>${t('semesterProgressNumber', { count: PAGE_DATA.student.semesterProgress })}</strong></div>
+        <div><strong>${t('achievementsCount', { count: PAGE_DATA.student.achievements })}</strong></div>
+      </div>
+      <form class="inline-form profile-name-form" id="profileNameForm">
+        <input id="studentNameInput" maxlength="40" required value="${escapeHtml(PAGE_DATA.student.name)}" aria-label="${w('profileName')}">
+        <button class="secondary-btn" type="submit">${w('saveProfile')}</button>
+      </form>
+      <label class="reduced-motion-toggle"><input id="reducedMotionToggle" type="checkbox" ${state.reducedMotion ? 'checked' : ''}> ${w('reducedMotion')}</label>
+      <div class="profile-tree">
+        <h3>${d('treeTitle')}</h3>
+        ${renderKnowledgeTreeFrame()}
+      </div>
+    </section>
+  `;
+}
+
+function renderPanels() {
+  switch (state.activeTab) {
+    case 'Dashboard':
+      return renderDashboard();
+    case 'My Semester':
+      return renderSemester();
+    case 'Learning Map':
+      return renderMap();
+    case "Today's Quests":
+      return renderQuests();
+    case 'Document Upload':
+      return renderDocumentUploadPage();
+    case 'Subjects':
+      return renderSubjects();
+    case 'AI Coach':
+      return renderCoach();
+    case 'Progress':
+      return renderProgress();
+    case 'Achievements':
+      return renderAchievements();
+    case 'Rewards':
+      return renderRewards();
+    case 'Profile':
+      return renderProfile();
+    default:
+      return renderDashboard();
+  }
+}
+
+function render() {
+  document.documentElement.lang = state.language;
+  app.innerHTML = `
+    <div class="app-shell ${state.darkMode ? 'dark' : 'light'} ${state.reducedMotion ? 'reduced-motion' : ''}">
+      ${renderNav()}
+      <main class="main">
+        ${renderTopbar()}
+        ${renderPanels()}
+      </main>
+    </div>
+    ${state.xpBurst ? `<div class="xp-burst"><strong>+${state.xpBurst} XP</strong><span>${d('niceWork')}${state.levelUp ? ` ${w('levelUp')}` : ''}</span></div>` : ''}
+    ${state.newDocumentAchievements.length ? `<div class="document-achievement-toast" role="status">${state.newDocumentAchievements.map((key) => docT(({ first_upload: 'achievementFirstUpload', first_mission: 'achievementFirstMission', three_day_streak: 'achievementStreak', perfect_quiz: 'achievementPerfect', course_completed: 'achievementCourse' })[key] || 'achievementFirstMission')).join(' · ')}</div>` : ''}
+  `;
+
+  attachEvents();
+}
+
+function attachEvents() {
+  document.querySelectorAll('[data-tab]').forEach((button) => {
+    button.addEventListener('click', () => {
+      state.activeTab = button.dataset.tab;
+      render();
+      if (['Subjects', 'Learning Map', 'Dashboard', 'AI Coach'].includes(state.activeTab)) void loadDocumentCourses();
+    });
+  });
+
+  const toggleThemeBtn = document.getElementById('toggleTheme');
+  if (toggleThemeBtn) {
+    toggleThemeBtn.addEventListener('click', () => {
+      state.darkMode = !state.darkMode;
+      document.body.classList.toggle('light', !state.darkMode);
+      persistAppState();
+      render();
+    });
+  }
+
+  const toggleLanguage = document.getElementById('toggleLanguageMenu');
+  if (toggleLanguage) {
+    toggleLanguage.addEventListener('click', () => {
+      state.languageMenuOpen = !state.languageMenuOpen;
+      render();
+    });
+  }
+
+  document.querySelectorAll('.language-option').forEach((option) => {
+    option.addEventListener('click', () => {
+      const lang = option.dataset.language;
+      state.language = lang;
+      state.languageMenuOpen = false;
+      saveLanguage(lang);
+      render();
+    });
+  });
+
+  const semesterOutline = document.getElementById('semesterOutline');
+  if (semesterOutline) {
+    semesterOutline.addEventListener('input', (event) => {
+      state.semesterOutline = event.target.value;
+      persistAppState();
+    });
+  }
+
+  document.getElementById('analyzeSemester')?.addEventListener('click', analyzeSemesterOutline);
+  document.getElementById('semesterFile')?.addEventListener('change', (event) => {
+    importSemesterFile(event.target.files?.[0]);
+  });
+
+  document.getElementById('documentFileInput')?.addEventListener('change', (event) => {
+    void uploadDocument(event.target.files?.[0]);
+  });
+  const documentDropzone = document.querySelector('.document-dropzone');
+  if (documentDropzone) {
+    documentDropzone.addEventListener('dragover', (event) => {
+      event.preventDefault();
+      documentDropzone.classList.add('drag-over');
+    });
+    documentDropzone.addEventListener('dragleave', () => documentDropzone.classList.remove('drag-over'));
+    documentDropzone.addEventListener('drop', (event) => {
+      event.preventDefault();
+      documentDropzone.classList.remove('drag-over');
+      void uploadDocument(event.dataTransfer?.files?.[0]);
+    });
+  }
+  document.getElementById('saveDocumentCourse')?.addEventListener('click', () => void saveDraftCourse());
+  document.querySelectorAll('[data-rename-topic]').forEach((button) => {
+    button.addEventListener('click', () => void renameDraftTopic(button.dataset.renameTopic));
+  });
+  document.querySelectorAll('[data-delete-topic]').forEach((button) => {
+    button.addEventListener('click', () => void deleteDraftTopic(button.dataset.deleteTopic));
+  });
+  document.querySelectorAll('[data-regenerate-topic]').forEach((button) => {
+    button.addEventListener('click', () => void regenerateDraftTopic(button.dataset.regenerateTopic));
+  });
+  document.querySelectorAll('[data-reset-document-upload]').forEach((button) => {
+    button.addEventListener('click', () => {
+      state.documentUpload = { status: 'idle', progress: 0, step: 'reading', error: '', documentId: '', courseId: '', draft: null };
+      render();
+    });
+  });
+  document.querySelectorAll('[data-open-document-upload]').forEach((button) => {
+    button.addEventListener('click', () => {
+      state.activeTab = 'Document Upload';
+      state.selectedMissionId = '';
+      state.documentCourseDetails = null;
+      render();
+    });
+  });
+
+  document.getElementById('addSubjectForm')?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const name = document.getElementById('newSubjectName')?.value?.trim();
+    if (!name || PAGE_DATA.subjects.some((subject) => subject.name.toLowerCase() === name.toLowerCase())) return;
+    PAGE_DATA.subjects.push({ name, world: `${name} World`, progress: 0, xp: 0, level: 1, color: 'blue', topics: [] });
+    state.semesterStatus = w('result', { subjects: 1, tasks: 0 });
+    persistAppState();
+    render();
+  });
+
+  document.getElementById('addAssignmentForm')?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const title = document.getElementById('newAssignmentName')?.value?.trim();
+    if (!title) return;
+    const dueDate = document.getElementById('newAssignmentDue')?.value || new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
+    PAGE_DATA.assignments.push({ id: createId('assignment'), title, subject: state.selectedSubject || PAGE_DATA.subjects[0]?.name || '', kind: 'homework', dueDate, xp: 30 });
+    persistAppState();
+    render();
+  });
+
+  document.getElementById('profileNameForm')?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const name = document.getElementById('studentNameInput')?.value?.trim();
+    if (!name) return;
+    PAGE_DATA.student.name = name;
+    persistAppState();
+    render();
+  });
+
+  document.getElementById('reducedMotionToggle')?.addEventListener('change', (event) => {
+    state.reducedMotion = event.target.checked;
+    persistAppState();
+    render();
+  });
+
+  document.getElementById('goalPlannerForm')?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    submitGoalPlan();
+  });
+
+  document.querySelectorAll('[data-complete-quest]').forEach((button) => {
+    button.addEventListener('click', () => completeQuest(button.dataset.completeQuest));
+  });
+
+  document.querySelectorAll('[data-complete-assignment]').forEach((button) => {
+    button.addEventListener('click', () => completeAssignment(button.dataset.completeAssignment));
+  });
+
+  document.querySelectorAll('[data-unlock-reward]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const reward = PAGE_DATA.rewards.find((item) => item.name === button.dataset.unlockReward);
+      if (!reward || reward.unlocked || PAGE_DATA.student.xp < reward.cost) return;
+      reward.unlocked = true;
+      persistAppState();
+      render();
+    });
+  });
+
+  const startJourneyBtn = document.getElementById('startJourney');
+  if (startJourneyBtn) {
+    startJourneyBtn.addEventListener('click', () => {
+      state.activeTab = "Today's Quests";
+      state.currentQuest = d('questName');
+      render();
+    });
+  }
+
+  document.querySelectorAll('[data-gain]').forEach((button) => {
+    button.addEventListener('click', () => {
+      addXp(Number(button.dataset.gain));
+    });
+  });
+
+  document.querySelectorAll('[data-dashboard-action]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const action = button.dataset.dashboardAction;
+      if (action === 'quest') state.activeTab = "Today's Quests";
+      if (action === 'upload') {
+        state.activeTab = 'Document Upload';
+        state.selectedMissionId = '';
+        state.documentCourseDetails = null;
+      }
+      if (action === 'profile') state.activeTab = 'Profile';
+      if (action === 'tree') state.activeTab = 'Profile';
+      if (action === 'map') state.activeTab = 'Learning Map';
+      if (action === 'achievements') state.activeTab = 'Achievements';
+      if (action === 'advice') {
+        state.activeTab = 'AI Coach';
+        state.coachMessages.push({ role: 'coach', text: d('adviceReady') });
+      }
+      if (action === 'plan') {
+        state.activeTab = "Today's Quests";
+        state.currentQuest = d('questName');
+      }
+      render();
+    });
+  });
+
+  document.querySelectorAll('[data-subject]').forEach((button) => {
+    button.addEventListener('click', () => {
+      state.activeTab = 'Subjects';
+      state.selectedSubject = button.dataset.subject;
+      render();
+    });
+
+    document.querySelectorAll('[data-document-course][data-document-topic]').forEach((button) => {
+      button.addEventListener('click', () => {
+        if (button.disabled) return;
+        void openDocumentMission(button.dataset.documentCourse, button.dataset.documentTopic);
+      });
+    });
+    document.querySelectorAll('[data-back-document-courses]').forEach((button) => {
+      button.addEventListener('click', () => {
+        state.selectedMissionId = '';
+        state.documentCourseDetails = null;
+        state.activeTab = 'Subjects';
+        render();
+      });
+    });
+    document.querySelectorAll('[data-mission-answer]').forEach((input) => {
+      input.addEventListener('change', () => {
+        state.documentMissionAnswers[input.dataset.missionAnswer] = Number(input.value);
+      });
+    });
+    document.getElementById('documentMissionForm')?.addEventListener('submit', (event) => {
+      event.preventDefault();
+      void completeDocumentMission();
+    });
+    document.querySelectorAll('[data-submit-review]').forEach((button) => {
+      button.addEventListener('click', async () => {
+        const reviewId = button.dataset.submitReview;
+        const answer = [...document.querySelectorAll('[data-review-answer]')].find((item) => item.dataset.reviewAnswer === reviewId && item.checked);
+        if (!answer) return;
+        try {
+          const result = await documentApi(`reviews/${encodeURIComponent(reviewId)}/answer`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ answer: Number(answer.value) }),
+          });
+          state.documentReviewFeedback = { id: reviewId, text: result.correct ? docT('reviewCorrect') : docT('reviewWrong') };
+          state.documentReviews = await documentApi('reviews');
+        } catch {
+          state.documentReviewFeedback = { id: reviewId, text: docT('genericError') };
+        }
+        render();
+      });
+    });
+  });
+
+  document.querySelectorAll('.choice').forEach((button) => {
+    button.addEventListener('click', () => {
+      state.selectedAnswer = button.dataset.option;
+      state.quizFeedback = '';
+      render();
+    });
+  });
+
+  document.getElementById('generateQuiz')?.addEventListener('click', generateAdaptiveQuiz);
+
+  const submitQuizBtn = document.getElementById('submitQuiz');
+  if (submitQuizBtn) {
+    submitQuizBtn.addEventListener('click', () => {
+      if (!state.selectedAnswer) return;
+      const question = PAGE_DATA.quiz[state.quizIndex];
+      const correct = state.selectedAnswer === question.answer;
+      state.quizStats.total += 1;
+      recordStudyActivity(5);
+      if (correct) {
+        state.quizStats.correct += 1;
+        state.quizFeedback = w('quizCorrect');
+        addXp(20);
+      } else {
+        state.quizFeedback = w('quizRetry');
+      }
+      PAGE_DATA.student.accuracy = Math.round((state.quizStats.correct / state.quizStats.total) * 100);
+      PAGE_DATA.student.accuracy = Math.round((state.quizStats.correct / state.quizStats.total) * 100);
+      refreshAchievements();
+      state.quizIndex = (state.quizIndex + 1) % PAGE_DATA.quiz.length;
+      state.selectedAnswer = '';
+      persistAppState();
+      render();
+    });
+  }
+
+  const skipQuestionBtn = document.getElementById('skipQuestion');
+  if (skipQuestionBtn) {
+    skipQuestionBtn.addEventListener('click', () => {
+      state.quizIndex = (state.quizIndex + 1) % PAGE_DATA.quiz.length;
+      state.selectedAnswer = '';
+      render();
+    });
+  }
+
+  const finishSessionBtn = document.getElementById('finishSession');
+  if (finishSessionBtn) {
+    finishSessionBtn.addEventListener('click', finishFocusSession);
+  }
+
+  document.getElementById('toggleFocus')?.addEventListener('click', () => {
+    if (state.timerSecondsRemaining <= 0) {
+      state.timerSecondsRemaining = 1500;
+      state.focusElapsedSeconds = 0;
+      state.timerProgress = 0;
+    }
+    state.timerRunning = !state.timerRunning;
+    if (state.timerRunning) state.focusMessage = '';
+    render();
+  });
+
+  const sendTutorBtn = document.getElementById('sendTutor');
+  if (sendTutorBtn) {
+    sendTutorBtn.addEventListener('click', async () => {
+      const query = document.getElementById('tutorInput')?.value?.trim();
+      if (!query) return;
+      state.coachMessages.push({ role: 'student', text: query });
+      const answerIndex = state.coachMessages.length;
+      state.coachMessages.push({ role: 'coach', text: w('loadingAI') });
+      state.tutorInput = '';
+      render();
+      state.coachMessages[answerIndex] = { role: 'coach', text: await getTutorResponse(query) };
+      persistAppState();
+      render();
+    });
+  }
+
+  const saveReflectionBtn = document.getElementById('saveReflection');
+  if (saveReflectionBtn) {
+    saveReflectionBtn.addEventListener('click', () => {
+      const value = document.getElementById('reflectionInput')?.value?.trim();
+      if (!value) return;
+      state.reflection = value;
+      addXp(10);
+      persistAppState();
+      render();
+    });
+  }
+
+  const tutorInput = document.getElementById('tutorInput');
+  if (tutorInput) {
+    tutorInput.addEventListener('input', (event) => {
+      state.tutorInput = event.target.value;
+    });
+  }
+
+  const reflectionInput = document.getElementById('reflectionInput');
+  if (reflectionInput) {
+    reflectionInput.addEventListener('input', (event) => {
+      state.reflection = event.target.value;
+      persistAppState();
+    });
+  }
+}
+
+function addXp(amount) {
+  const previousLevel = PAGE_DATA.student.level;
+  PAGE_DATA.student.xp += amount;
+  while (PAGE_DATA.student.level < 10 && PAGE_DATA.student.xp >= PAGE_DATA.student.nextLevelXp) {
+    PAGE_DATA.student.level += 1;
+    PAGE_DATA.student.nextLevelXp = NEXT_LEVEL_THRESHOLDS[PAGE_DATA.student.level - 1];
+  }
+  state.levelUp = PAGE_DATA.student.level > previousLevel;
+  state.xpHistory.push({ date: getLocalDateKey(), total: PAGE_DATA.student.xp });
+  state.xpHistory = state.xpHistory.slice(-30);
+  state.xpBurst = amount;
+  refreshAchievements();
+  persistAppState();
+  render();
+  setTimeout(() => {
+    state.xpBurst = 0;
+    state.levelUp = false;
+    render();
+  }, 900);
+}
+
+function startTimers() {
+  setInterval(() => {
+    if (!state.timerRunning) return;
+    state.timerSecondsRemaining = Math.max(0, state.timerSecondsRemaining - 1);
+    state.focusElapsedSeconds += 1;
+    state.timerProgress = Math.min(((1500 - state.timerSecondsRemaining) / 1500) * 100, 100);
+    if (state.timerSecondsRemaining === 0) {
+      state.timerRunning = false;
+      state.timerProgress = 100;
+      state.focusSessions += 1;
+      recordStudyActivity(25);
+      state.focusMessage = w('focusDone');
+      addXp(25);
+      persistAppState();
+    }
+    if (state.activeTab === "Today's Quests") render();
+  }, 1000);
+}
+
+restoreAppState();
+document.body.classList.toggle('light', !state.darkMode);
+render();
+startTimers();
+void loadDocumentCourses();
