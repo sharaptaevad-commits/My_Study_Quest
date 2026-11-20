@@ -19,6 +19,17 @@ The demo includes the Dillola sample account, editable profile name, manual subj
 
 The local syllabus parser is heuristic. PDF/DOCX extraction and model-generated tutor, goal-plan, quiz, and semester analysis require a backend. If the API URL is unset or unavailable, tutor and quiz interactions fall back to the bundled localized demo behavior.
 
+## Existing features connected to generated course data
+
+When a backend is connected and a document course exists, the four pre-existing dashboard features read their data from the API instead of hardcoded demo values. Without a backend they keep the original demo behavior unchanged.
+
+- **Knowledge Tree** (`My Knowledge Tree` card): the tree still grows by overall semester stage, and below it a **topic branch list** shows one branch per topic of the active course. Each branch shows its state — `🔒` locked, `🌱` available, `❀` bloomed — and the topic title. Completing a topic's mission blooms that branch.
+- **My Semester** (`My Semester` page + dashboard `My Semester` card): the overall % and per-course bars come from completed missions ÷ total missions of the uploaded courses, replacing the static demo subjects. With no courses the original subject grid is shown.
+- **AI-generated test card** (`Today's Tasks`): the question is pulled from the generated 5-question quiz of the selected topic (or the next unlocked topic of the active course by default). A topic selector lists every course topic; code-output question types are preserved for programming courses. Submitting compares the answer to the stored correct index.
+- **Focus Mode** (`Today's Tasks`): the *current mission* label is the next unlocked mission from the active course. Finishing a 25-minute session awards XP through the server (authoritative, daily-capped) via `POST /api/focus/sessions` and refreshes the gamification profile; with no backend it falls back to the original local +25 XP.
+
+The *Today's Mission* card on the dashboard also shows the next unlocked mission with its per-topic XP reward and opens the real mission page when a course is present.
+
 ## Optional Backend Contract
 
 The browser sends requests to these same-origin routes under `apiBaseUrl`:
@@ -28,6 +39,8 @@ The browser sends requests to these same-origin routes under `apiBaseUrl`:
 - `POST /api/ai/tutor` with `{ "query": "...", "messages": [], "subjects": [], "quizStats": {}, "language": "...", "level": 8 }`; return `{ "reply": "..." }`.
 - `POST /api/ai/goal-plan` with the goal and learning context; return `{ "steps": ["..."] }`.
 - `POST /api/ai/quiz` with the weakest subject/topic and source outline; return `{ "question": { "type": "...", "text": "...", "options": [], "answer": "..." } }`.
+
+The connected-course endpoints used by the dashboard are all same-origin under `apiBaseUrl` and are covered by the Document → Gamified Course service below, including `POST /api/focus/sessions` with `{ "minutes": 25 }` → `{ "awardedXp": 10, "capped": false, "totalXp": n, "level": n }`.
 
 The existing sample profile and non-document activities remain a local browser demo. The document-course service uses an anonymous, signed browser cookie and SQLite; it does not provide production account authentication or cross-device identity.
 
@@ -54,7 +67,8 @@ The optional Node.js backend supports private document uploads, course generatio
 - `LLM_CONCURRENCY`: concurrent topic generations, from 1 to 5 (default `2`).
 - `XP_PER_LEVEL`: total XP threshold multiplier for levels (default `500`).
 - `DAILY_MISSION_XP_CAP`: maximum XP from one mission in one UTC day (default `150`).
+- Focus Mode: each completed 25-minute focus session awards `10` XP (constant `FOCUS_XP_PER_SESSION`) up to `8` sessions per UTC day (constant `FOCUS_SESSIONS_PER_DAY`).
 
 The service validates generated mission JSON with Zod and retries once if the response is invalid. The prompt constrains generation to the uploaded text. Upload status is polled through `/api/documents/:documentId`; the browser never receives provider credentials or quiz answer keys. Mission completion accepts answers only, then calculates and stores XP on the server. Quiz bonuses are capped per mission per day; mission base XP is awarded once.
 
-Run `npm.cmd test` for the focused gamification and mission-schema tests. The anonymous cookie is intended for this local demo; add real authentication and production hardening before deploying to multiple users.
+Run `npm.cmd test` for the gamification, mission-schema, course-progress, and topic-splitting tests. The anonymous cookie is intended for this local demo; add real authentication and production hardening before deploying to multiple users.

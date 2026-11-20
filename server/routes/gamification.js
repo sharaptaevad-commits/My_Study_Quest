@@ -281,16 +281,16 @@ router.post('/focus/sessions', (req, res) => {
   if (!parsed.success) return res.status(400).json({ error: 'INVALID_FOCUS_SESSION' });
   const now = new Date().toISOString();
   const today = currentDateKey();
-  const eventKey = `focus:${today}:${req.userId}`;
-  const alreadyAwarded = Boolean(db.prepare('SELECT 1 FROM xp_events WHERE user_id = ? AND event_key = ?').get(req.userId, eventKey));
   const sessionsToday = db.prepare(
     "SELECT COUNT(*) AS count FROM xp_events WHERE user_id = ? AND substr(created_at, 1, 10) = ? AND event_key LIKE 'focus:%'",
   ).get(req.userId, today).count;
 
-  if (alreadyAwarded || sessionsToday >= FOCUS_SESSIONS_PER_DAY) {
+  if (sessionsToday >= FOCUS_SESSIONS_PER_DAY) {
     const user = db.prepare('SELECT total_xp, level FROM users WHERE id = ?').get(req.userId);
     return res.json({ awardedXp: 0, capped: true, totalXp: user.total_xp, level: user.level });
   }
+
+  const eventKey = `focus:${today}:${sessionsToday + 1}:${req.userId}`;
 
   const awardedXp = FOCUS_XP_PER_SESSION;
   const user = db.prepare('SELECT total_xp FROM users WHERE id = ?').get(req.userId);
