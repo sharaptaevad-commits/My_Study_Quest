@@ -30,7 +30,7 @@ export function parseMissionJson(content) {
   return missionSchema.parse(parsed);
 }
 
-async function requestMission(sourceText, topicTitle) {
+async function requestMission(sourceText, topicTitle, options = {}) {
   const apiKey = process.env.LLM_API_KEY;
   if (!apiKey) {
     throw Object.assign(new Error('The course generation service is not configured.'), { code: 'LLM_NOT_CONFIGURED', status: 503 });
@@ -50,7 +50,7 @@ async function requestMission(sourceText, topicTitle) {
       messages: [
         {
           role: 'system',
-          content: 'Create a learning mission using ONLY the supplied source text. Do not use prior knowledge or invent facts. Write every field in the same language as the source text. Return exactly one JSON object with keys title, summary, difficulty (easy|medium|hard), flashcards (front/back), quiz (exactly 5 items, each with a question, exactly 4 options, correctIndex 0-3, and explanation), and tasks (2-3 items with title and description).',
+          content: `Create a learning mission using ONLY the supplied source text. Do not use prior knowledge or invent facts. Write every field in the same language as the source text. ${options.generatedFromTitle ? 'The source contains only a syllabus topic title, not lesson content. Do not state factual claims about the subject. Make tasks generic study/practice assignments based only on the title; the interface will label them as AI-generated from the topic title.' : ''} Return exactly one JSON object with keys title, summary, difficulty (easy|medium|hard), flashcards (front/back), quiz (exactly 5 items, each with a question, exactly 4 options, correctIndex 0-3, and explanation), and tasks (2-3 items with title and description).`,
         },
         {
           role: 'user',
@@ -69,11 +69,11 @@ async function requestMission(sourceText, topicTitle) {
   return content;
 }
 
-export async function generateMission(sourceText, topicTitle) {
+export async function generateMission(sourceText, topicTitle, options = {}) {
   let lastError;
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
-      const content = await requestMission(sourceText, topicTitle);
+      const content = await requestMission(sourceText, topicTitle, options);
       return parseMissionJson(content);
     } catch (error) {
       lastError = error;

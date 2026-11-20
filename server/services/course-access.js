@@ -19,6 +19,23 @@ export function enrollCourse(userId, courseId) {
   }
 }
 
+export function canAccessCourse(userId, courseId) {
+  return Boolean(db.prepare(`
+    SELECT 1
+    FROM courses c
+    JOIN course_enrollments e ON e.course_id = c.id AND e.user_id = ?
+    WHERE c.id = ? AND c.status IN ('ready', 'completed')
+      AND (
+        (c.visibility = 'personal' AND c.user_id = ?)
+        OR (c.visibility = 'group' AND c.published_at IS NOT NULL)
+      )
+  `).get(userId, courseId, userId));
+}
+
+export function userOwnsCourse(userId, courseId) {
+  return Boolean(db.prepare('SELECT 1 FROM courses WHERE id = ? AND user_id = ?').get(courseId, userId));
+}
+
 export function createGroupJoinCode() {
   const alphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
   const bytes = Buffer.from(randomUUID().replace(/-/g, ''), 'hex');

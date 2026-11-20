@@ -63,3 +63,27 @@ test('mission generation retries once when the first response fails schema valid
     else process.env.LLM_BASE_URL = previousBaseUrl;
   }
 });
+
+test('title-only syllabus generation is instructed to produce non-factual study tasks', async () => {
+  const previousApiKey = process.env.LLM_API_KEY;
+  const previousFetch = globalThis.fetch;
+  let systemPrompt = '';
+  process.env.LLM_API_KEY = 'test-key';
+  globalThis.fetch = async (_url, options) => {
+    const request = JSON.parse(options.body);
+    systemPrompt = request.messages[0].content;
+    return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(validMission()) } }] }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  };
+  try {
+    await generateMission('Week 3: Recursion', 'Recursion', { generatedFromTitle: true });
+    assert.match(systemPrompt, /source contains only a syllabus topic title/i);
+    assert.match(systemPrompt, /generic study\/practice assignments/i);
+  } finally {
+    globalThis.fetch = previousFetch;
+    if (previousApiKey === undefined) delete process.env.LLM_API_KEY;
+    else process.env.LLM_API_KEY = previousApiKey;
+  }
+});

@@ -114,4 +114,78 @@ router.get('/groups/:groupId/leaderboard', requireAuth, (req, res) => {
   return res.json(rows.map((row, index) => ({ rank: index + 1, displayName: row.display_name, totalXp: row.total_xp })));
 });
 
+router.get('/groups/:groupId/results', requireAuth, requireRole('teacher'), (req, res) => {
+  const group = db.prepare('SELECT id FROM groups WHERE id = ? AND teacher_id = ?').get(req.params.groupId, req.user.id);
+  if (!group) return res.status(404).json({ error: 'GROUP_NOT_FOUND' });
+  const members = db.prepare(`
+    SELECT u.id, u.display_name, u.email
+    FROM group_members gm JOIN users u ON u.id = gm.user_id
+    WHERE gm.group_id = ? ORDER BY gm.joined_at
+  `).all(group.id);
+  const courses = db.prepare(`
+    SELECT id, title FROM courses
+    WHERE group_id = ? AND visibility = 'group' AND published_at IS NOT NULL
+    ORDER BY created_at DESC
+  `).all(group.id);
+  const courseResults = courses.map((course) => {
+    const topics = db.prepare('SELECT id, title, deadline_at FROM topics WHERE course_id = ? ORDER BY ordinal').all(course.id);
+    const students = members.map((member) => {
+      const progress = db.prepare(`
+        SELECT COUNT(*) AS total,
+          SUM(CASE WHEN tp.status = 'completed' THEN 1 ELSE 0 END) AS completed
+        FROM topics t
+        LEFT JOIN topic_progress tp ON tp.topic_id = t.id AND tp.user_id = ?
+        WHERE t.course_id = ?
+      `).get(member.id, course.id);
+      const average = db.prepare(`
+        SELECT AVG(a.correct_count) AS score
+        FROM quiz_attempts a
+        JOIN missions m ON m.id = a.mission_id
+        JOIN topics t ON t.id = m.topic_id
+        WHERE a.user_id = ? AND t.course_id = ?
+      `).get(member.id, course.id).score;
+      const xp = db.prepare(`
+        SELECT COALESCE(SUM(e.amount), 0) AS total
+        FROM xp_events e
+        JOIN missions m ON m.id = e.mission_id
+        JOIN topics t ON t.id = m.topic_id
+        WHERE e.user_id = ? AND t.course_id = ?
+      `).get(member.id, course.id).total;
+      const topicStates = db.prepare(`
+        SELECT t.id, t.title, t.deadline_at, COALESCE(tp.status, 'locked') AS status
+        FROM topics t LEFT JOIN topic_progress tp ON tp.topic_id = t.id AND tp.user_id = ?
+        WHERE t.course_id = ? ORDER BY t.ordinal
+      `).all(member.id, course.id);
+      return {
+        userId: member.id,
+        displayName: member.display_name,
+        email: member.email,
+        completedMissions: progress.completed || 0,
+        totalMissions: progress.total,
+        progressPercent: progress.total ? Math.round((progress.completed || 0) * 100 / progress.total) : 0,
+        averageQuizScore: average === null ? null : Number(average.toFixed(2)),
+        averageXp: xp,
+        topics: topicStates,
+      };
+    });
+    const weakestTopics = db.prepare(`
+      SELECT t.id, t.title, AVG(a.correct_count) AS averageScore, COUNT(a.id) AS attempts
+      FROM topics t
+      LEFT JOIN missions m ON m.topic_id = t.id
+      LEFT JOIN quiz_attempts a ON a.mission_id = m.id
+        AND a.user_id IN (SELECT user_id FROM group_members WHERE group_id = ?)
+      WHERE t.course_id = ?
+      GROUP BY t.id
+      ORDER BY averageScore ASC, attempts DESC, t.ordinal
+    `).all(group.id, course.id).map((topic) => ({
+      id: topic.id,
+      title: topic.title,
+      averageScore: topic.averageScore === null ? null : Number(topic.averageScore.toFixed(2)),
+      attempts: topic.attempts,
+    }));
+    return { id: course.id, title: course.title, students, weakestTopics };
+  });
+  return res.json({ groupId: group.id, courses: courseResults });
+});
+
 export default router;

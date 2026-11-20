@@ -861,6 +861,16 @@ const state = {
   focusAwarded: false,
   quizCourseId: '',
   quizTopicId: '',
+  // --- Authentication / roles (step 1) ---
+  authChecking: false,
+  authUser: null,        // { id, email, displayName, role }
+  authMode: 'login',     // 'login' | 'register'
+  authBusy: false,
+  authError: '',
+  auth: { email: '', password: '', displayName: '', teacherInviteCode: '' },
+  teacherGroups: [],
+  teacherGroupsLoading: false,
+  teacherGroupsError: '',
 };
 
 const app = document.getElementById('app');
@@ -964,7 +974,7 @@ function docT(key, params = {}) {
 }
 
 function getNavLabels() {
-  return {
+  const student = {
     Dashboard: t('panel'),
     'My Semester': t('semester'),
     'Learning Map': t('learningMap'),
@@ -977,6 +987,16 @@ function getNavLabels() {
     Rewards: t('rewards'),
     Profile: t('profile'),
   };
+  if (isTeacher()) {
+    return {
+      'Teacher Upload': teacherT('uploadMaterial'),
+      'My Courses': teacherT('myCourses'),
+      Groups: teacherT('groups'),
+      'Student Results': teacherT('studentResults'),
+      ...student,
+    };
+  }
+  return student;
 }
 
 function formatXp(xp) {
@@ -1290,13 +1310,23 @@ function renderNav() {
           )
           .join('')}
       </nav>
-      <div class="profile-mini">
-        <div>
-          <small>${t('currentLevel')}</small>
-          <div><strong>${t('level')} ${PAGE_DATA.student.level}</strong></div>
+      ${state.authUser ? `
+        <div class="profile-mini">
+          <div>
+            <small>${state.authUser.role === 'teacher' ? authT('teacher') : authT('student')}</small>
+            <div><strong>${escapeHtml(state.authUser.displayName || state.authUser.email)}</strong></div>
+          </div>
+          <button class="small-btn" id="logoutBtn">${authT('logout')}</button>
         </div>
-        <div class="brand-mark" style="width: 40px; height: 40px; border-radius: 50%;">D</div>
-      </div>
+      ` : `
+        <div class="profile-mini">
+          <div>
+            <small>${t('currentLevel')}</small>
+            <div><strong>${t('level')} ${PAGE_DATA.student.level}</strong></div>
+          </div>
+          <div class="brand-mark" style="width: 40px; height: 40px; border-radius: 50%;">D</div>
+        </div>
+      `}
     </aside>
   `;
 }
@@ -1696,6 +1726,209 @@ function documentErrorMessage(code) {
   if (code === 'FILE_TOO_LARGE') return docT('tooLarge');
   if (code === 'PDF_NO_TEXT' || code === 'DOCUMENT_NO_TEXT') return docT('unreadableDocument');
   return docT('genericError');
+}
+
+const AUTH_I18N = {
+  kk: {
+    loginTitle: 'Кіру', registerTitle: 'Тіркелу',
+    email: 'Эл. пошта', password: 'Құпия сөз', displayName: 'Аты-жөніңіз',
+    teacherInvite: 'Мұғалім коды (міндетті емес)',
+    login: 'Кіру', register: 'Тіркелу',
+    haveAccount: 'Аккаунтың бар ма? Кіру', noAccount: 'Аккаунт жоқ па? Тіркелу',
+    logout: 'Шығу',
+    teacher: 'Мұғалім', student: 'Оқушы',
+    loading: 'Жүктелуде…',
+    errInvalid: 'Бұл мәліметтер дұрыс емес.',
+    errCredentials: 'Пошта немесе құпия сөз қате.',
+    errEmailTaken: 'Бұл пошта бұрын тіркелген.',
+    errInvite: 'Мұғалім коды қате немесе мұғалім рөлі қолжетімсіз.',
+    errAuth: 'Авторизация қажет.',
+  },
+  en: {
+    loginTitle: 'Sign in', registerTitle: 'Create account',
+    email: 'Email', password: 'Password', displayName: 'Your name',
+    teacherInvite: 'Teacher invite code (optional)',
+    login: 'Sign in', register: 'Create account',
+    haveAccount: 'Have an account? Sign in', noAccount: 'No account? Create one',
+    logout: 'Sign out',
+    teacher: 'Teacher', student: 'Student',
+    loading: 'Loading…',
+    errInvalid: 'That information is invalid.',
+    errCredentials: 'Email or password is incorrect.',
+    errEmailTaken: 'This email is already registered.',
+    errInvite: 'Invalid teacher code, or the teacher role is unavailable.',
+    errAuth: 'Authentication required.',
+  },
+  ru: {
+    loginTitle: 'Войти', registerTitle: 'Создать аккаунт',
+    email: 'Эл. почта', password: 'Пароль', displayName: 'Ваше имя',
+    teacherInvite: 'Код преподавателя (необязательно)',
+    login: 'Войти', register: 'Создать аккаунт',
+    haveAccount: 'Уже есть аккаунт? Войти', noAccount: 'Нет аккаунта? Создать',
+    logout: 'Выйти',
+    teacher: 'Преподаватель', student: 'Студент',
+    loading: 'Загрузка…',
+    errInvalid: 'Некорректные данные.',
+    errCredentials: 'Неверная почта или пароль.',
+    errEmailTaken: 'Эта почта уже зарегистрирована.',
+    errInvite: 'Неверный код преподавателя, либо роль недоступна.',
+    errAuth: 'Требуется авторизация.',
+  },
+};
+
+const TEACHER_I18N = {
+  kk: {
+    uploadMaterial: 'Материал жүктеу', myCourses: 'Менің курстарым', groups: 'Топтар', studentResults: 'Оқушы нәтижелері',
+    teacherWorkspace: 'Мұғалім кеңістігі',
+    uploadTitle: 'Материал жүктеу', uploadEmpty: 'Курсты жасау үшін PDF, DOCX, PPTX немесе TXT файлы жүктеңіз.',
+    uploadComingSoon: 'Материалды өңдеу келесі қадамда қосылады.',
+    coursesTitle: 'Менің курстарым', coursesEmpty: 'Әзірге курстар жоқ. Алдымен материал жүктеңіз.',
+    groupsTitle: 'Топтар', groupsEmpty: 'Топ әлі құрылмаған. Топ құрып, оқушыларға қосу кодын беріңіз.',
+    resultsTitle: 'Оқушы нәтижелері', resultsEmpty: 'Оқушы нәтижелері әлі жоқ. Топқа курс жариялағанда олардың прогресі осында көрінеді.',
+    loadingGroups: 'Топтар жүктелуде…',
+  },
+  en: {
+    uploadMaterial: 'Upload material', myCourses: 'My courses', groups: 'Groups', studentResults: 'Student results',
+    teacherWorkspace: 'Teacher workspace',
+    uploadTitle: 'Upload material', uploadEmpty: 'Upload a PDF, DOCX, PPTX or TXT file to build a course.',
+    uploadComingSoon: 'Material processing is coming in the next step.',
+    coursesTitle: 'My courses', coursesEmpty: 'No courses yet. Upload a material first.',
+    groupsTitle: 'Groups', groupsEmpty: 'No groups yet. Create a group and share its join code with your students.',
+    resultsTitle: 'Student results', resultsEmpty: 'No student results yet. Once you publish a course to a group, student progress shows up here.',
+    loadingGroups: 'Loading groups…',
+  },
+  ru: {
+    uploadMaterial: 'Загрузить материал', myCourses: 'Мои курсы', groups: 'Группы', studentResults: 'Результаты студентов',
+    teacherWorkspace: 'Кабинет преподавателя',
+    uploadTitle: 'Загрузить материал', uploadEmpty: 'Загрузите PDF, DOCX, PPTX или TXT, чтобы создать курс.',
+    uploadComingSoon: 'Обработка материала появится на следующем шаге.',
+    coursesTitle: 'Мои курсы', coursesEmpty: 'Курсов пока нет. Сначала загрузите материал.',
+    groupsTitle: 'Группы', groupsEmpty: 'Групп пока нет. Создайте группу и отправьте код присоединения студентам.',
+    resultsTitle: 'Результаты студентов', resultsEmpty: 'Результатов пока нет. После публикации курса группе здесь появится прогресс студентов.',
+    loadingGroups: 'Загрузка групп…',
+  },
+};
+
+const TEACHER_TABS = ['Teacher Upload', 'My Courses', 'Groups', 'Student Results'];
+
+function authT(key) {
+  const copy = AUTH_I18N[state.language] || AUTH_I18N.en;
+  return copy[key] || AUTH_I18N.en[key] || key;
+}
+
+function teacherT(key) {
+  const copy = TEACHER_I18N[state.language] || TEACHER_I18N.en;
+  return copy[key] || TEACHER_I18N.en[key] || key;
+}
+
+function isTeacher() {
+  return state.authUser?.role === 'teacher';
+}
+
+function authErrorMessage(code) {
+  if (code === 'INVALID_CREDENTIALS') return authT('errCredentials');
+  if (code === 'EMAIL_ALREADY_REGISTERED') return authT('errEmailTaken');
+  if (code === 'TEACHER_INVITE_INVALID' || code === 'TEACHER_INVITE_REQUIRED' || code === 'TEACHER_REGISTRATION_DISABLED' || code === 'INVALID_TEACHER_INVITE_CODE') return authT('errInvite');
+  if (code === 'INVALID_REGISTRATION') return authT('errInvalid');
+  if (code === 'AUTHENTICATION_REQUIRED') return authT('errAuth');
+  if (code === 'BACKEND_UNAVAILABLE' || code === 'Failed to fetch') return docT('backendUnavailable');
+  return authT('errInvalid');
+}
+
+async function authApi(path, body, method = 'POST') {
+  const endpoint = apiBaseUrl();
+  if (!endpoint) throw Object.assign(new Error('BACKEND_UNAVAILABLE'), { code: 'BACKEND_UNAVAILABLE' });
+  const response = await fetch(`${endpoint}/api/auth/${path}`, {
+    method,
+    credentials: 'same-origin',
+    headers: body ? { 'Content-Type': 'application/json' } : undefined,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  let payload = {};
+  try { payload = await response.json(); } catch { payload = {}; }
+  if (!response.ok) {
+    const error = new Error(payload.error || 'REQUEST_FAILED');
+    error.code = payload.error || 'REQUEST_FAILED';
+    throw error;
+  }
+  return payload;
+}
+
+async function checkAuth() {
+  const endpoint = apiBaseUrl();
+  if (!endpoint) { state.authChecking = false; return; }
+  state.authChecking = true;
+  render();
+  try {
+    const { user } = await authApi('me', null, 'GET');
+    state.authUser = user;
+    if (user?.role === 'teacher') state.activeTab = 'Teacher Upload';
+  } catch (error) {
+    state.authUser = null;
+  } finally {
+    state.authChecking = false;
+    render();
+  }
+}
+
+async function submitAuth() {
+  const form = state.auth;
+  if (!form.email || !form.password || state.authBusy) return;
+  if (state.authMode === 'register' && form.displayName.length < 2) {
+    state.authError = authT('errInvalid');
+    render();
+    return;
+  }
+  state.authBusy = true;
+  state.authError = '';
+  render();
+  try {
+    let result;
+    if (state.authMode === 'login') {
+      result = await authApi('login', { email: form.email, password: form.password });
+    } else {
+      const payload = { email: form.email, password: form.password, displayName: form.displayName };
+      if (form.teacherInviteCode.trim()) {
+        payload.teacherInviteCode = form.teacherInviteCode.trim();
+        payload.role = 'teacher';
+      }
+      result = await authApi('register', payload);
+    }
+    state.authUser = result.user;
+    state.auth = { email: '', password: '', displayName: '', teacherInviteCode: '' };
+    state.authMode = 'login';
+    if (state.authUser?.role === 'teacher') state.activeTab = 'Teacher Upload';
+    persistAppState();
+    await checkAuth();
+  } catch (error) {
+    state.authError = authErrorMessage(error.code);
+  } finally {
+    state.authBusy = false;
+    render();
+  }
+}
+
+async function logout() {
+  try { await authApi('logout', {}); } catch { /* session already gone */ }
+  state.authUser = null;
+  state.activeTab = 'Dashboard';
+  render();
+}
+
+async function loadTeacherGroups(force = false) {
+  if (!isTeacher() || (!force && (state.teacherGroupsLoading || state.teacherGroups.length))) return;
+  if (window.location.protocol === 'file:' || !apiBaseUrl()) return;
+  state.teacherGroupsLoading = true;
+  state.teacherGroupsError = '';
+  render();
+  try {
+    state.teacherGroups = await documentApi('groups');
+  } catch (error) {
+    state.teacherGroupsError = error.code || 'BACKEND_UNAVAILABLE';
+  } finally {
+    state.teacherGroupsLoading = false;
+    render();
+  }
 }
 
 // Awards a completed focus session via the server (authoritative XP). Returns the
@@ -2734,8 +2967,71 @@ function renderProfile() {
   `;
 }
 
+function teacherEmptyPage(icon, title, body) {
+  return `
+    <section class="panel">
+      <div class="panel-head"><h3>${title}</h3><span class="chip">${teacherT('teacherWorkspace')}</span></div>
+      <div class="teacher-empty" role="status"><span class="empty-icon" aria-hidden="true">${icon}</span>${body}</div>
+    </section>
+  `;
+}
+
+function renderTeacherUpload() {
+  return teacherEmptyPage('⬆️', teacherT('uploadTitle'), `${teacherT('uploadEmpty')}<br>${teacherT('uploadComingSoon')}`);
+}
+
+function renderTeacherCourses() {
+  const courses = (state.documentCourses || []).filter((course) => course.status !== 'draft');
+  if (state.documentCoursesLoading) {
+    return `<section class="panel"><div class="panel-head"><h3>${teacherT('coursesTitle')}</h3></div><p class="muted">${docT('loadingCourses')}</p></section>`;
+  }
+  if (!courses.length) return teacherEmptyPage('📚', teacherT('coursesTitle'), teacherT('coursesEmpty'));
+  return `
+    <section class="panel">
+      <div class="panel-head"><h3>${teacherT('coursesTitle')}</h3><span class="chip">${courses.length}</span></div>
+      <div class="subject-grid">${courses.map((course) => `
+        <article class="subject-card blue">
+          <div class="subject-top"><div><div class="subject-world">${docT('uploadedCourses')}</div><h4>${escapeHtml(course.title)}</h4></div><div class="level-badge">${course.topics.length}</div></div>
+          <p class="document-course-meta">${docT('missionsAndQuizzes', { count: course.topics.length })}</p>
+        </article>
+      `).join('')}</div>
+    </section>
+  `;
+}
+
+function renderTeacherGroups() {
+  if (state.teacherGroupsLoading) {
+    return `<section class="panel"><div class="panel-head"><h3>${teacherT('groupsTitle')}</h3></div><p class="muted">${teacherT('loadingGroups')}</p></section>`;
+  }
+  const groups = state.teacherGroups || [];
+  if (state.teacherGroupsError) {
+    return `<section class="panel"><div class="panel-head"><h3>${teacherT('groupsTitle')}</h3></div><p class="document-error" role="alert">${documentErrorMessage(state.teacherGroupsError)}</p></section>`;
+  }
+  if (!groups.length) return teacherEmptyPage('👥', teacherT('groupsTitle'), teacherT('groupsEmpty'));
+  return `
+    <section class="panel">
+      <div class="panel-head"><h3>${teacherT('groupsTitle')}</h3><span class="chip">${groups.length}</span></div>
+      <div class="daily-task-list">${groups.map((group) => `
+        <div class="daily-task-row"><div><strong>${escapeHtml(group.name)}</strong><span>${docT('navUpload')} · ${group.leaderboardEnabled ? '🏆' : '—'}</span></div><span class="chip">${escapeHtml(group.joinCode || '')}</span></div>
+      `).join('')}</div>
+    </section>
+  `;
+}
+
+function renderTeacherResults() {
+  return teacherEmptyPage('📊', teacherT('resultsTitle'), teacherT('resultsEmpty'));
+}
+
 function renderPanels() {
   switch (state.activeTab) {
+    case 'Teacher Upload':
+      return renderTeacherUpload();
+    case 'My Courses':
+      return renderTeacherCourses();
+    case 'Groups':
+      return renderTeacherGroups();
+    case 'Student Results':
+      return renderTeacherResults();
     case 'Dashboard':
       return renderDashboard();
     case 'My Semester':
@@ -2763,8 +3059,65 @@ function renderPanels() {
   }
 }
 
+function renderAuthGate() {
+  const mode = state.authMode;
+  return `
+    <div class="app-shell light">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">SQ</div>
+          <div><small>${t('universityQuest')}</small><h2>${t('appName')}</h2></div>
+        </div>
+      </aside>
+      <main class="main">
+        <section class="auth-gate">
+          <div class="auth-card panel">
+            <div class="auth-brand"><div class="brand-mark">SQ</div><strong>${t('appName')}</strong></div>
+            <h2 class="auth-title">${mode === 'login' ? authT('loginTitle') : authT('registerTitle')}</h2>
+            ${state.authError ? `<p class="auth-error" role="alert">${escapeHtml(state.authError)}</p>` : ''}
+            <form id="authForm" class="auth-form">
+              ${mode === 'register' ? `<label class="field-label" for="authName">${authT('displayName')}</label>
+                <input id="authName" required minlength="2" maxlength="60" autocomplete="name" value="${escapeHtml(state.auth.displayName)}" />` : ''}
+              <label class="field-label" for="authEmail">${authT('email')}</label>
+              <input id="authEmail" required type="email" maxlength="254" autocomplete="email" value="${escapeHtml(state.auth.email)}" />
+              <label class="field-label" for="authPassword">${authT('password')}</label>
+              <input id="authPassword" required type="password" minlength="${mode === 'register' ? 8 : 1}" autocomplete="current-password" value="${escapeHtml(state.auth.password)}" />
+              ${mode === 'register' ? `<label class="field-label" for="authInvite">${authT('teacherInvite')}</label>
+                <input id="authInvite" maxlength="200" autocomplete="off" value="${escapeHtml(state.auth.teacherInviteCode)}" />` : ''}
+              <button class="primary-btn" type="submit" ${state.authBusy ? 'disabled' : ''}>${state.authBusy ? authT('loading') : (mode === 'login' ? authT('login') : authT('register'))}</button>
+            </form>
+            <button class="text-action" id="authSwitch">${mode === 'login' ? authT('noAccount') : authT('haveAccount')}</button>
+          </div>
+        </section>
+      </main>
+    </div>
+  `;
+}
+
+function attachAuthEvents() {
+  document.getElementById('authSwitch')?.addEventListener('click', () => {
+    state.authMode = state.authMode === 'login' ? 'register' : 'login';
+    state.authError = '';
+    render();
+  });
+  document.getElementById('authForm')?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    state.auth.email = document.getElementById('authEmail')?.value?.trim() || '';
+    state.auth.password = document.getElementById('authPassword')?.value || '';
+    state.auth.displayName = document.getElementById('authName')?.value?.trim() || '';
+    state.auth.teacherInviteCode = document.getElementById('authInvite')?.value?.trim() || '';
+    void submitAuth();
+  });
+}
+
 function render() {
   document.documentElement.lang = state.language;
+  const showAuthGate = !state.authUser && !!apiBaseUrl();
+  if (showAuthGate) {
+    app.innerHTML = renderAuthGate();
+    attachAuthEvents();
+    return;
+  }
   app.innerHTML = `
     <div class="app-shell ${state.darkMode ? 'dark' : 'light'} ${state.reducedMotion ? 'reduced-motion' : ''}">
       ${renderNav()}
@@ -2786,8 +3139,11 @@ function attachEvents() {
       state.activeTab = button.dataset.tab;
       render();
       if (['Subjects', 'Learning Map', 'Dashboard', 'AI Coach'].includes(state.activeTab)) void loadDocumentCourses();
+      if (['Groups', 'My Courses'].includes(state.activeTab)) void loadTeacherGroups();
     });
   });
+
+  document.getElementById('logoutBtn')?.addEventListener('click', () => void logout());
 
   const toggleThemeBtn = document.getElementById('toggleTheme');
   if (toggleThemeBtn) {
@@ -3189,4 +3545,16 @@ restoreAppState();
 document.body.classList.toggle('light', !state.darkMode);
 render();
 startTimers();
-void loadDocumentCourses();
+// Connect to the backend for roles/groups/auth; without a backend the app
+// stays in the original local demo mode (no auth gate).
+if (apiBaseUrl()) {
+  void (async () => {
+    await checkAuth();
+    if (state.authUser) {
+      void loadDocumentCourses();
+      if (isTeacher()) void loadTeacherGroups();
+    }
+  })();
+} else {
+  void loadDocumentCourses();
+}
