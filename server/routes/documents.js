@@ -2,12 +2,14 @@ import { randomUUID } from 'node:crypto';
 import express from 'express';
 import multer from 'multer';
 import { db } from '../db.js';
+import { requireAuth } from '../auth.js';
 import { extractDocumentText, getDocumentType } from '../services/extract.js';
 import { splitIntoTopics } from '../services/topic-splitter.js';
 import { generateMission } from '../services/course-generator.js';
 import { MISSION_XP } from '../config/gamification.js';
 
 const router = express.Router();
+router.use(requireAuth);
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 10 * 1024 * 1024, files: 1 },

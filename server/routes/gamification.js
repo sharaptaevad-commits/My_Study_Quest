@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import express from 'express';
 import { z } from 'zod';
 import { db } from '../db.js';
+import { requireAuth } from '../auth.js';
 import {
   calculateMissionXp,
   DAILY_MISSION_XP_CAP,
@@ -14,6 +15,7 @@ import {
 } from '../config/gamification.js';
 
 const router = express.Router();
+router.use(requireAuth);
 const completionSchema = z.object({ answers: z.array(z.number().int().min(0).max(3)).length(5) }).strict();
 const reviewAnswerSchema = z.object({ answer: z.number().int().min(0).max(3) }).strict();
 const REVIEW_INTERVAL_DAYS = [1, 3, 7];
