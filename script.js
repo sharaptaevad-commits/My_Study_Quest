@@ -503,6 +503,8 @@ const DOCUMENT_I18N = {
     achievementFirstUpload: 'Алғашқы жүктеу', achievementFirstMission: 'Алғашқы миссия',
     achievementStreak: '3 күн қатарынан', achievementPerfect: 'Мінсіз тест',
     achievementCourse: 'Курс аяқталды', achievementFirstUploadDesc: 'Құжаттан алғашқы курсыңды жаса.', achievementFirstMissionDesc: 'Алғашқы оқу миссиясын аяқта.', achievementStreakDesc: 'Үш күн қатарынан миссия орында.', achievementPerfectDesc: 'Тестке бірінші әрекетте дұрыс жауап бер.', achievementCourseDesc: 'Курстың барлық тақырыбын аяқта.', retry: 'Қайталау', tryAgain: 'Тағы байқап көру', reviewCorrect: 'Дұрыс жауап!', reviewWrong: 'Әлі емес. Қайталап көр.', answerExplanations: 'Жауаптарға түсіндірме',
+    personalCourse: 'Жеке курс', teacherCourse: 'Апай курсы', missionsDone: 'аяқталған миссиялар',
+    treeBranchesTitle: 'Курс тақырыптарының тармақтары', quizTopic: 'Тақырыпты таңда', quizNextTopic: 'Келесі тақырып',
   },
   en: {
     navUpload: 'Upload Document', uploadButton: 'Create a course from a document', uploadTitle: 'Create a course from a document',
@@ -528,6 +530,8 @@ const DOCUMENT_I18N = {
     achievementFirstUpload: 'First Upload', achievementFirstMission: 'First Mission',
     achievementStreak: '3-day streak', achievementPerfect: 'Perfect Quiz',
     achievementCourse: 'Course Completed', achievementFirstUploadDesc: 'Create your first course from a document.', achievementFirstMissionDesc: 'Complete your first learning mission.', achievementStreakDesc: 'Complete missions on three consecutive days.', achievementPerfectDesc: 'Get every quiz answer right on your first attempt.', achievementCourseDesc: 'Complete every topic in a course.', retry: 'Review', tryAgain: 'Try again', reviewCorrect: 'Correct!', reviewWrong: 'Not quite. Review it again.', answerExplanations: 'Answer explanations',
+    personalCourse: 'Personal course', teacherCourse: 'Teacher course', missionsDone: 'missions done',
+    treeBranchesTitle: 'Course topic branches', quizTopic: 'Choose a topic', quizNextTopic: 'Next topic',
   },
   ru: {
     navUpload: 'Загрузить документ', uploadButton: 'Создать курс из документа', uploadTitle: 'Создать курс из документа',
@@ -553,6 +557,8 @@ const DOCUMENT_I18N = {
     achievementFirstUpload: 'Первая загрузка', achievementFirstMission: 'Первая миссия',
     achievementStreak: '3 дня подряд', achievementPerfect: 'Идеальный тест',
     achievementCourse: 'Курс завершён', achievementFirstUploadDesc: 'Создай первый курс из документа.', achievementFirstMissionDesc: 'Заверши первую учебную миссию.', achievementStreakDesc: 'Выполняй миссии три дня подряд.', achievementPerfectDesc: 'Ответь правильно на все вопросы с первой попытки.', achievementCourseDesc: 'Заверши все темы курса.', retry: 'Повторить', tryAgain: 'Попробовать ещё раз', reviewCorrect: 'Верно!', reviewWrong: 'Пока нет. Повтори ещё раз.', answerExplanations: 'Пояснения к ответам',
+    personalCourse: 'Личный курс', teacherCourse: 'Курс преподавателя', missionsDone: 'миссий выполнено',
+    treeBranchesTitle: 'Ветки тем курса', quizTopic: 'Выбери тему', quizNextTopic: 'Следующая тема',
   },
 };
 
@@ -852,6 +858,9 @@ const state = {
   documentMissionLoading: false,
   documentMissionSubmitting: false,
   documentMissionError: '',
+  focusAwarded: false,
+  quizCourseId: '',
+  quizTopicId: '',
 };
 
 const app = document.getElementById('app');
@@ -1097,7 +1106,7 @@ function completeAssignment(assignmentId) {
   render();
 }
 
-function finishFocusSession() {
+async function finishFocusSession() {
   if (!state.timerRunning && state.focusElapsedSeconds === 0) return;
   state.timerRunning = false;
   const minutes = Math.floor(state.focusElapsedSeconds / 60);
@@ -1108,7 +1117,8 @@ function finishFocusSession() {
     state.timerSecondsRemaining = 1500;
     state.focusElapsedSeconds = 0;
     state.timerProgress = 0;
-    addXp(25);
+    const awarded = await awardFocusXp(25);
+    addXp(awarded);
     return;
   }
   if (minutes > 0) recordStudyActivity(minutes);
@@ -1218,6 +1228,18 @@ async function submitGoalPlan() {
 }
 
 async function generateAdaptiveQuiz() {
+  // When the student has uploaded courses, the "generate a question" button
+  // moves to the next question of the selected (or next-unlocked) topic's quiz.
+  const target = quizTargetTopic();
+  if (target) {
+    const quizLength = target.topic.mission.quiz.length;
+    state.quizIndex = (state.quizIndex + 1) % quizLength;
+    state.selectedAnswer = '';
+    state.quizFeedback = '';
+    persistAppState();
+    render();
+    return;
+  }
   const weakest = [...PAGE_DATA.subjects].sort((left, right) => left.progress - right.progress)[0];
   const topic = weakest?.topics?.[0] || weakest?.name || 'programming fundamentals';
   try {
@@ -1363,9 +1385,29 @@ function renderDocumentRecommendation() {
   `;
 }
 
+function renderKnowledgeTreeBranches() {
+  const branches = knowledgeTreeBranches();
+  if (!branches.length) return '';
+  return `
+    <ul class="tree-branch-list" aria-label="${docT('treeBranchesTitle')}">
+      ${branches
+        .map(
+          (branch) => `
+            <li class="tree-branch-item ${escapeHtml(branch.state)}">
+              <span class="tree-branch-mark" aria-hidden="true">${branch.state === 'completed' ? '❀' : branch.state === 'available' ? '🌱' : '🔒'}</span>
+              <span class="tree-branch-label">${escapeHtml(branch.title)}</span>
+              <span class="tree-branch-status">${docT(branch.state)}</span>
+            </li>`,
+        )
+        .join('')}
+    </ul>
+  `;
+}
+
 function renderKnowledgeTreeFrame() {
   const motion = state.reducedMotion ? 'reduce' : 'full';
-  return `<iframe class="knowledge-tree-frame" title="Semester progress knowledge tree" loading="lazy" src="knowledge-tree.html?embed=1&amp;stage=${treeStageIndex()}&amp;motion=${motion}"></iframe>`;
+  const progress = semesterProgressPercent();
+  return `<iframe class="knowledge-tree-frame" title="Semester progress knowledge tree" loading="lazy" src="knowledge-tree.html?embed=1&amp;stage=${treeStageIndex(progress)}&amp;motion=${motion}"></iframe>`;
 }
 
 function renderDashboard() {
@@ -1373,6 +1415,7 @@ function renderDashboard() {
   const levelProgress = getLevelProgress();
   const journey = PAGE_DATA.roadmap;
   const achievements = PAGE_DATA.achievements.filter((item) => item.unlocked).slice(0, 3);
+  const todayMission = todayMissionData();
   return `
     <section class="dashboard-hero">
       <div class="hero-orbit" aria-hidden="true"></div>
@@ -1430,19 +1473,17 @@ function renderDashboard() {
     <section class="quest-feature">
       <div class="quest-glow" aria-hidden="true"></div>
       <div class="quest-main">
-        <div class="quest-feature-kicker">⚔️ ${d('questEyebrow')} <span>+75 XP</span></div>
-        <div class="quest-subject">${d('questSubject')}</div>
-        <h2>${d('questName')}</h2>
+        <div class="quest-feature-kicker">⚔️ ${d('questEyebrow')} <span>+${todayMission ? todayMission.xpReward : 75} XP</span></div>
+        <div class="quest-subject">${todayMission ? escapeHtml(todayMission.courseTitle) : d('questSubject')}</div>
+        <h2>${todayMission ? escapeHtml(todayMission.topicTitle) : d('questName')}</h2>
         <ul class="quest-objectives">
-          <li><span>○</span>${d('taskOne')}</li>
-          <li><span>○</span>${d('taskTwo')}</li>
-          <li><span>○</span>${d('taskThree')}</li>
+          ${(todayMission ? todayMission.objectives : [d('taskOne'), d('taskTwo'), d('taskThree')]).map((objective) => `<li><span>○</span>${escapeHtml(objective)}</li>`).join('')}
         </ul>
-        <button class="quest-start" data-dashboard-action="quest">${d('startQuest')} <span>→</span></button>
+        <button class="quest-start" data-dashboard-action="quest" ${todayMission ? `data-mission-course="${escapeHtml(todayMission.courseId)}" data-mission-topic="${escapeHtml(todayMission.topicId)}"` : ''}>${d('startQuest')} <span>→</span></button>
       </div>
       <div class="quest-side">
         <div class="quest-emblem" aria-hidden="true"><span>⌘</span></div>
-        <div class="quest-facts"><div><small>${d('difficulty')}</small><strong>⭐⭐</strong></div><div><small>${d('estimated')}</small><strong>${d('minutes')}</strong></div></div>
+        <div class="quest-facts"><div><small>${d('difficulty')}</small><strong>${todayMission ? { easy: '⭐', medium: '⭐⭐', hard: '⭐⭐⭐' }[todayMission.difficulty] || '⭐⭐' : '⭐⭐'}</strong></div><div><small>${d('estimated')}</small><strong>${d('minutes')}</strong></div></div>
       </div>
     </section>
 
@@ -1452,12 +1493,22 @@ function renderDashboard() {
         ${renderKnowledgeTreeFrame()}
         <h2>${d('treeStage')}</h2>
         <p>${d('treeCopy')}</p>
+        ${renderKnowledgeTreeBranches()}
         <button class="text-action" data-dashboard-action="tree">${d('viewTree')} <span>↗</span></button>
       </article>
       <article class="semester-card">
-        <div class="section-heading"><h2>🎓 ${d('semesterTitle')}</h2><span>${PAGE_DATA.student.semesterProgress}%</span></div>
+        <div class="section-heading"><h2>🎓 ${d('semesterTitle')}</h2><span>${semesterProgressPercent()}%</span></div>
         <div class="semester-subjects">
-          ${PAGE_DATA.subjects.slice(0, 5).map((subject) => `
+          ${state.documentCourses.length
+            ? state.documentCourses.filter((course) => course.status !== 'draft').slice(0, 5).map((course) => {
+                const progress = courseProgress(course);
+                return `
+                  <button class="semester-subject" data-subject="${escapeHtml(course.title)}">
+                    <span>${escapeHtml(course.title)}</span><div class="semester-bar"><i style="width:${progress}%"></i></div><strong>${progress}%</strong>
+                  </button>
+                `;
+              }).join('')
+            : PAGE_DATA.subjects.slice(0, 5).map((subject) => `
             <button class="semester-subject" data-subject="${subject.name}">
               <span>${subject.name}</span><div class="semester-bar"><i style="width:${subject.progress}%"></i></div><strong>${subject.progress}%</strong>
             </button>
@@ -1495,6 +1546,130 @@ function apiBaseUrl() {
   return String(window.SEMESTER_QUEST_CONFIG?.apiBaseUrl || '').replace(/\/$/, '');
 }
 
+// --- Course data derived from the backend (replaces hardcoded demo data) ---
+function hasDocumentCourses() {
+  return Boolean(state.documentCoursesLoaded && state.documentCourses.length);
+}
+
+function readyCourses() {
+  return state.documentCourses.filter((course) => course.status !== 'draft');
+}
+
+function activeCourseId() {
+  if (state.activeCourseId && readyCourses().some((course) => course.id === state.activeCourseId)) {
+    return state.activeCourseId;
+  }
+  const recommendation = state.documentRecommendation?.courseId;
+  if (recommendation && readyCourses().some((course) => course.id === recommendation)) return recommendation;
+  return readyCourses()[0]?.id || '';
+}
+
+function activeCourse() {
+  const id = activeCourseId();
+  return readyCourses().find((course) => course.id === id) || null;
+}
+
+function courseProgress(course) {
+  const total = course?.topics?.length || 0;
+  const completed = course?.topics?.filter((topic) => topic.status === 'completed').length || 0;
+  return total ? Math.round((completed / total) * 100) : 0;
+}
+
+function semesterProgressPercent() {
+  if (hasDocumentCourses()) return courseProgress(activeCourse());
+  return PAGE_DATA.student.semesterProgress || 0;
+}
+
+// Next unlocked mission (topic) of the active course: the first 'available' topic.
+function nextMission() {
+  const course = activeCourse();
+  if (!course) return null;
+  const topic = course.topics.find((item) => item.status === 'available')
+    || course.topics.find((item) => item.status !== 'locked');
+  return topic ? { course, topic } : null;
+}
+
+// One branch per topic of the active course for the Knowledge Tree.
+function knowledgeTreeBranches() {
+  const course = activeCourse();
+  if (!course || !course.topics.length) return [];
+  return course.topics.map((topic, index) => ({
+    index,
+    title: topic.title,
+    state: topic.status, // 'completed' | 'available' | 'locked'
+  }));
+}
+
+function currentFocusMission() {
+  if (hasDocumentCourses()) {
+    const mission = nextMission();
+    return mission ? `${mission.course.title} · ${mission.topic.title}` : null;
+  }
+  return state.currentQuest;
+}
+
+// "Today's Mission" card content: the next unlocked mission from the active
+// course, with a per-topic XP reward and the course's topic list as objectives.
+function todayMissionData() {
+  const mission = nextMission();
+  if (!mission) return null;
+  const missionData = mission.topic.mission;
+  const xpReward = missionData?.xpReward || { easy: 25, medium: 50, hard: 75 }[missionData?.difficulty || 'medium'];
+  const objectives = mission.course.topics
+    .filter((topic) => topic.status !== 'locked')
+    .slice(0, 3)
+    .map((topic) => topic.title);
+  return {
+    courseId: mission.course.id,
+    topicId: mission.topic.id,
+    courseTitle: mission.course.title,
+    topicTitle: mission.topic.title,
+    difficulty: missionData?.difficulty || 'medium',
+    xpReward,
+    objectives,
+  };
+}
+
+// The topic the AI-test card currently targets. Prefers the explicit selection,
+// otherwise the active course's next unlocked topic. Returns {course, topic} or null.
+function quizTargetTopic() {
+  const courses = readyCourses();
+  if (!courses.length) return null;
+  if (state.quizTopicId) {
+    for (const course of courses) {
+      const topic = course.topics.find((item) => item.id === state.quizTopicId && item.mission);
+      if (topic) return { course, topic };
+    }
+  }
+  const mission = nextMission();
+  if (mission) return mission;
+  const first = courses[0];
+  const fallback = first.topics.find((item) => item.mission);
+  return fallback ? { course: first, topic: fallback } : null;
+}
+
+// Maps a generated quiz question to the existing demo question shape so the
+// unmodified quiz UI renders it. Returns null when no generated question exists.
+function currentQuizQuestion() {
+  const target = quizTargetTopic();
+  if (!target) return null;
+  const quiz = target.topic.mission.quiz;
+  const question = quiz[state.quizIndex % quiz.length];
+  const isCode = /(code|output|консол|консоль|console|printf|stdout|cout|write)/i.test(question.question + ' ' + target.course.title);
+  return {
+    courseId: target.course.id,
+    topicId: target.topic.id,
+    courseTitle: target.course.title,
+    topicTitle: target.topic.title,
+    quizLength: quiz.length,
+    type: isCode ? 'AI · Code output' : 'AI · ' + (target.course.title || 'Course'),
+    text: question.question,
+    options: question.options,
+    answer: String(question.correctIndex),
+    index: state.quizIndex % quiz.length,
+  };
+}
+
 async function documentApi(path, options = {}) {
   const response = await fetch(`${apiBaseUrl()}/api/${path}`, {
     credentials: 'same-origin',
@@ -1521,6 +1696,27 @@ function documentErrorMessage(code) {
   if (code === 'FILE_TOO_LARGE') return docT('tooLarge');
   if (code === 'PDF_NO_TEXT' || code === 'DOCUMENT_NO_TEXT') return docT('unreadableDocument');
   return docT('genericError');
+}
+
+// Awards a completed focus session via the server (authoritative XP). Returns the
+// awarded XP so the client can show the correct burst; falls back to local 25 XP
+// when no backend is connected (file:// demo mode).
+async function awardFocusXp(minutes) {
+  const endpoint = apiBaseUrl();
+  if (!endpoint) return 25;
+  try {
+    const result = await documentApi('focus/sessions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ minutes: Math.max(1, minutes) }),
+    });
+    const profile = await documentApi('gamification');
+    applyDocumentGamification(profile);
+    return result.awardedXp;
+  } catch (error) {
+    console.warn('Focus XP service unavailable; awarding locally.', error);
+    return 25;
+  }
 }
 
 async function loadDocumentCourses(force = false) {
@@ -1958,29 +2154,63 @@ function renderSemester() {
         <h3>${t('semesterOverview')}</h3>
         <span class="chip success">${t('adaptive')}</span>
       </div>
-      <div class="subject-grid">
-        ${PAGE_DATA.subjects
-          .map(
-            (subject) => `
-              <div class="subject-card ${subject.color}">
-                <div class="subject-top">
-                  <div>
-                    <div class="subject-world">${escapeHtml(subject.world)}</div>
-                    <h4>${escapeHtml(subject.name)}</h4>
+      ${state.documentCoursesLoading ? `
+        <p class="muted">${docT('loadingCourses')}</p>
+      ` : state.documentCoursesError ? `
+        <p class="document-error" role="alert">${documentErrorMessage(state.documentCoursesError)}</p>
+      ` : state.documentCourses.length ? `
+        <div class="subject-grid">
+          ${state.documentCourses
+            .filter((course) => course.status !== 'draft')
+            .map((course) => {
+              const progress = courseProgress(course);
+              const completed = course.topics.filter((topic) => topic.status === 'completed').length;
+              const total = course.topics.length;
+              return `
+                <div class="subject-card ${course.id === activeCourseId() ? 'blue' : 'mint'}">
+                  <div class="subject-top">
+                    <div>
+                      <div class="subject-world">${docT('personalCourse')}</div>
+                      <h4>${escapeHtml(course.title)}</h4>
+                    </div>
+                    <div class="level-badge">Lv ${Math.max(1, Math.round(progress / 12))}</div>
                   </div>
-                  <div class="level-badge">Lv ${subject.level}</div>
+                  <div class="progress-strip"><span style="width:${progress}%"></span></div>
+                  ${course.topics.length ? `<ul class="topic-list">${course.topics.map((topic) => `<li>${topic.status === 'completed' ? '✓ ' : topic.status === 'locked' ? '🔒 ' : '○ '}${escapeHtml(topic.title)}</li>`).join('')}</ul>` : ''}
+                  <div class="subject-meta">
+                    <span>${progress}% ${t('progress')}</span>
+                    <span>${completed}/${total} ${docT('missionsDone')}</span>
+                  </div>
                 </div>
-                <div class="progress-strip"><span style="width:${subject.progress}%"></span></div>
-                ${subject.topics?.length ? `<ul class="topic-list">${subject.topics.map((topic) => `<li>${escapeHtml(topic)}</li>`).join('')}</ul>` : ''}
-                <div class="subject-meta">
-                  <span>${subject.progress}% ${t('progress')}</span>
-                  <span>${subject.xp} XP</span>
+              `;
+            })
+            .join('')}
+        </div>
+      ` : `
+        <div class="subject-grid">
+          ${PAGE_DATA.subjects
+            .map(
+              (subject) => `
+                <div class="subject-card ${subject.color}">
+                  <div class="subject-top">
+                    <div>
+                      <div class="subject-world">${escapeHtml(subject.world)}</div>
+                      <h4>${escapeHtml(subject.name)}</h4>
+                    </div>
+                    <div class="level-badge">Lv ${subject.level}</div>
+                  </div>
+                  <div class="progress-strip"><span style="width:${subject.progress}%"></span></div>
+                  ${subject.topics?.length ? `<ul class="topic-list">${subject.topics.map((topic) => `<li>${escapeHtml(topic)}</li>`).join('')}</ul>` : ''}
+                  <div class="subject-meta">
+                    <span>${subject.progress}% ${t('progress')}</span>
+                    <span>${subject.xp} XP</span>
+                  </div>
                 </div>
-              </div>
-            `,
-          )
-          .join('')}
-      </div>
+              `,
+            )
+            .join('')}
+        </div>
+      `}
     </section>
   `;
 }
@@ -2181,7 +2411,21 @@ function renderDocumentReviewQueue() {
 }
 
 function renderQuests() {
-  const question = PAGE_DATA.quiz[state.quizIndex];
+  const question = currentQuizQuestion() || PAGE_DATA.quiz[state.quizIndex];
+  const focusMission = currentFocusMission() || state.currentQuest;
+  const target = quizTargetTopic();
+  const quizCourses = readyCourses();
+  const topicOptions = quizCourses
+    .filter((course) => course.topics.some((topic) => topic.mission))
+    .map((course) => `
+      <optgroup label="${escapeHtml(course.title)}">
+        ${course.topics
+          .filter((topic) => topic.mission)
+          .map((topic) => `<option value="${escapeHtml(topic.id)}" ${target?.topic.id === topic.id ? 'selected' : ''}>${escapeHtml(topic.title)}</option>`)
+          .join('')}
+      </optgroup>
+    `)
+    .join('');
   return `
     <section class="two-col">
       <div class="panel">
@@ -2191,7 +2435,7 @@ function renderQuests() {
         </div>
         <div class="session-box">
           <div class="time-value">${formatFocusTimer()}</div>
-          <div class="timer-sub">${t('currentMission', { value: escapeHtml(state.currentQuest) })}</div>
+          <div class="timer-sub">${t('currentMission', { value: escapeHtml(focusMission) })}</div>
           <div class="progress-line"><span style="width:${state.timerProgress}%"></span></div>
           ${state.focusMessage ? `<p class="focus-feedback">${escapeHtml(state.focusMessage)}</p>` : ''}
           <div class="button-row">
@@ -2206,9 +2450,18 @@ function renderQuests() {
           <h3>${w('title')}</h3>
           <span class="chip">${LANGUAGES[state.language].label}</span>
         </div>
-        <button class="small-btn quiz-generate" id="generateQuiz">${w('generate')}</button>
+        ${topicOptions ? `
+          <div class="quiz-topic-row">
+            <label class="field-label" for="quizTopicSelect">${docT('quizTopic')}</label>
+            <select id="quizTopicSelect" class="quiz-topic-select" aria-label="${docT('quizTopic')}">
+              <option value="">${docT('quizNextTopic')}</option>
+              ${topicOptions}
+            </select>
+            <button class="small-btn quiz-generate" id="generateQuiz">${w('generate')}</button>
+          </div>
+        ` : `<button class="small-btn quiz-generate" id="generateQuiz">${w('generate')}</button>`}
         <div class="quiz-box">
-          <span class="chip" style="margin-bottom: 12px;">${question.type}</span>
+          <span class="chip" style="margin-bottom: 12px;">${escapeHtml(question.type)}</span>
           <h4>${escapeHtml(question.text)}</h4>
           ${state.quizFeedback ? `<p class="quiz-feedback">${escapeHtml(state.quizFeedback)}</p>` : ''}
           <div class="answer-grid">
@@ -2694,7 +2947,13 @@ function attachEvents() {
   document.querySelectorAll('[data-dashboard-action]').forEach((button) => {
     button.addEventListener('click', () => {
       const action = button.dataset.dashboardAction;
-      if (action === 'quest') state.activeTab = "Today's Quests";
+      if (action === 'quest') {
+        if (button.dataset.missionCourse && button.dataset.missionTopic) {
+          void openDocumentMission(button.dataset.missionCourse, button.dataset.missionTopic);
+          return;
+        }
+        state.activeTab = "Today's Quests";
+      }
       if (action === 'upload') {
         state.activeTab = 'Document Upload';
         state.selectedMissionId = '';
@@ -2781,8 +3040,8 @@ function attachEvents() {
   if (submitQuizBtn) {
     submitQuizBtn.addEventListener('click', () => {
       if (!state.selectedAnswer) return;
-      const question = PAGE_DATA.quiz[state.quizIndex];
-      const correct = state.selectedAnswer === question.answer;
+      const question = currentQuizQuestion() || PAGE_DATA.quiz[state.quizIndex];
+      const correct = String(state.selectedAnswer) === String(question.answer);
       state.quizStats.total += 1;
       recordStudyActivity(5);
       if (correct) {
@@ -2792,10 +3051,10 @@ function attachEvents() {
       } else {
         state.quizFeedback = w('quizRetry');
       }
-      PAGE_DATA.student.accuracy = Math.round((state.quizStats.correct / state.quizStats.total) * 100);
-      PAGE_DATA.student.accuracy = Math.round((state.quizStats.correct / state.quizStats.total) * 100);
+      PAGE_DATA.student.accuracy = state.quizStats.total ? Math.round((state.quizStats.correct / state.quizStats.total) * 100) : 0;
       refreshAchievements();
-      state.quizIndex = (state.quizIndex + 1) % PAGE_DATA.quiz.length;
+      const quizLength = question.quizLength || PAGE_DATA.quiz.length;
+      state.quizIndex = (state.quizIndex + 1) % quizLength;
       state.selectedAnswer = '';
       persistAppState();
       render();
@@ -2805,8 +3064,21 @@ function attachEvents() {
   const skipQuestionBtn = document.getElementById('skipQuestion');
   if (skipQuestionBtn) {
     skipQuestionBtn.addEventListener('click', () => {
-      state.quizIndex = (state.quizIndex + 1) % PAGE_DATA.quiz.length;
+      const question = currentQuizQuestion();
+      const quizLength = question ? question.quizLength || 5 : PAGE_DATA.quiz.length;
+      state.quizIndex = (state.quizIndex + 1) % quizLength;
       state.selectedAnswer = '';
+      render();
+    });
+  }
+
+  const quizTopicSelect = document.getElementById('quizTopicSelect');
+  if (quizTopicSelect) {
+    quizTopicSelect.addEventListener('change', (event) => {
+      state.quizTopicId = event.target.value;
+      state.quizIndex = 0;
+      state.selectedAnswer = '';
+      state.quizFeedback = '';
       render();
     });
   }
@@ -2904,8 +3176,10 @@ function startTimers() {
       state.focusSessions += 1;
       recordStudyActivity(25);
       state.focusMessage = w('focusDone');
-      addXp(25);
       persistAppState();
+      void awardFocusXp(25).then((awarded) => {
+        addXp(awarded);
+      });
     }
     if (state.activeTab === "Today's Quests") render();
   }, 1000);

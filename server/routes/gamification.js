@@ -5,6 +5,8 @@ import { db } from '../db.js';
 import {
   calculateMissionXp,
   DAILY_MISSION_XP_CAP,
+  FOCUS_SESSIONS_PER_DAY,
+  FOCUS_XP_PER_SESSION,
   getCurrentStreak,
   getLevelForXp,
   getNextStreak,
@@ -268,6 +270,36 @@ router.post('/reviews/:reviewId/answer', (req, res) => {
     db.prepare('UPDATE review_queue SET interval_index = ?, due_at = ? WHERE id = ?').run(nextInterval, nextDue, review.id);
   }
   return res.json({ correct, nextDueAt: correct ? null : db.prepare('SELECT due_at FROM review_queue WHERE id = ?').get(review.id).due_at });
+});
+
+const focusSessionSchema = z
+  .object({ minutes: z.number().int().min(1).max(120).default(25) })
+  .strict();
+
+router.post('/focus/sessions', (req, res) => {
+  const parsed = focusSessionSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'INVALID_FOCUS_SESSION' });
+  const now = new Date().toISOString();
+  const today = currentDateKey();
+  const eventKey = `focus:${today}:${req.userId}`;
+  const alreadyAwarded = Boolean(db.prepare('SELECT 1 FROM xp_events WHERE user_id = ? AND event_key = ?').get(req.userId, eventKey));
+  const sessionsToday = db.prepare(
+    "SELECT COUNT(*) AS count FROM xp_events WHERE user_id = ? AND substr(created_at, 1, 10) = ? AND event_key LIKE 'focus:%'",
+  ).get(req.userId, today).count;
+
+  if (alreadyAwarded || sessionsToday >= FOCUS_SESSIONS_PER_DAY) {
+    const user = db.prepare('SELECT total_xp, level FROM users WHERE id = ?').get(req.userId);
+    return res.json({ awardedXp: 0, capped: true, totalXp: user.total_xp, level: user.level });
+  }
+
+  const awardedXp = FOCUS_XP_PER_SESSION;
+  const user = db.prepare('SELECT total_xp FROM users WHERE id = ?').get(req.userId);
+  const totalXp = user.total_xp + awardedXp;
+  db.prepare('INSERT INTO xp_events (id, user_id, event_key, amount, created_at) VALUES (?, ?, ?, ?, ?)').run(
+    randomUUID(), req.userId, eventKey, awardedXp, now,
+  );
+  db.prepare('UPDATE users SET total_xp = ?, level = ? WHERE id = ?').run(totalXp, getLevelForXp(totalXp), req.userId);
+  return res.json({ awardedXp, capped: false, totalXp, level: getLevelForXp(totalXp) });
 });
 
 export default router;

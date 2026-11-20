@@ -3,6 +3,8 @@ export const DAILY_MISSION_XP_CAP = Math.max(1, Number.parseInt(process.env.DAIL
 export const MISSION_XP = Object.freeze({ easy: 25, medium: 50, hard: 75 });
 export const QUIZ_XP_PER_CORRECT = 5;
 export const FIRST_TRY_PERFECT_BONUS = 20;
+export const FOCUS_XP_PER_SESSION = 10;
+export const FOCUS_SESSIONS_PER_DAY = 8;
 
 export function getLevelForXp(totalXp, xpPerLevel = XP_PER_LEVEL) {
   return Math.max(1, Math.floor(Math.max(0, totalXp) / xpPerLevel));

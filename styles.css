@@ -626,6 +626,31 @@ body.light .sidebar {
   line-height: 1.5;
 }
 
+.quiz-topic-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.quiz-topic-row .field-label {
+  margin-bottom: 4px;
+  flex: 1 1 120px;
+}
+
+.quiz-topic-select {
+  flex: 1 1 180px;
+  min-width: 160px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--card-2);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+}
+
 .answer-grid {
   display: grid;
   gap: 10px;
@@ -1487,6 +1512,36 @@ textarea {
 }
 
 .tree-card .text-action { margin-top: 11px; color: #218d70; }
+
+.tree-branch-list {
+  list-style: none;
+  display: grid;
+  gap: 4px;
+  max-height: 168px;
+  overflow-y: auto;
+  margin: 10px 0 2px;
+  padding: 2px;
+}
+
+.tree-branch-item {
+  display: grid;
+  grid-template-columns: 18px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 9px;
+  background: rgba(41, 166, 126, 0.06);
+  font-size: 12px;
+}
+
+.tree-branch-item.completed { background: rgba(41, 166, 126, 0.13); }
+.tree-branch-item.available { background: rgba(83, 103, 188, 0.08); }
+
+.tree-branch-mark { font-size: 13px; line-height: 1; }
+.tree-branch-label { font-weight: 600; color: #1d4d40; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tree-branch-status { font-size: 10px; font-weight: 700; color: #678176; text-transform: uppercase; letter-spacing: 0.02em; }
+.tree-branch-item.available .tree-branch-status { color: #5367bc; }
+.tree-branch-item.completed .tree-branch-status { color: #218d70; }
 
 .section-heading {
   display: flex;
