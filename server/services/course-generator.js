@@ -8,29 +8,27 @@ import { chatJson, difficultyEnum } from './llm.js';
 const shortQuote = z.string().trim().max(240).superRefine((value, ctx) => {
   if (!value) return;
   const words = value.match(/\S+/g) || [];
-  if (words.length > 20) ctx.addIssue({ code: 'custom', message: 'sourceQuote must be under 20 words' });
+  if (words.length >= 20) ctx.addIssue({ code: 'custom', message: 'sourceQuote must be under 20 words' });
 });
 
 export const sourceCitationSchema = z.object({
-  sourcePage: z.number().int().min(1).max(100000).nullable(),
-  sourceQuote: shortQuote.min(1).optional(),
-}).partial();
+  sourcePage: z.number().int().min(1).max(100000),
+  sourceQuote: shortQuote.min(1),
+}).strict();
 
 export const flashcardSchema = z.object({
   front: z.string().trim().min(2).max(300),
   back: z.string().trim().min(2).max(800),
-  sourcePage: z.number().int().min(1).max(100000).nullable().optional(),
-  sourceQuote: shortQuote.nullable().optional(),
-});
+  ...sourceCitationSchema.shape,
+}).strict();
 
 export const quizQuestionSchema = z.object({
   question: z.string().trim().min(5).max(500),
   options: z.array(z.string().trim().min(1).max(300)).length(4),
   correctIndex: z.number().int().min(0).max(3),
   explanation: z.string().trim().min(2).max(1000),
-  sourcePage: z.number().int().min(1).max(100000).nullable().optional(),
-  sourceQuote: shortQuote.nullable().optional(),
-});
+  ...sourceCitationSchema.shape,
+}).strict();
 
 export const taskSchema = z.object({
   title: z.string().trim().min(2).max(120),

@@ -56,7 +56,12 @@ async function post(route, body, cookie = '') {
 }
 
 test('migrates existing data and enforces authentication, roles, and teacher invite policy', async (t) => {
+  const previousFetch = globalThis.fetch;
+  const previousApiKey = process.env.LLM_API_KEY;
   t.after(async () => {
+    globalThis.fetch = previousFetch;
+    if (previousApiKey === undefined) delete process.env.LLM_API_KEY;
+    else process.env.LLM_API_KEY = previousApiKey;
     await new Promise((resolve) => server.close(resolve));
     db.close();
     fs.rmSync(tempDirectory, { recursive: true, force: true });
@@ -97,6 +102,22 @@ test('migrates existing data and enforces authentication, roles, and teacher inv
   assert.equal(teacherResponse.status, 201);
   const teacherCookie = sessionCookie(teacherResponse);
   const teacherId = (await teacherResponse.clone().json()).user.id;
+  process.env.LLM_API_KEY = 'test-key';
+  globalThis.fetch = async (input, options) => {
+    if (String(input).endsWith('/chat/completions')) {
+      return new Response(JSON.stringify({
+        choices: [{
+          message: {
+            content: JSON.stringify({
+              questions: Array.from({ length: 5 }, (_, questionIndex) => ({ questionIndex, supported: true })),
+              flashcards: [{ flashcardIndex: 0, supported: true }],
+            }),
+          },
+        }],
+      }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
+    return previousFetch(input, options);
+  };
   const forbiddenGroup = await post('/groups', { name: 'Student group' }, studentCookie);
   assert.equal(forbiddenGroup.status, 403);
 
@@ -116,6 +137,8 @@ test('migrates existing data and enforces authentication, roles, and teacher inv
     options: ['A', 'B', 'C', 'D'],
     correctIndex: 2,
     explanation: 'The source text explains this answer.',
+    sourcePage: 1,
+    sourceQuote: 'Source content supports this answer.',
   }));
   const teacherNow = new Date().toISOString();
   db.prepare(`
@@ -149,7 +172,7 @@ test('migrates existing data and enforces authentication, roles, and teacher inv
       title: 'Edited topic',
       summary: 'A valid source-based summary for this generated mission.',
       difficulty: 'hard',
-      flashcards: [{ front: 'What is A?', back: 'A is named in source content.' }],
+      flashcards: [{ front: 'What is A?', back: 'A is named in source content.', sourcePage: 1, sourceQuote: 'A is named in source content.' }],
       quiz,
       tasks: [
         { title: 'Task one', description: 'Apply the idea from the course source.' },

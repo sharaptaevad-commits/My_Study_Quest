@@ -7,6 +7,7 @@ import authRoutes from './routes/auth.js';
 import documentRoutes from './routes/documents.js';
 import gamificationRoutes from './routes/gamification.js';
 import groupRoutes from './routes/groups.js';
+import aiGeneratorRoutes from './routes/ai-generator.js';
 
 const app = express();
 const port = Number.parseInt(process.env.PORT || '3000', 10);
@@ -17,6 +18,7 @@ app.use('/api', authRoutes);
 app.use('/api', documentRoutes);
 app.use('/api', gamificationRoutes);
 app.use('/api', groupRoutes);
+app.use('/api', aiGeneratorRoutes);
 app.use('/api', (_req, res) => res.status(404).json({ error: 'API_ROUTE_NOT_FOUND' }));
 
 app.use((error, _req, res, _next) => {

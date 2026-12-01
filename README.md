@@ -1,5 +1,24 @@
 # Semester Quest
 
+## AI тапсырма және тест генераторы
+
+Мұғалімдер topic негізінде тест және практикалық тапсырма жасай алады. Барлық генерация серверде іске асады; `LLM_API_KEY` тек `.env` ішінде сақталуы керек.
+
+Негізгі endpoint-тер:
+
+- `POST /api/generate/test`
+- `POST /api/generate/task`
+- `POST /api/generate/personal`
+- `GET /api/drafts/:id`
+- `PATCH /api/drafts/:draftId/questions/:questionId`
+- `DELETE /api/drafts/:draftId/questions/:questionId`
+- `POST /api/drafts/:draftId/questions/:questionId/regenerate`
+- `POST /api/drafts/:id/publish`
+- `GET /api/tests`
+- `GET /api/tests/:testId`
+- `POST /api/tests/:testId/submit`
+- `POST /api/practical/:attemptId/review`
+
 A browser-first, multilingual learning demo for university IT students. It works without a build step and saves demo progress in `localStorage`.
 
 ## Run

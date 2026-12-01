@@ -33,7 +33,7 @@ function mockFetchWithVerdicts(questionSupported, flashcardSupported, previous) 
   });
 }
 
-test('verification keeps supported items and drops unsupported ones', async () => {
+test('verification flags unsupported items without breaking the five-question quiz', async () => {
   const previous = process.env.LLM_API_KEY;
   const previousFetch = globalThis.fetch;
   process.env.LLM_API_KEY = 'test-key';
@@ -45,10 +45,12 @@ test('verification keeps supported items and drops unsupported ones', async () =
       quiz: quiz(),
       flashcards: flashcards(),
     });
-    assert.equal(result.quiz.length, 4, 'one unsupported question is dropped');
-    assert.equal(result.flashcards.length, 1, 'one unsupported flashcard is dropped');
-    assert.deepEqual(result.dropped.questionIndexes, [1]);
-    assert.deepEqual(result.dropped.flashcardIndexes, [1]);
+    assert.equal(result.quiz.length, 5, 'the generated five-question quiz is retained for teacher review');
+    assert.equal(result.flashcards.length, 2);
+    assert.deepEqual(result.dropped.questionIndexes, []);
+    assert.deepEqual(result.dropped.flashcardIndexes, []);
+    assert.deepEqual(result.flagged.questionIndexes, [1]);
+    assert.deepEqual(result.flagged.flashcardIndexes, [1]);
     assert.equal(result.error, undefined);
   } finally {
     globalThis.fetch = previousFetch;
@@ -73,6 +75,8 @@ test('verification keeps all items when every answer is supported', async () => 
     assert.equal(result.flashcards.length, 2);
     assert.deepEqual(result.dropped.questionIndexes, []);
     assert.deepEqual(result.dropped.flashcardIndexes, []);
+    assert.deepEqual(result.flagged.questionIndexes, []);
+    assert.deepEqual(result.flagged.flashcardIndexes, []);
   } finally {
     globalThis.fetch = previousFetch;
     if (previous === undefined) delete process.env.LLM_API_KEY;
@@ -80,7 +84,7 @@ test('verification keeps all items when every answer is supported', async () => 
   }
 });
 
-test('verification passes through unchanged (with a flag) when the LLM call fails', async () => {
+test('verification flags every item when the LLM call fails', async () => {
   const previous = process.env.LLM_API_KEY;
   const previousFetch = globalThis.fetch;
   process.env.LLM_API_KEY = 'test-key';
@@ -99,6 +103,8 @@ test('verification passes through unchanged (with a flag) when the LLM call fail
     assert.equal(result.quiz.length, 5, 'all questions are kept when verification cannot run');
     assert.equal(result.flashcards.length, 2);
     assert.deepEqual(result.dropped.questionIndexes, []);
+    assert.deepEqual(result.flagged.questionIndexes, [0, 1, 2, 3, 4]);
+    assert.deepEqual(result.flagged.flashcardIndexes, [0, 1]);
     assert.equal(result.error, 'LLM_REQUEST_FAILED', 'the failure is surfaced but not fatal');
   } finally {
     globalThis.fetch = previousFetch;
@@ -107,7 +113,7 @@ test('verification passes through unchanged (with a flag) when the LLM call fail
   }
 });
 
-test('verification without an LLM configured passes items through unchanged', async () => {
+test('verification without an LLM configured flags all items as unverified', async () => {
   const previous = process.env.LLM_API_KEY;
   const previousFetch = globalThis.fetch;
   if (previous === undefined) delete process.env.LLM_API_KEY;
@@ -123,7 +129,39 @@ test('verification without an LLM configured passes items through unchanged', as
     assert.equal(result.quiz.length, 5);
     assert.equal(result.flashcards.length, 2);
     assert.deepEqual(result.dropped.questionIndexes, []);
-    assert.equal(result.error, undefined);
+    assert.deepEqual(result.flagged.questionIndexes, [0, 1, 2, 3, 4]);
+    assert.deepEqual(result.flagged.flashcardIndexes, [0, 1]);
+    assert.equal(result.error, 'LLM_NOT_CONFIGURED');
+  } finally {
+    globalThis.fetch = previousFetch;
+    if (previous === undefined) delete process.env.LLM_API_KEY;
+    else process.env.LLM_API_KEY = previous;
+  }
+});
+
+test('a missing verifier verdict flags that item as unverified', async () => {
+  const previous = process.env.LLM_API_KEY;
+  const previousFetch = globalThis.fetch;
+  process.env.LLM_API_KEY = 'test-key';
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    choices: [{
+      message: {
+        content: JSON.stringify({
+          questions: [{ questionIndex: 0, supported: true }],
+          flashcards: [{ flashcardIndex: 0, supported: true }],
+        }),
+      },
+    }],
+  }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  try {
+    const result = await verifyMission({
+      title: 'Topic',
+      sourceText: 'A long enough source text for verification.',
+      quiz: quiz(),
+      flashcards: flashcards(),
+    });
+    assert.deepEqual(result.flagged.questionIndexes, [1, 2, 3, 4]);
+    assert.deepEqual(result.flagged.flashcardIndexes, [1]);
   } finally {
     globalThis.fetch = previousFetch;
     if (previous === undefined) delete process.env.LLM_API_KEY;

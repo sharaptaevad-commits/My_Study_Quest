@@ -56,4 +56,13 @@ test('mission XP is awarded once, includes quiz and first-try bonuses, and respe
     dailyXp: 140,
     dailyCap: 150,
   }), { base: 10, quiz: 0, total: 10 });
+  assert.deepEqual(calculateMissionXp({
+    difficulty: 'easy',
+    correctCount: 4,
+    totalQuestions: 4,
+    firstTry: true,
+    baseAlreadyAwarded: false,
+    quizAlreadyAwarded: false,
+    dailyXp: 0,
+  }), { base: 25, quiz: 40, total: 65 });
 });

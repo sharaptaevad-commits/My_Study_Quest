@@ -14,7 +14,7 @@ export const outlineTopicSchema = z.object({
   definitions: z.array(z.string().trim().min(1).max(300)).min(0).max(12),
   difficulty: difficultyEnum,
   sourcePages: z.array(z.number().int().min(1).max(100000)).min(1).max(50),
-});
+}).strict();
 
 export const outlineSchema = z.object({
   title: z.string().trim().min(2).max(140),

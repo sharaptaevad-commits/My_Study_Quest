@@ -16,7 +16,7 @@ import {
 
 const router = express.Router();
 router.use(requireAuth);
-const completionSchema = z.object({ answers: z.array(z.number().int().min(0).max(3)).length(5) }).strict();
+const completionSchema = z.object({ answers: z.array(z.number().int().min(0).max(3)).min(1).max(5) }).strict();
 const reviewAnswerSchema = z.object({ answer: z.number().int().min(0).max(3) }).strict();
 const REVIEW_INTERVAL_DAYS = [1, 3, 7];
 
@@ -144,6 +144,7 @@ router.post('/courses/:courseId/missions/:missionId/complete', (req, res) => {
   const award = calculateMissionXp({
     difficulty: mission.difficulty,
     correctCount,
+    totalQuestions: quiz.length,
     firstTry,
     baseAlreadyAwarded,
     quizAlreadyAwarded: false,
@@ -199,7 +200,7 @@ router.post('/courses/:courseId/missions/:missionId/complete', (req, res) => {
       if (streak >= 3 && unlockAchievement(req.userId, 'three_day_streak', now)) unlocked.push('three_day_streak');
     }
 
-    if (firstTry && correctCount === 5 && unlockAchievement(req.userId, 'perfect_quiz', now)) unlocked.push('perfect_quiz');
+    if (firstTry && correctCount === quiz.length && unlockAchievement(req.userId, 'perfect_quiz', now)) unlocked.push('perfect_quiz');
 
     const remaining = db.prepare('SELECT COUNT(*) AS count FROM topics WHERE course_id = ? AND status != ?').get(mission.course_id, 'completed').count;
     if (remaining === 0) {
@@ -223,6 +224,7 @@ router.post('/courses/:courseId/missions/:missionId/complete', (req, res) => {
   const result = complete();
   return res.json({
     correct_count: correctCount,
+    total_questions: quiz.length,
     xp_awarded: result.awardedXp,
     total_xp: result.user.total_xp,
     level: result.user.level,

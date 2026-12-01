@@ -489,17 +489,18 @@ const DOCUMENT_I18N = {
     reading: 'Оқу', splitting: 'Тақырыптарға бөлу', analyzing: 'Талдау', awaiting_confirmation: 'Растауды күтуде', verifying: 'Тексеру', generating: 'Миссияларды жасау', ready: 'Дайын',
     outlineReview: 'Курс құрылымдығын қарау', outlineIntro: 'Жасалған тақырыптарды қарап, қажет болса өңдеңіз: атауын өзгерту, біріктіру, бөлу, ретін ауыстыру, қиындығын таңдау.',
     confirmOutline: 'Құрылымды растау', moveUp: 'Жоғары', moveDown: 'Төмен', mergeWithNext: 'Келесімен біріктіру', splitTopic: 'Бөлу', splitPartA: 'Бөлік А', splitPartB: 'Бөлік В',
-    sourceQuote: 'Дерек', sourcePage: 'бет', verifyFlagged: 'Бірнеше элемент құжатта негізделмегендіктен алынды.',
+    sourceQuote: 'Дерек', sourcePage: 'бет', verifyFlagged: 'Кейбір сұрақтар мен карточкалар құжатпен расталмады. Жарияламас бұрын оларды өңде немесе қайта жаса.',
     publishToGroup: 'Топқа жариялау', publishIntro: 'Курсты топқа жариялау үшін топты таңдап, мерзім қойыңыз.',
     publishGroup: 'Топ', publishDeadline: 'Мерзім (міндетті емес)', publishConfirm: 'Жариялау', publishClose: 'Жабу', publishNoGroups: 'Жариялау үшін алдымен топ құрыңыз.', publishing: 'Жариялануда…', markCorrect: 'Дұрыс жауап',
+    editMission: 'Миссияны өңдеу', missionTitle: 'Миссия атауы', missionDifficulty: 'Қиындық', taskTitle: 'Тапсырма атауы', front: 'Алдыңғы жағы', back: 'Артқы жағы', questionNumber: '{count}-сұрақ', optionNumber: '{count}-жауап нұсқасы', correctAnswer: 'Дұрыс жауап', explanation: 'Түсіндірме', saveMission: 'Өзгерістерді сақтау', regenerateItem: 'Элементті қайта жасау', courseNeedsReview: 'Жарияламас бұрын расталмаған элементтерді өңде немесе қайта жаса.',
     processingTitle: 'Оқу курсы дайындалып жатыр', coursePreview: 'Курсқа шолу', courseTitle: 'Курс атауы',
     topics: 'Тақырыптар', missionsAndQuizzes: '{count} миссия · әрқайсысында 5 сұрақ', rename: 'Атауын өзгерту',
     delete: 'Жою', regenerate: 'Қайта жасау', saveCourse: 'Курсты сақтау', courseSaved: 'Курс сақталды!',
     emptyCourses: 'Құжаттан жасалған курстар әлі жоқ.', uploadedCourses: 'Құжат курстары',
     openCourse: 'Курсты ашу', available: 'Қолжетімді', locked: 'Құлыпталған', completed: 'Аяқталған',
     mission: 'Миссия',             backToCourses: 'Курстарға оралу', summary: 'Қысқаша мазмұны', loadingCourses: 'Курстар жүктелуде…', loadingMission: 'Миссия жүктелуде…', loadingReview: 'Қайталау сұрақтары жүктелуде…', submitting: 'Жіберілуде…',
-    flashcards: 'Карточкалар', quiz: '5 сұрақтық тест', practicalTasks: 'Практикалық тапсырмалар',
-    submitQuiz: 'Жауаптарды жіберу', missionReward: 'Миссия сыйлығы', correctAnswers: '{count}/5 дұрыс',
+    flashcards: 'Карточкалар', quiz: 'Тест', quizCount: '{count} сұрақ', practicalTasks: 'Практикалық тапсырмалар',
+    submitQuiz: 'Жауаптарды жіберу', missionReward: 'Миссия сыйлығы', correctAnswers: '{count}/{total} дұрыс',
     missionComplete: 'Миссия аяқталды', reviewTitle: 'Қайталау кезегі', reviewEmpty: 'Қазір қайталау керек сұрақ жоқ.',
     reviewDue: 'Қайталауға дайын', uploadAgain: 'Тағы құжат жүктеу', genericError: 'Әрекетті орындау мүмкін болмады. Қайталап көр.',
     courseNameRequired: 'Курс атауы кемінде 2 таңба болуы керек.', quizRequired: 'Жібермес бұрын барлық сұраққа жауап бер.',
@@ -522,17 +523,18 @@ const DOCUMENT_I18N = {
     reading: 'Reading', splitting: 'Splitting topics', analyzing: 'Analyzing', awaiting_confirmation: 'Waiting for confirmation', verifying: 'Verifying', generating: 'Generating missions', ready: 'Ready',
     outlineReview: 'Review the course outline', outlineIntro: 'Review the generated topics and edit as needed: rename, merge, split, reorder, or change difficulty.',
     confirmOutline: 'Confirm outline', moveUp: 'Move up', moveDown: 'Move down', mergeWithNext: 'Merge with next', splitTopic: 'Split', splitPartA: 'Part A', splitPartB: 'Part B',
-    sourceQuote: 'Source', sourcePage: 'page', verifyFlagged: 'Some items were removed because they were not supported by the document.',
+    sourceQuote: 'Source', sourcePage: 'page', verifyFlagged: 'Some questions or flashcards could not be verified against the document. Edit or regenerate them before publishing.',
     publishToGroup: 'Publish to group', publishIntro: 'Choose a group and set a deadline to publish this course.',
     publishGroup: 'Group', publishDeadline: 'Deadline (optional)', publishConfirm: 'Publish', publishClose: 'Close', publishNoGroups: 'Create a group first to publish a course.', publishing: 'Publishing…', markCorrect: 'Mark correct',
+    editMission: 'Edit mission', missionTitle: 'Mission title', missionDifficulty: 'Difficulty', taskTitle: 'Task title', front: 'Front', back: 'Back', questionNumber: 'Question {count}', optionNumber: 'Option {count}', correctAnswer: 'Correct answer', explanation: 'Explanation', saveMission: 'Save changes', regenerateItem: 'Regenerate item', courseNeedsReview: 'Edit or regenerate unverified items before publishing.',
     processingTitle: 'Preparing your learning course', coursePreview: 'Course preview', courseTitle: 'Course title',
     topics: 'Topics', missionsAndQuizzes: '{count} missions · 5 questions each', rename: 'Rename',
     delete: 'Delete', regenerate: 'Regenerate', saveCourse: 'Save course', courseSaved: 'Course saved!',
     emptyCourses: 'You have no document courses yet.', uploadedCourses: 'Document courses',
     openCourse: 'Open course', available: 'Available', locked: 'Locked', completed: 'Completed',
     mission: 'Mission',             backToCourses: 'Back to courses', summary: 'Summary', loadingCourses: 'Loading courses…', loadingMission: 'Loading mission…', loadingReview: 'Loading review questions…', submitting: 'Submitting…',
-    flashcards: 'Flashcards', quiz: '5-question quiz', practicalTasks: 'Practical tasks',
-    submitQuiz: 'Submit answers', missionReward: 'Mission reward', correctAnswers: '{count}/5 correct',
+    flashcards: 'Flashcards', quiz: 'Quiz', quizCount: '{count} questions', practicalTasks: 'Practical tasks',
+    submitQuiz: 'Submit answers', missionReward: 'Mission reward', correctAnswers: '{count}/{total} correct',
     missionComplete: 'Mission complete', reviewTitle: 'Review queue', reviewEmpty: 'No questions are due for review.',
     reviewDue: 'Ready to review', uploadAgain: 'Upload another document', genericError: 'That action failed. Please try again.',
     courseNameRequired: 'Course title must be at least 2 characters.', quizRequired: 'Answer every question before submitting.',
@@ -555,17 +557,18 @@ const DOCUMENT_I18N = {
     reading: 'Чтение', splitting: 'Разделение на темы', analyzing: 'Анализ', awaiting_confirmation: 'Ожидание подтверждения', verifying: 'Проверка', generating: 'Создание миссий', ready: 'Готово',
     outlineReview: 'Просмотр структуры курса', outlineIntro: 'Просмотрите сгенерированные темы и при необходимости отредактируйте: переименовать, объединить, разделить, изменить порядок и сложность.',
     confirmOutline: 'Подтвердить структуру', moveUp: 'Выше', moveDown: 'Ниже', mergeWithNext: 'Объединить с следующей', splitTopic: 'Разделить', splitPartA: 'Часть А', splitPartB: 'Часть В',
-    sourceQuote: 'Источник', sourcePage: 'стр.', verifyFlagged: 'Некоторые элементы удалены, так как не подкреплены документом.',
+    sourceQuote: 'Источник', sourcePage: 'стр.', verifyFlagged: 'Некоторые вопросы или карточки не удалось проверить по документу. Отредактируйте или создайте их заново перед публикацией.',
     publishToGroup: 'Опубликовать в группу', publishIntro: 'Выберите группу и укажите срок, чтобы опубликовать курс.',
     publishGroup: 'Группа', publishDeadline: 'Срок (необязательно)', publishConfirm: 'Опубликовать', publishClose: 'Закрыть', publishNoGroups: 'Сначала создайте группу, чтобы опубликовать курс.', publishing: 'Публикуется…', markCorrect: 'Правильный ответ',
+    editMission: 'Редактировать миссию', missionTitle: 'Название миссии', missionDifficulty: 'Сложность', taskTitle: 'Название задания', front: 'Лицевая сторона', back: 'Обратная сторона', questionNumber: 'Вопрос {count}', optionNumber: 'Вариант {count}', correctAnswer: 'Правильный ответ', explanation: 'Пояснение', saveMission: 'Сохранить изменения', regenerateItem: 'Создать элемент заново', courseNeedsReview: 'Перед публикацией отредактируйте или создайте заново непроверенные элементы.',
     processingTitle: 'Подготавливаем учебный курс', coursePreview: 'Предпросмотр курса', courseTitle: 'Название курса',
     topics: 'Темы', missionsAndQuizzes: '{count} миссий · по 5 вопросов в каждой', rename: 'Переименовать',
     delete: 'Удалить', regenerate: 'Создать заново', saveCourse: 'Сохранить курс', courseSaved: 'Курс сохранён!',
     emptyCourses: 'Пока нет курсов из документов.', uploadedCourses: 'Курсы из документов',
     openCourse: 'Открыть курс', available: 'Доступно', locked: 'Закрыто', completed: 'Завершено',
     mission: 'Миссия',             backToCourses: 'Назад к курсам', summary: 'Краткое содержание', loadingCourses: 'Загружаем курсы…', loadingMission: 'Загружаем миссию…', loadingReview: 'Загружаем вопросы для повторения…', submitting: 'Отправляем…',
-    flashcards: 'Карточки', quiz: 'Тест из 5 вопросов', practicalTasks: 'Практические задания',
-    submitQuiz: 'Отправить ответы', missionReward: 'Награда за миссию', correctAnswers: '{count}/5 верно',
+    flashcards: 'Карточки', quiz: 'Тест', quizCount: 'Вопросов: {count}', practicalTasks: 'Практические задания',
+    submitQuiz: 'Отправить ответы', missionReward: 'Награда за миссию', correctAnswers: '{count}/{total} верно',
     missionComplete: 'Миссия завершена', reviewTitle: 'Очередь повторения', reviewEmpty: 'Сейчас нет вопросов для повторения.',
     reviewDue: 'Пора повторить', uploadAgain: 'Загрузить ещё документ', genericError: 'Не удалось выполнить действие. Попробуй ещё раз.',
     courseNameRequired: 'Название курса должно содержать не менее 2 символов.', quizRequired: 'Ответь на все вопросы перед отправкой.',
@@ -583,34 +586,19 @@ const DOCUMENT_I18N = {
 const PAGE_DATA = {
   student: {
     name: 'Dillola',
-    level: 8,
-    xp: 3290,
-    nextLevelXp: 4000,
-    streak: 12,
-    semesterProgress: 78,
-    achievements: 14,
-    studyMinutes: 275,
-    accuracy: 86,
-    completedActivities: 24,
+    level: 1,
+    xp: 0,
+    nextLevelXp: 500,
+    streak: 0,
+    semesterProgress: 0,
+    achievements: 0,
+    studyMinutes: 0,
+    accuracy: 0,
+    completedActivities: 0,
   },
-  subjects: [
-    { name: 'C# Programming', world: 'Code World', progress: 72, xp: 420, level: 5, color: 'purple', topics: ['Variables', 'Data types', 'Loops', 'Methods', 'OOP'] },
-    { name: 'Computer Networks', world: 'Network City', progress: 64, xp: 360, level: 4, color: 'blue', topics: ['OSI model', 'IP addressing', 'Routing', 'LAN topologies'] },
-    { name: 'Linux', world: 'Terminal World', progress: 81, xp: 480, level: 6, color: 'mint', topics: ['Shell', 'Permissions', 'Processes', 'Pipelines'] },
-    { name: 'SQL', world: 'Database City', progress: 58, xp: 290, level: 3, color: 'cyan', topics: ['SELECT', 'JOIN', 'GROUP BY', 'Normalization'] },
-    { name: 'Information Systems', world: 'Digital Campus', progress: 75, xp: 390, level: 5, color: 'amber', topics: ['Requirements', 'ERD', 'Business logic', 'Analysis'] },
-    { name: 'Mathematics', world: 'Logic Universe', progress: 69, xp: 340, level: 4, color: 'violet', topics: ['Logic', 'Functions', 'Sets', 'Proofs'] },
-  ],
-  quests: [
-    { id: 'csharp-practice', title: 'Complete 2 C# exercises', subject: 'C# Programming', category: 'practice', xp: 30 },
-    { id: 'loop-review', title: 'Study Loops', subject: 'C# Programming', category: 'review', xp: 20 },
-    { id: 'daily-quiz', title: 'Complete AI-generated quiz', subject: 'C# Programming', category: 'quiz', xp: 20 },
-    { id: 'mistake-review', title: "Review yesterday's mistakes", subject: 'C# Programming', category: 'review', xp: 15 },
-  ],
-  assignments: [
-    { id: 'sample-csharp-lab', title: 'C# console loops lab', subject: 'C# Programming', kind: 'lab', dueDate: new Date(Date.now() + 4 * 86400000).toISOString().slice(0, 10), xp: 50 },
-    { id: 'sample-network-homework', title: 'Network topology worksheet', subject: 'Computer Networks', kind: 'homework', dueDate: new Date(Date.now() + 8 * 86400000).toISOString().slice(0, 10), xp: 30 },
-  ],
+  subjects: [],
+  quests: [],
+  assignments: [],
   achievements: [
     { name: 'First Step', icon: '🏅', desc: 'Complete your first task.', unlocked: true },
     { name: 'Consistency Master', icon: '🔥', desc: 'Study consistently for 7 days.', unlocked: true },
@@ -877,6 +865,12 @@ const state = {
   documentMissionLoading: false,
   documentMissionSubmitting: false,
   documentMissionError: '',
+  aiGenerator: { loading: false, error: '', draft: null, topicId: '', difficulty: 'medium', count: 5, types: ['single_choice', 'short_answer'], language: 'kk' },
+  aiTests: [],
+  aiTest: null,
+  aiTestAnswers: {},
+  aiTestSubmitting: false,
+  aiTestResult: null,
   focusAwarded: false,
   quizCourseId: '',
   quizTopicId: '',
@@ -1004,8 +998,8 @@ function getNavLabels() {
     'My Semester': t('semester'),
     'Learning Map': t('learningMap'),
     "Today's Quests": t('todayQuests'),
-    'Document Upload': docT('navUpload'),
-    Groups: teacherT('groups'),
+    'Document Upload': 'Силабус жүктеу',
+    Groups: 'Топтар',
     Subjects: t('subjects'),
     'AI Coach': t('aiCoach'),
     Progress: t('progress'),
@@ -1014,13 +1008,7 @@ function getNavLabels() {
     Profile: t('profile'),
   };
   if (isTeacher()) {
-    delete student['Document Upload'];
-    return {
-      'Teacher Upload': teacherT('uploadMaterial'),
-      'My Courses': teacherT('myCourses'),
-      'Student Results': teacherT('studentResults'),
-      ...student,
-    };
+    return student;
   }
   return student;
 }
@@ -1341,6 +1329,7 @@ function renderNav() {
           <div>
             <small>${state.authUser.role === 'teacher' ? authT('teacher') : authT('student')}</small>
             <div><strong>${escapeHtml(state.authUser.displayName || state.authUser.email)}</strong></div>
+            <small>${t('level')} ${PAGE_DATA.student.level} · ${PAGE_DATA.student.xp} XP</small>
           </div>
           <button class="small-btn" id="logoutBtn">${authT('logout')}</button>
         </div>
@@ -1349,6 +1338,7 @@ function renderNav() {
           <div>
             <small>${t('currentLevel')}</small>
             <div><strong>${t('level')} ${PAGE_DATA.student.level}</strong></div>
+            <small>${PAGE_DATA.student.xp} XP</small>
           </div>
           <div class="brand-mark" style="width: 40px; height: 40px; border-radius: 50%;">D</div>
         </div>
@@ -1400,7 +1390,7 @@ function renderStats() {
     <section class="stats-grid">
       <div class="stat-card accent">
         <div class="stat-label">${t('level')}</div>
-        <div class="stat-value">08</div>
+        <div class="stat-value">${String(PAGE_DATA.student.level).padStart(2, '0')}</div>
         <div class="stat-sub">${t('digitalApprentice')}</div>
       </div>
       <div class="stat-card">
@@ -1747,9 +1737,130 @@ async function documentApi(path, options = {}) {
   return payload;
 }
 
+async function generateAiDraft() {
+  if (!state.aiGenerator.topicId) {
+    state.aiGenerator.error = 'ТАҚЫРЫПТЫ ТАҢДАҢЫЗ';
+    render();
+    return;
+  }
+  state.aiGenerator.loading = true;
+  state.aiGenerator.error = '';
+  render();
+  try {
+    const result = await documentApi('generate/test', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        topicId: state.aiGenerator.topicId,
+        difficulty: state.aiGenerator.difficulty,
+        count: state.aiGenerator.count,
+        types: state.aiGenerator.types,
+        language: state.aiGenerator.language,
+      }),
+    });
+    state.aiGenerator.draft = await documentApi(`drafts/${encodeURIComponent(result.draftId)}`);
+  } catch (error) {
+    state.aiGenerator.error = error.code || 'AI_GENERATION_FAILED';
+  } finally {
+    state.aiGenerator.loading = false;
+    render();
+  }
+}
+
+async function editAiQuestion(questionId) {
+  if (!state.aiGenerator.draft) return;
+  const row = state.aiGenerator.draft.questions.find((item) => item.id === questionId);
+  if (!row) return;
+  const question = window.prompt('Сұрақ мәтіні', row.question);
+  if (question === null) return;
+  const explanation = window.prompt('Түсіндірме', row.explanation);
+  if (explanation === null) return;
+  state.aiGenerator.draft = await documentApi(
+    `drafts/${encodeURIComponent(state.aiGenerator.draft.id)}/questions/${encodeURIComponent(questionId)}`,
+    { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question, explanation }) },
+  );
+  render();
+}
+
+async function deleteAiQuestion(questionId) {
+  if (!state.aiGenerator.draft) return;
+  await documentApi(`drafts/${encodeURIComponent(state.aiGenerator.draft.id)}/questions/${encodeURIComponent(questionId)}`, { method: 'DELETE' });
+  state.aiGenerator.draft = await documentApi(`drafts/${encodeURIComponent(state.aiGenerator.draft.id)}`);
+  render();
+}
+
+async function regenerateAiQuestion(questionId) {
+  if (!state.aiGenerator.draft) return;
+  state.aiGenerator.loading = true;
+  render();
+  try {
+    state.aiGenerator.draft = await documentApi(
+      `drafts/${encodeURIComponent(state.aiGenerator.draft.id)}/questions/${encodeURIComponent(questionId)}/regenerate`,
+      { method: 'POST' },
+    );
+  } finally {
+    state.aiGenerator.loading = false;
+    render();
+  }
+}
+
+async function publishAiDraft() {
+  if (!state.aiGenerator.draft) return;
+  state.aiGenerator.loading = true;
+  render();
+  try {
+    await documentApi(`drafts/${encodeURIComponent(state.aiGenerator.draft.id)}/publish`, { method: 'POST' });
+    state.aiGenerator.draft.status = 'published';
+  } catch (error) {
+    state.aiGenerator.error = error.code || 'PUBLISH_FAILED';
+  } finally {
+    state.aiGenerator.loading = false;
+    render();
+  }
+}
+
+async function loadAiTests() {
+  try {
+    state.aiTests = await documentApi('tests');
+  } catch {
+    state.aiTests = [];
+  }
+  render();
+}
+
+async function openAiTest(testId) {
+  state.aiTest = await documentApi(`tests/${encodeURIComponent(testId)}`);
+  state.aiTestAnswers = {};
+  state.aiTestResult = null;
+  render();
+}
+
+async function submitAiTest() {
+  if (!state.aiTest) return;
+  state.aiTestSubmitting = true;
+  render();
+  try {
+    const answers = state.aiTest.questions.map((question) => ({
+      questionId: question.id,
+      answer: state.aiTestAnswers[question.id] ?? '',
+    }));
+    state.aiTestResult = await documentApi(`tests/${encodeURIComponent(state.aiTest.testId)}/submit`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ answers }),
+    });
+  } catch (error) {
+    state.aiTestResult = { error: error.code || 'TEST_SUBMIT_FAILED' };
+  } finally {
+    state.aiTestSubmitting = false;
+    render();
+  }
+}
+
 function documentErrorMessage(code) {
   if (code === 'BACKEND_UNAVAILABLE' || code === 'Failed to fetch') return docT('backendUnavailable');
   if (code === 'LLM_NOT_CONFIGURED') return docT('llmNotConfigured');
+  if (code === 'COURSE_NEEDS_REVIEW') return docT('courseNeedsReview');
   if (code === 'UNSUPPORTED_FILE_TYPE' || code === 'INVALID_FILE_CONTENT') return docT('invalidType');
   if (code === 'UNSUPPORTED_SYLLABUS_TYPE') return docT('syllabusTypeError');
   if (code === 'FILE_TOO_LARGE') return docT('tooLarge');
@@ -1865,7 +1976,7 @@ const TEACHER_I18N = {
   },
 };
 
-const TEACHER_TABS = ['Teacher Upload', 'My Courses', 'Groups', 'Student Results'];
+const TEACHER_TABS = ['Document Upload', 'Groups', 'Subjects', 'Progress', 'Profile'];
 
 function authT(key) {
   const copy = AUTH_I18N[state.language] || AUTH_I18N.en;
@@ -1918,7 +2029,7 @@ async function checkAuth() {
   try {
     const { user } = await authApi('me', null, 'GET');
     state.authUser = user;
-    if (user?.role === 'teacher') state.activeTab = 'Teacher Upload';
+    if (user?.role === 'teacher') state.activeTab = 'Document Upload';
   } catch (error) {
     state.authUser = null;
   } finally {
@@ -1953,7 +2064,7 @@ async function submitAuth() {
     state.authUser = result.user;
     state.auth = { email: '', password: '', displayName: '', teacherInviteCode: '' };
     state.authMode = 'login';
-    if (state.authUser?.role === 'teacher') state.activeTab = 'Teacher Upload';
+    if (state.authUser?.role === 'teacher') state.activeTab = 'Document Upload';
     persistAppState();
     await checkAuth();
   } catch (error) {
@@ -2077,7 +2188,7 @@ async function openTeacherCourse(courseId) {
       courseId,
       draft,
     };
-    state.activeTab = 'Teacher Upload';
+    state.activeTab = 'Document Upload';
     render();
   } catch (error) {
     state.documentUpload.error = error.code || 'REQUEST_FAILED';
@@ -2411,7 +2522,7 @@ async function publishCourse(groupId, deadlineAt) {
     upload.step = 'ready';
     upload.error = '';
     await loadDocumentCourses(true);
-    if (state.activeTab === 'Teacher Upload') state.activeTab = 'My Courses';
+    if (state.activeTab === 'Document Upload') state.activeTab = 'Subjects';
   } catch (error) {
     upload.error = error.code || 'REQUEST_FAILED';
   } finally {
@@ -2423,16 +2534,22 @@ async function publishCourse(groupId, deadlineAt) {
 async function saveTeacherMission(topicId) {
   const editor = document.getElementById(`mission-editor-${topicId}`);
   if (!editor) return;
+  const topic = state.documentUpload.draft?.topics?.find((item) => item.id === topicId);
+  if (!topic?.mission) return;
   const value = (selector) => editor.querySelector(selector)?.value?.trim() || '';
   const flashcards = [...editor.querySelectorAll('[data-flashcard-index]')].map((card) => ({
     front: card.querySelector('[data-flashcard-front]')?.value?.trim() || '',
     back: card.querySelector('[data-flashcard-back]')?.value?.trim() || '',
+    sourcePage: Number(card.querySelector('[data-flashcard-source-page]')?.value),
+    sourceQuote: card.querySelector('[data-flashcard-source-quote]')?.value?.trim() || '',
   }));
   const quiz = [...editor.querySelectorAll('[data-quiz-index]')].map((question) => ({
     question: question.querySelector('[data-quiz-question]')?.value?.trim() || '',
     options: [...question.querySelectorAll('[data-quiz-option]')].map((option) => option.value.trim()),
     correctIndex: Number(question.querySelector('[data-quiz-correct]')?.value || 0),
     explanation: question.querySelector('[data-quiz-explanation]')?.value?.trim() || '',
+    sourcePage: Number(question.querySelector('[data-quiz-source-page]')?.value),
+    sourceQuote: question.querySelector('[data-quiz-source-quote]')?.value?.trim() || '',
   }));
   const tasks = [...editor.querySelectorAll('[data-task-index]')].map((task) => ({
     title: task.querySelector('[data-task-title]')?.value?.trim() || '',
@@ -2963,19 +3080,12 @@ function renderOutlineConfirmation(upload) {
 function renderDraftMissionItems(topic, isTeacher) {
   if (!topic.mission) return '';
   const mission = topic.mission;
-  const quiz = isTeacher
-    ? mission.quiz.map((item, index) => `
-        <div class="document-mission-item">
-          <strong>${index + 1}. ${escapeHtml(item.question)}</strong>
-          <div class="document-quiz-options">${item.options.map((option, optionIndex) => `
-            <label class="document-quiz-option ${optionIndex === item.correctIndex ? 'correct' : ''}">
-              ${optionIndex === item.correctIndex ? '✓ ' : ''}${escapeHtml(option)}
-              ${isTeacher ? `<button type="button" class="document-correct-answer" data-correct-answer="${escapeHtml(topic.id)}:${index}:${optionIndex}">${docT('markCorrect')}</button>` : ''}
-            </label>`).join('')}
-          </div>
-          ${item.sourceQuote ? `<p class="document-source-quote">${docT('sourceQuote')}: “${escapeHtml(item.sourceQuote)}”${item.sourcePage ? ` · ${docT('sourcePage')} ${item.sourcePage}` : ''}</p>` : ''}
-        </div>`).join('')
-    : mission.quiz.map((item, index) => `<div class="document-mission-item"><strong>${index + 1}. ${escapeHtml(item.question)}</strong><div class="document-quiz-options">${item.options.map((option) => `<span class="document-quiz-option">${escapeHtml(option)}</span>`).join('')}</div></div>`).join('');
+  const quiz = mission.quiz.map((item, index) => `
+    <div class="document-mission-item">
+      <strong>${index + 1}. ${escapeHtml(item.question)}</strong>
+      <div class="document-quiz-options">${item.options.map((option) => `<span class="document-quiz-option">${escapeHtml(option)}</span>`).join('')}</div>
+      ${isTeacher && item.sourceQuote ? `<p class="document-source-quote">${docT('sourceQuote')}: “${escapeHtml(item.sourceQuote)}” · ${docT('sourcePage')} ${item.sourcePage}</p>` : ''}
+    </div>`).join('');
   const flashcards = mission.flashcards.map((card) => `
     <div class="document-mission-item document-flashcard">
       <strong>${escapeHtml(card.front)}</strong>
@@ -2983,13 +3093,68 @@ function renderDraftMissionItems(topic, isTeacher) {
       ${isTeacher && card.sourceQuote ? `<p class="document-source-quote">${docT('sourceQuote')}: “${escapeHtml(card.sourceQuote)}”${card.sourcePage ? ` · ${docT('sourcePage')} ${card.sourcePage}` : ''}</p>` : ''}
     </div>`).join('');
   const tasks = mission.tasks.map((task, index) => `<div class="document-mission-item"><strong>${index + 1}. ${escapeHtml(task.title)}</strong><p>${escapeHtml(task.description)}</p></div>`).join('');
+  const teacherEditor = isTeacher ? `
+    <div class="document-mission-editor" id="mission-editor-${escapeHtml(topic.id)}">
+      <label>${docT('missionTitle')}<input data-mission-title value="${escapeHtml(mission.title || topic.title)}" maxlength="120"></label>
+      <label>${docT('summary')}<textarea data-mission-summary rows="3">${escapeHtml(mission.summary || '')}</textarea></label>
+      <label>${docT('missionDifficulty')}
+        <select data-mission-difficulty>
+          ${['easy', 'medium', 'hard'].map((difficulty) => `<option value="${difficulty}" ${mission.difficulty === difficulty ? 'selected' : ''}>${docT(`difficulty${difficulty[0].toUpperCase()}${difficulty.slice(1)}`)}</option>`).join('')}
+        </select>
+      </label>
+      <h5>${docT('quizCount', { count: mission.quiz.length })}</h5>
+      ${mission.quiz.map((item, index) => `
+        <div class="document-mission-item" data-quiz-index="${index}">
+          <label>${docT('questionNumber', { count: index + 1 })}<textarea data-quiz-question rows="2">${escapeHtml(item.question)}</textarea></label>
+          <div class="document-quiz-options">${item.options.map((option, optionIndex) => `
+            <label>${docT('optionNumber', { count: optionIndex + 1 })}<input data-quiz-option value="${escapeHtml(option)}" maxlength="300"></label>
+          `).join('')}</div>
+          <label>${docT('correctAnswer')}
+            <select data-quiz-correct>${item.options.map((option, optionIndex) => `<option value="${optionIndex}" ${optionIndex === item.correctIndex ? 'selected' : ''}>${escapeHtml(option)}</option>`).join('')}</select>
+          </label>
+          <label>${docT('explanation')}<textarea data-quiz-explanation rows="2">${escapeHtml(item.explanation)}</textarea></label>
+          <label>${docT('sourceQuote')}<input data-quiz-source-quote value="${escapeHtml(item.sourceQuote || '')}" maxlength="240"></label>
+          <label>${docT('sourcePage')}<input type="number" data-quiz-source-page min="1" value="${escapeHtml(item.sourcePage || '')}"></label>
+          <div class="document-topic-actions">
+            <button type="button" class="secondary-btn" data-regenerate-mission-item="${escapeHtml(topic.id)}:quiz:${index}">${docT('regenerateItem')}</button>
+            <button type="button" class="secondary-btn document-danger-button" data-delete-mission-item="${escapeHtml(topic.id)}:quiz:${index}" ${mission.quiz.length <= 1 ? 'disabled' : ''}>${docT('delete')}</button>
+          </div>
+        </div>
+      `).join('')}
+      <h5>${docT('flashcards')}</h5>
+      ${mission.flashcards.map((card, index) => `
+        <div class="document-mission-item" data-flashcard-index="${index}">
+          <label>${docT('front')}<input data-flashcard-front value="${escapeHtml(card.front)}" maxlength="300"></label>
+          <label>${docT('back')}<textarea data-flashcard-back rows="2">${escapeHtml(card.back)}</textarea></label>
+          <label>${docT('sourceQuote')}<input data-flashcard-source-quote value="${escapeHtml(card.sourceQuote || '')}" maxlength="240"></label>
+          <label>${docT('sourcePage')}<input type="number" data-flashcard-source-page min="1" value="${escapeHtml(card.sourcePage || '')}"></label>
+          <div class="document-topic-actions">
+            <button type="button" class="secondary-btn" data-regenerate-mission-item="${escapeHtml(topic.id)}:flashcard:${index}">${docT('regenerateItem')}</button>
+            <button type="button" class="secondary-btn document-danger-button" data-delete-mission-item="${escapeHtml(topic.id)}:flashcard:${index}" ${mission.flashcards.length <= 1 ? 'disabled' : ''}>${docT('delete')}</button>
+          </div>
+        </div>
+      `).join('')}
+      <h5>${docT('practicalTasks')}</h5>
+      ${mission.tasks.map((task, index) => `
+        <div class="document-mission-item" data-task-index="${index}">
+          <label>${docT('taskTitle')}<input data-task-title value="${escapeHtml(task.title)}" maxlength="120"></label>
+          <label>${docT('practicalTasks')}<textarea data-task-description rows="2">${escapeHtml(task.description)}</textarea></label>
+          <div class="document-topic-actions">
+            <button type="button" class="secondary-btn" data-regenerate-mission-item="${escapeHtml(topic.id)}:task:${index}">${docT('regenerateItem')}</button>
+            <button type="button" class="secondary-btn document-danger-button" data-delete-mission-item="${escapeHtml(topic.id)}:task:${index}" ${mission.tasks.length <= 2 ? 'disabled' : ''}>${docT('delete')}</button>
+          </div>
+        </div>
+      `).join('')}
+      <div class="document-topic-actions"><button type="button" class="primary-btn" data-save-mission="${escapeHtml(topic.id)}">${docT('saveMission')}</button></div>
+    </div>
+  ` : '';
   return `
     <details class="document-mission-details" ${isTeacher ? 'open' : ''}>
       <summary>${docT('missionsAndQuizzes')} · ${docT('difficulty' + (mission.difficulty || 'medium').charAt(0).toUpperCase() + (mission.difficulty || 'medium').slice(1))}</summary>
-      <p class="document-outline-summary">${escapeHtml(mission.summary || '')}</p>
-      ${quiz}
-      ${flashcards}
-      ${tasks}
+      ${isTeacher ? teacherEditor : `
+        <p class="document-outline-summary">${escapeHtml(mission.summary || '')}</p>
+        ${quiz}${flashcards}${tasks}
+      `}
     </details>
   `;
 }
@@ -3124,14 +3289,14 @@ function renderDocumentMissionPage() {
     <section class="panel document-mission-panel">
       <div class="panel-head"><div><button class="text-action" data-back-document-courses>${docT('backToCourses')} ↗</button><h3>${escapeHtml(course.title)} · ${escapeHtml(topic.title)}</h3></div><span class="chip">${docT(`difficulty${mission.difficulty[0].toUpperCase()}${mission.difficulty.slice(1)}`)}</span></div>
       ${result?.error ? `<p class="document-error" role="alert">${result.error === 'QUIZ_REQUIRED' ? docT('quizRequired') : documentErrorMessage(result.error)}</p>` : ''}
-      ${result && !result.error ? `<div class="document-mission-result" role="status"><strong>${docT('correctAnswers', { count: result.correct_count })}</strong><span>+${result.xp_awarded} XP</span>${result.achievements?.length ? `<span>${result.achievements.map((key) => docT(({ first_upload: 'achievementFirstUpload', first_mission: 'achievementFirstMission', three_day_streak: 'achievementStreak', perfect_quiz: 'achievementPerfect', course_completed: 'achievementCourse' })[key] || 'achievementFirstMission')).join(' · ')}</span>` : ''}</div>` : ''}
+      ${result && !result.error ? `<div class="document-mission-result" role="status"><strong>${docT('correctAnswers', { count: result.correct_count, total: result.total_questions })}</strong><span>+${result.xp_awarded} XP</span>${result.achievements?.length ? `<span>${result.achievements.map((key) => docT(({ first_upload: 'achievementFirstUpload', first_mission: 'achievementFirstMission', three_day_streak: 'achievementStreak', perfect_quiz: 'achievementPerfect', course_completed: 'achievementCourse' })[key] || 'achievementFirstMission')).join(' · ')}</span>` : ''}</div>` : ''}
       ${result?.questionResults?.length ? `<section class="document-answer-explanations"><h4>${docT('answerExplanations')}</h4>${result.questionResults.map((item, index) => `<p><strong>${index + 1}. ${item.correct ? '✓' : '×'}</strong> ${escapeHtml(item.explanation)}</p>`).join('')}</section>` : ''}
       <div class="document-mission-reward"><span>${docT('missionReward')}</span><strong>+${xpReward} XP</strong></div>
       <section><h4>${docT('summary')}</h4><p>${escapeHtml(mission.summary)}</p></section>
       <section><h4>${docT('flashcards')}</h4><div class="document-flashcards">${mission.flashcards.map((card) => `<details><summary>${escapeHtml(card.front)}</summary><p>${escapeHtml(card.back)}</p></details>`).join('')}</div></section>
       <section><h4>${docT('practicalTasks')}</h4><ol class="document-task-list">${mission.tasks.map((task) => `<li><strong>${escapeHtml(task.title)}</strong><p>${escapeHtml(task.description)}</p></li>`).join('')}</ol></section>
       <form class="document-quiz" id="documentMissionForm">
-        <h4>${docT('quiz')}</h4>
+        <h4>${docT('quizCount', { count: mission.quiz.length })}</h4>
         ${mission.quiz.map((question, questionIndex) => `
           <fieldset class="document-question"><legend>${questionIndex + 1}. ${escapeHtml(question.question)}</legend>
             ${question.options.map((option, optionIndex) => `
@@ -3237,6 +3402,17 @@ function renderQuests() {
         </div>
       </div>
     </section>
+    ${state.aiTest ? renderAiTest() : `
+      <section class="panel ai-test-list">
+        <div class="panel-head"><h3>AI тесттері</h3><span class="chip">${state.aiTests.length}</span></div>
+        ${state.aiTests.length ? state.aiTests.map((test) => `
+          <div class="daily-task-row">
+            <div><strong>${escapeHtml(test.title)}</strong><span>${escapeHtml(test.difficulty)} · ${escapeHtml(test.published_at || '')}</span></div>
+            <button class="small-btn" data-open-ai-test="${escapeHtml(test.id)}">Ашу</button>
+          </div>
+        `).join('') : '<p class="muted">Апай жариялаған тест жоқ.</p>'}
+      </section>
+    `}
     <section class="panel task-panel">
       <div class="panel-head"><h3>${w('tasks')}</h3><span class="chip">${state.completedQuestIds.length}/${PAGE_DATA.quests.length}</span></div>
       <div class="daily-task-list">
@@ -3507,13 +3683,103 @@ function renderTeacherUpload() {
   return renderDocumentUploadPage();
 }
 
+function renderAiAssessmentGenerator() {
+  const topics = (state.documentCourses || []).flatMap((course) => (course.topics || []).map((topic) => ({ id: topic.id, title: topic.title })));
+  const draft = state.aiGenerator.draft;
+  return `
+    <section class="panel ai-assessment-panel">
+      <div class="panel-head"><h3>AI тапсырма және тест генераторы</h3><span class="chip">Мұғалім</span></div>
+      <div class="document-actions" style="align-items:end">
+        <label class="field-label">Тақырып
+          <select id="aiTopicId">
+            <option value="">Тақырыпты таңдаңыз</option>
+            ${topics.map((topic) => `<option value="${escapeHtml(topic.id)}" ${state.aiGenerator.topicId === topic.id ? 'selected' : ''}>${escapeHtml(topic.title)}</option>`).join('')}
+          </select>
+        </label>
+        <label class="field-label">Деңгей
+          <select id="aiDifficulty">
+            ${['easy', 'medium', 'hard'].map((value) => `<option value="${value}" ${state.aiGenerator.difficulty === value ? 'selected' : ''}>${value}</option>`).join('')}
+          </select>
+        </label>
+        <label class="field-label">Сұрақ саны
+          <input id="aiCount" type="number" min="1" max="50" value="${state.aiGenerator.count}" />
+        </label>
+        <label class="field-label">Тіл
+          <input id="aiLanguage" maxlength="20" value="${escapeHtml(state.aiGenerator.language)}" />
+        </label>
+        <fieldset class="field-label" style="border:0;margin:0">
+          <legend>Сұрақ түрлері</legend>
+          ${['single_choice', 'multi_choice', 'code_output', 'short_answer', 'practical'].map((type) =>
+            `<label style="display:inline-block;margin-right:8px"><input type="checkbox" data-ai-type="${type}" ${state.aiGenerator.types.includes(type) ? 'checked' : ''} /> ${type}</label>`
+          ).join('')}
+        </fieldset>
+        <button id="generateAiTest" class="primary-btn" ${state.aiGenerator.loading ? 'disabled' : ''}>${state.aiGenerator.loading ? 'Жүктелуде…' : 'Генерациялау'}</button>
+      </div>
+      ${state.aiGenerator.error ? `<p class="document-error" role="alert">${escapeHtml(state.aiGenerator.error)}</p>` : ''}
+      ${draft ? `
+        <div class="panel-head" style="margin-top:20px"><h4>Черновик · ${draft.status === 'published' ? 'Жарияланды' : 'Апай тексеруінде'}</h4><span class="chip">${draft.questions.length} сұрақ</span></div>
+        <div class="mission-items">
+          ${draft.questions.map((question, index) => `
+            <article class="mission-item">
+              <div class="mission-item-head"><strong>${index + 1}. ${escapeHtml(question.question)}</strong><span class="chip">${escapeHtml(question.type)}</span></div>
+              ${question.code ? `<pre>${escapeHtml(question.code)}</pre>` : ''}
+              ${question.options ? `<ul>${question.options.map((option) => `<li>${escapeHtml(option)}</li>`).join('')}</ul>` : ''}
+              <p class="muted">${escapeHtml(question.explanation)}</p>
+              <div class="document-actions">
+                <button class="secondary-btn" data-ai-edit="${escapeHtml(question.id)}" ${draft.status === 'published' ? 'disabled' : ''}>Өңдеу</button>
+                <button class="secondary-btn" data-ai-regenerate="${escapeHtml(question.id)}" ${draft.status === 'published' ? 'disabled' : ''}>Қайта жасау</button>
+                <button class="danger-btn" data-ai-delete="${escapeHtml(question.id)}" ${draft.status === 'published' ? 'disabled' : ''}>Жою</button>
+              </div>
+            </article>
+          `).join('')}
+        </div>
+        ${draft.status !== 'published' ? '<button id="publishAiDraft" class="primary-btn" style="margin-top:16px">Жариялау</button>' : ''}
+      ` : ''}
+    </section>
+  `;
+}
+
+function renderAiTest() {
+  if (!state.aiTest) return '';
+  if (state.aiTestResult) {
+    if (state.aiTestResult.error) return `<section class="panel"><p class="document-error">${escapeHtml(state.aiTestResult.error)}</p></section>`;
+    return `
+      <section class="panel">
+        <div class="panel-head"><h3>Нәтиже</h3><span class="chip">${state.aiTestResult.percentage}%</span></div>
+        <p>${state.aiTestResult.correctCount}/${state.aiTestResult.totalQuestions} дұрыс · ${state.aiTestResult.xpAwarded} XP</p>
+        ${state.aiTestResult.status === 'pending_review' ? '<p>Практикалық тапсырма апай тексеруін күтуде.</p>' : ''}
+        ${state.aiTestResult.results.map((result) => `<article class="mission-item"><strong>${result.correct ? 'Дұрыс' : 'Қате'}</strong><p>${escapeHtml(result.explanation)}</p>${result.feedback ? `<p>${escapeHtml(result.feedback)}</p>` : ''}</article>`).join('')}
+      </section>
+    `;
+  }
+  return `
+    <section class="panel">
+      <div class="panel-head"><h3>${escapeHtml(state.aiTest.title)}</h3><span class="chip">${state.aiTest.questions.length} сұрақ</span></div>
+      ${state.aiTest.questions.map((question, index) => `
+        <article class="mission-item">
+          <div class="mission-item-head"><strong>${index + 1}. ${escapeHtml(question.question)}</strong><span class="chip">${escapeHtml(question.difficulty)}</span></div>
+          ${question.code ? `<pre>${escapeHtml(question.code)}</pre>` : ''}
+          ${question.options ? question.options.map((option, optionIndex) => `
+            <label class="answer-option"><input type="radio" name="ai-${question.id}" value="${optionIndex}" ${String(state.aiTestAnswers[question.id] ?? '') === String(optionIndex) ? 'checked' : ''} /> ${escapeHtml(option)}</label>
+          `).join('') : `
+            ${question.type === 'practical' ? `<textarea class="text-input" data-ai-answer="${escapeHtml(question.id)}" rows="6"></textarea>` : `<input class="text-input" data-ai-answer="${escapeHtml(question.id)}" value="${escapeHtml(state.aiTestAnswers[question.id] || '')}" />`}
+          `}
+        </article>
+      `).join('')}
+      <button id="submitAiTest" class="primary-btn" ${state.aiTestSubmitting ? 'disabled' : ''}>${state.aiTestSubmitting ? 'Жіберілуде…' : 'Жіберу'}</button>
+    </section>
+  `;
+}
+
 function renderTeacherCourses() {
   const courses = (state.documentCourses || []).filter((course) => course.status !== 'draft');
+  const generator = renderAiAssessmentGenerator();
   if (state.documentCoursesLoading) {
-    return `<section class="panel"><div class="panel-head"><h3>${teacherT('coursesTitle')}</h3></div><p class="muted">${docT('loadingCourses')}</p></section>`;
+    return `${generator}<section class="panel"><div class="panel-head"><h3>${teacherT('coursesTitle')}</h3></div><p class="muted">${docT('loadingCourses')}</p></section>`;
   }
-  if (!courses.length) return teacherEmptyPage('📚', teacherT('coursesTitle'), teacherT('coursesEmpty'));
+  if (!courses.length) return `${generator}${teacherEmptyPage('📚', teacherT('coursesTitle'), teacherT('coursesEmpty'))}`;
   return `
+    ${generator}
     <section class="panel">
       <div class="panel-head"><h3>${teacherT('coursesTitle')}</h3><span class="chip">${courses.length}</span></div>
       <div class="subject-grid">${courses.map((course) => `
@@ -3550,6 +3816,39 @@ function renderTeacherResults() {
 }
 
 function renderPanels() {
+  const sectionEmpty = (title, icon = '🌱', body = 'Силабусты жүкте, оқу деректері және бұл бөлім пайда болады.') => `
+    <section class="panel syllabus-empty-panel">
+      <div class="syllabus-empty-icon" aria-hidden="true">${icon}</div>
+      <h3>${title}</h3>
+      <p>${body}</p>
+      <button class="primary-btn" data-open-syllabus>Силабус жүктеу</button>
+    </section>
+  `;
+  const hasSyllabus = (state.documentCourses || []).length > 0;
+  if (!hasSyllabus) {
+    switch (state.activeTab) {
+      case 'Dashboard':
+        return sectionEmpty('Силабусты жүкте, ағашың өсе бастайды', '🌱', 'Силабус жүктелген соң бүгінгі миссия, XP, серия, AI Coach және білім ағашы пайда болады.');
+      case 'My Semester':
+        return sectionEmpty('Семестр жоспары', '📅');
+      case 'Learning Map':
+        return sectionEmpty('Оқу картасы', '🗺️');
+      case "Today's Quests":
+        return sectionEmpty('Бүгінгі тапсырмалар', '✅');
+      case 'Subjects':
+        return sectionEmpty('Пәндер', '📚');
+      case 'AI Coach':
+        return sectionEmpty('AI Coach', '🤖');
+      case 'Progress':
+        return sectionEmpty('Прогресс', '📈');
+      case 'Achievements':
+        return sectionEmpty('Жетістіктер', '🏅');
+      case 'Rewards':
+        return sectionEmpty('Марапаттар', '🎁');
+      case 'Profile':
+        return sectionEmpty('Профиль', '👤');
+    }
+  }
   switch (state.activeTab) {
     case 'Teacher Upload':
       return renderTeacherUpload();
@@ -3661,12 +3960,19 @@ function render() {
 }
 
 function attachEvents() {
+  document.querySelectorAll('[data-open-syllabus]').forEach((button) => {
+    button.addEventListener('click', () => {
+      state.activeTab = 'Document Upload';
+      render();
+    });
+  });
   document.querySelectorAll('[data-tab]').forEach((button) => {
     button.addEventListener('click', () => {
       state.activeTab = button.dataset.tab;
       render();
       if (['Subjects', 'Learning Map', 'Dashboard', 'AI Coach'].includes(state.activeTab)) void loadDocumentCourses();
       if (['Groups', 'My Courses'].includes(state.activeTab)) void loadTeacherGroups();
+      if (state.activeTab === "Today's Quests") void loadAiTests();
     });
   });
 
@@ -3730,6 +4036,21 @@ function attachEvents() {
     });
   }
   document.getElementById('saveDocumentCourse')?.addEventListener('click', () => void saveDraftCourse());
+  document.querySelectorAll('[data-save-mission]').forEach((button) => {
+    button.addEventListener('click', () => void saveTeacherMission(button.dataset.saveMission));
+  });
+  document.querySelectorAll('[data-regenerate-mission-item]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const [topicId, kind, index] = button.dataset.regenerateMissionItem.split(':');
+      void regenerateMissionItem(topicId, kind, Number.parseInt(index, 10));
+    });
+  });
+  document.querySelectorAll('[data-delete-mission-item]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const [topicId, kind, index] = button.dataset.deleteMissionItem.split(':');
+      void deleteMissionItem(topicId, kind, Number.parseInt(index, 10));
+    });
+  });
   document.querySelectorAll('[data-rename-topic]').forEach((button) => {
     button.addEventListener('click', () => void renameDraftTopic(button.dataset.renameTopic));
   });
@@ -4070,6 +4391,41 @@ function attachEvents() {
       state.tutorInput = event.target.value;
     });
   }
+
+  document.getElementById('aiTopicId')?.addEventListener('change', (event) => { state.aiGenerator.topicId = event.target.value; });
+  document.getElementById('aiDifficulty')?.addEventListener('change', (event) => { state.aiGenerator.difficulty = event.target.value; });
+  document.getElementById('aiCount')?.addEventListener('input', (event) => { state.aiGenerator.count = Number.parseInt(event.target.value, 10) || 1; });
+  document.getElementById('aiLanguage')?.addEventListener('input', (event) => { state.aiGenerator.language = event.target.value || 'kk'; });
+  document.getElementById('generateAiTest')?.addEventListener('click', () => void generateAiDraft());
+  document.getElementById('publishAiDraft')?.addEventListener('click', () => void publishAiDraft());
+  document.querySelectorAll('[data-ai-type]').forEach((checkbox) => {
+    checkbox.addEventListener('change', () => {
+      state.aiGenerator.types = [...document.querySelectorAll('[data-ai-type]:checked')].map((item) => item.dataset.aiType);
+      if (!state.aiGenerator.types.length) state.aiGenerator.types = ['single_choice'];
+    });
+  });
+  document.querySelectorAll('[data-ai-edit]').forEach((button) => {
+    button.addEventListener('click', () => void editAiQuestion(button.dataset.aiEdit));
+  });
+  document.querySelectorAll('[data-ai-delete]').forEach((button) => {
+    button.addEventListener('click', () => void deleteAiQuestion(button.dataset.aiDelete));
+  });
+  document.querySelectorAll('[data-ai-regenerate]').forEach((button) => {
+    button.addEventListener('click', () => void regenerateAiQuestion(button.dataset.aiRegenerate));
+  });
+  document.querySelectorAll('[data-open-ai-test]').forEach((button) => {
+    button.addEventListener('click', () => void openAiTest(button.dataset.openAiTest));
+  });
+  document.querySelectorAll('[data-ai-answer]').forEach((input) => {
+    input.addEventListener('input', () => { state.aiTestAnswers[input.dataset.aiAnswer] = input.value; });
+  });
+  document.querySelectorAll(`input[name^="ai-"]`).forEach((input) => {
+    input.addEventListener('change', () => {
+      const questionId = input.name.slice(3);
+      state.aiTestAnswers[questionId] = Number(input.value);
+    });
+  });
+  document.getElementById('submitAiTest')?.addEventListener('click', () => void submitAiTest());
 
   const reflectionInput = document.getElementById('reflectionInput');
   if (reflectionInput) {

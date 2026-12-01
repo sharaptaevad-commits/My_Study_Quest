@@ -56,14 +56,28 @@ async function extractPptx(buffer) {
   return resolved;
 }
 
-async function extractPdfPages(buffer) {
-  // pdf-parse does not expose per-page text through its public API, so we fall
-  // back to a single logical page when page breaks are unavailable. Page numbers
-  // are still preserved as 1 for attribution; the document is understood as a
-  // whole for outline purposes.
-  const result = await pdfParse(buffer);
-  const text = String(result.text || '').replace(/\u0000/g, '');
-  return text.trim().length ? [{ number: 1, text: text.trim() }] : [];
+export async function extractPdfPages(buffer, parser = pdfParse) {
+  const pages = [];
+  await parser(buffer, {
+    pagerender: async (pageData) => {
+      const content = await pageData.getTextContent({
+        normalizeWhitespace: false,
+        disableCombineTextItems: false,
+      });
+      let lastY;
+      let text = '';
+      for (const item of content.items || []) {
+        text += lastY === item.transform[5] || !lastY ? item.str : `\n${item.str}`;
+        lastY = item.transform[5];
+      }
+      pages.push({
+        number: Number.isInteger(pageData.pageNumber) ? pageData.pageNumber : pages.length + 1,
+        text: text.replace(/\u0000/g, '').trim(),
+      });
+      return text;
+    },
+  });
+  return pages.filter((page) => page.text);
 }
 
 async function extractDocxPages(buffer) {
@@ -72,10 +86,10 @@ async function extractDocxPages(buffer) {
   return text.trim().length ? [{ number: 1, text: text.trim() }] : [];
 }
 
-export async function extractDocumentPages(extension, buffer) {
+export async function extractDocumentPages(extension, buffer, options = {}) {
   let pages = [];
   if (extension === 'pdf') {
-    pages = await extractPdfPages(buffer);
+    pages = await extractPdfPages(buffer, options.pdfParser || pdfParse);
   } else if (extension === 'docx') {
     pages = await extractDocxPages(buffer);
   } else if (extension === 'pptx') {

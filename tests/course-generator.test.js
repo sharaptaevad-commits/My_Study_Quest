@@ -56,6 +56,18 @@ test('mission JSON rejects a source quote longer than 20 words', () => {
   const bad = { ...validMission(), quiz: validMission().quiz.map((item) => ({ ...item, sourceQuote: longQuote })) };
   // Each quiz item's sourceQuote must be short; 25 words exceeds the 20-word intent.
   assert.throws(() => missionSchema.parse(bad));
+  const twentyWords = Array.from({ length: 20 }, (_, i) => `word${i}`).join(' ');
+  const boundary = { ...validMission(), quiz: validMission().quiz.map((item) => ({ ...item, sourceQuote: twentyWords })) };
+  assert.throws(() => missionSchema.parse(boundary), 'the quote must be fewer than 20 words');
+});
+
+test('mission JSON requires a page number and quote on every quiz question and flashcard', () => {
+  const missingQuizQuote = validMission();
+  delete missingQuizQuote.quiz[0].sourceQuote;
+  assert.throws(() => missionSchema.parse(missingQuizQuote));
+  const missingFlashcardPage = validMission();
+  delete missingFlashcardPage.flashcards[0].sourcePage;
+  assert.throws(() => missionSchema.parse(missingFlashcardPage));
 });
 
 test('malformed JSON is rejected rather than returned as usable mission data', () => {

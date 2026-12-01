@@ -74,7 +74,12 @@ export async function chatJson(system, user, schema, options = {}) {
       continue;
     }
     try {
-      const parsed = JSON.parse(content);
+      let cleaned = content.trim();
+      cleaned = cleaned.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+      const firstBrace = cleaned.indexOf('{');
+      const lastBrace = cleaned.lastIndexOf('}');
+      if (firstBrace >= 0 && lastBrace > firstBrace) cleaned = cleaned.slice(firstBrace, lastBrace + 1);
+      const parsed = JSON.parse(cleaned);
       return schema.parse(parsed);
     } catch (error) {
       lastError = error;

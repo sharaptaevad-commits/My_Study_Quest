@@ -67,6 +67,7 @@ button {
   display: grid;
   grid-template-columns: 270px 1fr;
   min-height: 100vh;
+  height: 100vh;
 }
 
 .auth-gate {
@@ -145,6 +146,11 @@ button {
   background: rgba(11,18,28,0.82);
   border-right: 1px solid var(--line);
   padding: 26px 18px 22px;
+  height: 100vh;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 body.light .sidebar {
@@ -185,6 +191,11 @@ body.light .sidebar {
   flex-direction: column;
   gap: 8px;
   margin-top: 10px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 2px;
 }
 
 .nav button {
@@ -204,11 +215,36 @@ body.light .sidebar {
   border-color: rgba(127, 106, 255, 0.4);
 }
 
+.syllabus-empty-panel {
+  min-height: 420px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  text-align: center;
+  gap: 10px;
+}
+
+.syllabus-empty-icon {
+  width: 84px;
+  height: 84px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #edf4ff, #e1ecff);
+  font-size: 42px;
+  box-shadow: 0 16px 40px rgba(76, 115, 190, .14);
+}
+
+.syllabus-empty-panel p {
+  max-width: 520px;
+  color: var(--muted);
+  margin: 0 0 8px;
+}
+
 .profile-mini {
-  position: absolute;
-  left: 18px;
-  right: 18px;
-  bottom: 20px;
+  position: static;
+  flex: 0 0 auto;
+  margin-top: 12px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1812,6 +1848,7 @@ textarea {
     grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
     min-height: 0;
+    height: auto;
     min-width: 0;
     padding: 10px 14px;
   }
@@ -1824,6 +1861,7 @@ textarea {
     width: 100%;
     margin: 0;
     overflow-x: auto;
+    overflow-y: hidden;
     gap: 4px;
   }
   .nav button {
@@ -1832,7 +1870,7 @@ textarea {
     padding: 9px 11px;
     white-space: nowrap;
   }
-  .profile-mini { display: none; }
+  .profile-mini { grid-column: 1 / -1; width: 100%; margin-top: 8px; }
   .main { min-width: 0; width: 100%; }
 }
 
@@ -2355,6 +2393,14 @@ button:disabled {
 .document-mission-details summary { cursor: pointer; padding: 10px 0; color: var(--muted); font-size: 13px; font-weight: 600; }
 .document-mission-item { margin: 12px 0; padding-bottom: 10px; border-bottom: 1px dashed var(--line); }
 .document-mission-item:last-child { border-bottom: none; }
+.document-mission-editor label { display: grid; gap: 6px; margin: 8px 0; color: var(--muted); font-size: 12px; }
+.document-mission-editor input,
+.document-mission-editor textarea,
+.document-mission-editor select {
+  width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 11px;
+  background: var(--card-2); color: var(--text); font: inherit;
+}
+.document-mission-editor textarea { resize: vertical; }
 .document-quiz-options { display: grid; gap: 6px; margin-top: 8px; }
 .document-quiz-option {
   display: flex; justify-content: space-between; align-items: center; gap: 10px;

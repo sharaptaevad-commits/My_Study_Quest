@@ -50,6 +50,9 @@ test('outline JSON rejects missing topics, empty titles, and unknown fields', ()
   const badDifficulty = validOutline();
   badDifficulty.topics[0].difficulty = 'expert';
   assert.throws(() => outlineSchema.parse(badDifficulty));
+  const nestedExtraField = validOutline();
+  nestedExtraField.topics[0].unsupported = true;
+  assert.throws(() => outlineSchema.parse(nestedExtraField));
 });
 
 test('chunkPages keeps pages together under the size limit and preserves order', () => {

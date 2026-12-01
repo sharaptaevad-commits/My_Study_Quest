@@ -3,8 +3,7 @@ import { chatJson } from './llm.js';
 
 // Verification pass. After missions are generated, a second LLM call checks each
 // quiz question and flashcard against its source quote and the topic text. Items
-// whose answer is not supported by the document are flagged (or dropped), so a
-// teacher never publishes a fabricated fact.
+// whose answer is not supported by the document are flagged for teacher review.
 
 export const verifyItemSchema = z.object({
   questionIndex: z.number().int().min(0).max(99),
@@ -53,43 +52,57 @@ function buildVerifyUser({ title, sourceText, quiz, flashcards }) {
 /**
  * Verify a mission's quiz and flashcards against the source text.
  *
- * Returns { quiz, flashcards, dropped: { questionIndexes, flashcardIndexes },
- * flagged: { questionIndexes, flashcardIndexes } }. Unsupported items are
- * removed from the returned arrays (dropped) and also recorded as flagged so the
- * UI can warn the teacher which items were removed.
+ * Returns all generated items and flags unsupported or unverified entries, so
+ * the teacher can review them without breaking the five-question quiz shape.
  */
 export async function verifyMission({ title, sourceText, quiz, flashcards }, options = {}) {
   if (!process.env.LLM_API_KEY) {
-    // Without an LLM we cannot verify; pass through unchanged but mark nothing.
-    return { quiz, flashcards, dropped: { questionIndexes: [], flashcardIndexes: [] }, flagged: { questionIndexes: [], flashcardIndexes: [] } };
+    return {
+      quiz,
+      flashcards,
+      dropped: { questionIndexes: [], flashcardIndexes: [] },
+      flagged: {
+        questionIndexes: quiz.map((_, index) => index),
+        flashcardIndexes: flashcards.map((_, index) => index),
+      },
+      error: 'LLM_NOT_CONFIGURED',
+    };
   }
   let verdict;
   try {
     verdict = await chatJson(VERIFY_SYSTEM, buildVerifyUser({ title, sourceText, quiz, flashcards }), verifyMissionSchema, options);
   } catch (error) {
-    // A verification failure should not block publishing; surface it but keep items.
-    return { quiz, flashcards, dropped: { questionIndexes: [], flashcardIndexes: [] }, flagged: { questionIndexes: [], flashcardIndexes: [] }, error: error.code || 'VERIFY_FAILED' };
+    return {
+      quiz,
+      flashcards,
+      dropped: { questionIndexes: [], flashcardIndexes: [] },
+      flagged: {
+        questionIndexes: quiz.map((_, index) => index),
+        flashcardIndexes: flashcards.map((_, index) => index),
+      },
+      error: error.code || 'VERIFY_FAILED',
+    };
   }
   const questionVerdicts = new Map(verdict.questions.map((item) => [item.questionIndex, item.supported]));
   const flashcardVerdicts = new Map(verdict.flashcards.map((item) => [item.flashcardIndex, item.supported]));
 
   const keptQuiz = [];
-  const droppedQuestionIndexes = [];
+  const flaggedQuestionIndexes = [];
   quiz.forEach((item, index) => {
-    if (questionVerdicts.get(index) === false) droppedQuestionIndexes.push(index);
-    else keptQuiz.push(item);
+    keptQuiz.push(item);
+    if (questionVerdicts.get(index) !== true) flaggedQuestionIndexes.push(index);
   });
   const keptFlash = [];
-  const droppedFlashIndexes = [];
+  const flaggedFlashIndexes = [];
   flashcards.forEach((item, index) => {
-    if (flashcardVerdicts.get(index) === false) droppedFlashIndexes.push(index);
-    else keptFlash.push(item);
+    keptFlash.push(item);
+    if (flashcardVerdicts.get(index) !== true) flaggedFlashIndexes.push(index);
   });
   return {
     quiz: keptQuiz,
     flashcards: keptFlash,
-    dropped: { questionIndexes: droppedQuestionIndexes, flashcardIndexes: droppedFlashIndexes },
-    flagged: { questionIndexes: droppedQuestionIndexes, flashcardIndexes: droppedFlashIndexes },
+    dropped: { questionIndexes: [], flashcardIndexes: [] },
+    flagged: { questionIndexes: flaggedQuestionIndexes, flashcardIndexes: flaggedFlashIndexes },
   };
 }
 

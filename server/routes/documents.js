@@ -4,7 +4,7 @@ import multer from 'multer';
 import { z } from 'zod';
 import { db } from '../db.js';
 import { requireAuth } from '../auth.js';
-import { extractDocumentText, extractDocumentPages, getDocumentType } from '../services/extract.js';
+import { extractDocumentPages, pagesToText, getDocumentType } from '../services/extract.js';
 import { splitIntoTopics, splitSyllabusIntoWeeks } from '../services/topic-splitter.js';
 import { generateMission, missionSchema } from '../services/course-generator.js';
 import { analyzeOutline, buildTopicSource, parseOutlineJson } from '../services/outline-generator.js';
@@ -134,7 +134,6 @@ async function generateCourseMissions(documentId, courseId) {
     updateDocumentProgress(documentId, 'processing', 55, 'generating');
     const saveTopics = db.transaction(() => {
       db.prepare('DELETE FROM topics WHERE course_id = ?').run(courseId);
-      db.prepare('DELETE FROM missions').run();
       const insertTopic = db.prepare(`
         INSERT INTO topics (id, course_id, ordinal, title, source_text, status, key_concepts_json, definitions_json, source_pages_json, difficulty)
         VALUES (?, ?, ?, ?, ?, 'locked', ?, ?, ?, ?)
@@ -155,7 +154,8 @@ async function generateCourseMissions(documentId, courseId) {
     });
     saveTopics();
     const topicRows = db.prepare('SELECT * FROM topics WHERE course_id = ? ORDER BY ordinal').all(courseId);
-    let completed = 0;
+    let generatedCount = 0;
+    let verifiedCount = 0;
     await runWithConcurrency(topicRows, concurrencyLimit, async (topic) => {
       const sourcePages = JSON.parse(topic.source_pages_json || '[]');
       const mission = await generateMission({
@@ -167,13 +167,16 @@ async function generateCourseMissions(documentId, courseId) {
         definitions: JSON.parse(topic.definitions_json || '[]'),
         sourcePages,
       });
-      const verified = await verifyMission({
+      generatedCount += 1;
+      updateDocumentProgress(documentId, 'processing', 55 + Math.floor((generatedCount / topicRows.length) * 20), 'generating');
+      const verification = await verifyMission({
         title: topic.title,
         sourceText: topic.source_text,
         quiz: mission.quiz,
         flashcards: mission.flashcards,
       }, { model: process.env.LLM_MODEL });
-      const primaryPage = sourcePages[0] || null;
+      verifiedCount += 1;
+      updateDocumentProgress(documentId, 'processing', 75 + Math.floor((verifiedCount / topicRows.length) * 20), 'verifying');
       db.prepare('DELETE FROM missions WHERE topic_id = ?').run(topic.id);
       db.prepare(`
         INSERT INTO missions (id, topic_id, summary, difficulty, flashcards_json, quiz_json, tasks_json)
@@ -183,14 +186,12 @@ async function generateCourseMissions(documentId, courseId) {
         topic.id,
         mission.summary,
         mission.difficulty,
-        JSON.stringify(verified.flashcards),
-        JSON.stringify(verified.quiz),
+        JSON.stringify(verification.flashcards),
+        JSON.stringify(verification.quiz),
         JSON.stringify(mission.tasks),
       );
-      db.prepare('UPDATE topics SET source_page = ?, source_quote = ?, flagged = ? WHERE id = ?')
-        .run(primaryPage, verified.quiz[0]?.sourceQuote || null, verified.dropped.questionIndexes.length ? 1 : 0, topic.id);
-      completed += 1;
-      updateDocumentProgress(documentId, 'processing', 55 + Math.floor((completed / topicRows.length) * 40), 'verifying');
+      db.prepare('UPDATE topics SET flagged = ? WHERE id = ?')
+        .run(verification.flagged.questionIndexes.length || verification.flagged.flashcardIndexes.length || verification.error ? 1 : 0, topic.id);
     });
     updateDocumentProgress(documentId, 'ready', 100, 'ready');
     db.prepare('UPDATE courses SET status = ? WHERE id = ?').run('ready', courseId);
@@ -204,15 +205,17 @@ async function generateCourseMissions(documentId, courseId) {
 async function processDocument(documentId, courseId, buffer, extension, mode) {
   try {
     updateDocumentProgress(documentId, 'processing', 8, 'reading');
-    const extractedText = await extractDocumentText(extension, buffer);
-    db.prepare('UPDATE documents SET extracted_text = ? WHERE id = ?').run(extractedText, documentId);
+    const pages = await extractDocumentPages(extension, buffer);
+    const extractedText = pagesToText(pages);
+    db.prepare('UPDATE documents SET extracted_text = ?, pages_json = ? WHERE id = ?')
+      .run(extractedText, JSON.stringify(pages), documentId);
     updateDocumentProgress(documentId, 'processing', 22, 'splitting');
     const topics = mode === 'syllabus' ? splitSyllabusIntoWeeks(extractedText) : splitIntoTopics(extractedText);
     if (!topics.length) throw Object.assign(new Error('No topics could be extracted.'), { code: 'NO_TOPICS', status: 422 });
 
     const insertTopic = db.prepare(`
-      INSERT INTO topics (id, course_id, ordinal, title, source_text, status, week_label, generated_from_title)
-      VALUES (?, ?, ?, ?, ?, 'locked', ?, ?)
+      INSERT INTO topics (id, course_id, ordinal, title, source_text, status, week_label, generated_from_title, source_pages_json)
+      VALUES (?, ?, ?, ?, ?, 'locked', ?, ?, ?)
     `);
     const saveTopics = db.transaction(() => {
       topics.forEach((topic, index) => insertTopic.run(
@@ -223,6 +226,7 @@ async function processDocument(documentId, courseId, buffer, extension, mode) {
         topic.sourceText,
         topic.weekLabel || null,
         Number(Boolean(topic.generatedFromTitle)),
+        JSON.stringify(pages.map((page) => page.number)),
       ));
       if (mode === 'syllabus') {
         db.prepare('UPDATE courses SET syllabus_weeks_json = ? WHERE id = ?')
@@ -235,9 +239,15 @@ async function processDocument(documentId, courseId, buffer, extension, mode) {
     const topicRows = db.prepare('SELECT * FROM topics WHERE course_id = ? ORDER BY ordinal').all(courseId);
     let completed = 0;
     await runWithConcurrency(topicRows, concurrencyLimit, async (topic) => {
-      const mission = await generateMission(topic.source_text, topic.title, {
-        generatedFromTitle: mode === 'syllabus' && Boolean(topic.generated_from_title),
-      });
+      const mission = await generateMission({
+        title: topic.title,
+        summary: '',
+        difficulty: topic.difficulty || 'medium',
+        sourceText: topic.source_text,
+        keyConcepts: [],
+        definitions: [],
+        sourcePages: JSON.parse(topic.source_pages_json || '[]'),
+      }, { generatedFromTitle: mode === 'syllabus' && Boolean(topic.generated_from_title) });
       db.prepare('UPDATE topics SET title = ? WHERE id = ?').run(mission.title, topic.id);
       db.prepare(`
         INSERT INTO missions (id, topic_id, summary, difficulty, flashcards_json, quiz_json, tasks_json)
@@ -314,6 +324,7 @@ function isAwaitingConfirmation(document) {
 }
 
 router.patch('/documents/:documentId/outline', express.json(), (req, res) => {
+  if (req.user.role !== 'teacher') return res.status(403).json({ error: 'FORBIDDEN' });
   const document = db.prepare('SELECT id, status, outline_json, progress_step FROM documents WHERE id = ? AND user_id = ?').get(req.params.documentId, req.userId);
   if (!document) return res.status(404).json({ error: 'DOCUMENT_NOT_FOUND' });
   if (!isAwaitingConfirmation(document)) return res.status(409).json({ error: 'OUTLINE_NOT_READY' });
@@ -401,6 +412,7 @@ router.post('/courses/:courseId/confirm', (req, res) => {
 
 // A teacher's own groups (for the publish step).
 router.get('/courses/:courseId/groups', (req, res) => {
+  if (req.user.role !== 'teacher') return res.status(403).json({ error: 'FORBIDDEN' });
   const course = getOwnedCourse(req.userId, req.params.courseId);
   if (!course) return res.status(404).json({ error: 'COURSE_NOT_FOUND' });
   return res.json(teacherGroupsFor(req.userId));
@@ -512,9 +524,21 @@ router.post('/courses/:courseId/topics/:topicId/regenerate', async (req, res, ne
   if (!topic) return res.status(404).json({ error: 'TOPIC_NOT_FOUND' });
   try {
     const mode = db.prepare('SELECT mode FROM documents WHERE id = ?').get(course.document_id)?.mode;
-    const mission = await generateMission(topic.source_text, topic.title, {
-      generatedFromTitle: mode === 'syllabus' && Boolean(topic.generated_from_title),
-    });
+    const mission = await generateMission({
+      title: topic.title,
+      summary: '',
+      difficulty: topic.difficulty || 'medium',
+      sourceText: topic.source_text,
+      keyConcepts: topic.key_concepts_json ? JSON.parse(topic.key_concepts_json) : [],
+      definitions: topic.definitions_json ? JSON.parse(topic.definitions_json) : [],
+      sourcePages: topic.source_pages_json ? JSON.parse(topic.source_pages_json) : [1],
+    }, { generatedFromTitle: mode === 'syllabus' && Boolean(topic.generated_from_title) });
+    const verification = await verifyMission({
+      title: topic.title,
+      sourceText: topic.source_text,
+      quiz: mission.quiz,
+      flashcards: mission.flashcards,
+    }, { model: process.env.LLM_MODEL });
     db.prepare('UPDATE topics SET title = ? WHERE id = ?').run(mission.title, topic.id);
     db.prepare(`
       INSERT INTO missions (id, topic_id, summary, difficulty, flashcards_json, quiz_json, tasks_json)
@@ -522,6 +546,8 @@ router.post('/courses/:courseId/topics/:topicId/regenerate', async (req, res, ne
       ON CONFLICT(topic_id) DO UPDATE SET summary = excluded.summary, difficulty = excluded.difficulty,
       flashcards_json = excluded.flashcards_json, quiz_json = excluded.quiz_json, tasks_json = excluded.tasks_json
     `).run(randomUUID(), topic.id, mission.summary, mission.difficulty, JSON.stringify(mission.flashcards), JSON.stringify(mission.quiz), JSON.stringify(mission.tasks));
+    db.prepare('UPDATE topics SET flagged = ? WHERE id = ?')
+      .run(verification.flagged.questionIndexes.length || verification.flagged.flashcardIndexes.length || verification.error ? 1 : 0, topic.id);
     return res.json({ topic: courseTopics(course.id, req.userId, true, req.user.role === 'teacher').find((item) => item.id === topic.id) });
   } catch (error) {
     return next(error);
@@ -549,6 +575,14 @@ router.post('/courses/:courseId/publish', (req, res) => {
   if (req.user.role !== 'teacher') return res.status(403).json({ error: 'FORBIDDEN' });
   const course = getOwnedCourse(req.userId, req.params.courseId);
   if (!course || course.status !== 'ready' || course.published_at) return res.status(404).json({ error: 'COURSE_NOT_PUBLISHABLE' });
+  const topicReview = db.prepare(`
+    SELECT t.flagged, m.quiz_json
+    FROM topics t LEFT JOIN missions m ON m.topic_id = t.id
+    WHERE t.course_id = ?
+  `).all(course.id);
+  if (!topicReview.length || topicReview.some((topic) => (
+    topic.flagged || !topic.quiz_json || !JSON.parse(topic.quiz_json).length
+  ))) return res.status(409).json({ error: 'COURSE_NEEDS_REVIEW' });
   const groupId = typeof req.body?.groupId === 'string' ? req.body.groupId : '';
   const group = db.prepare('SELECT id FROM groups WHERE id = ? AND teacher_id = ?').get(groupId, req.userId);
   if (!group) return res.status(404).json({ error: 'GROUP_NOT_FOUND' });
@@ -571,31 +605,54 @@ router.post('/courses/:courseId/publish', (req, res) => {
   return res.json({ id: course.id, groupId, deadlineAt, publishedAt, status: 'ready' });
 });
 
-const editableMissionSchema = missionSchema;
-router.patch('/courses/:courseId/topics/:topicId/mission', (req, res) => {
+const editableMissionSchema = missionSchema.extend({
+  quiz: z.array(missionSchema.shape.quiz.element).min(1).max(5),
+});
+router.patch('/courses/:courseId/topics/:topicId/mission', async (req, res, next) => {
   if (req.user.role !== 'teacher') return res.status(403).json({ error: 'FORBIDDEN' });
   const course = getOwnedCourse(req.userId, req.params.courseId);
   if (!course || course.published_at) return res.status(404).json({ error: 'COURSE_NOT_EDITABLE' });
   const parsed = editableMissionSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: 'INVALID_MISSION' });
   const mission = db.prepare('SELECT id FROM missions WHERE topic_id = ?').get(req.params.topicId);
-  if (!mission || !db.prepare('SELECT 1 FROM topics WHERE id = ? AND course_id = ?').get(req.params.topicId, course.id)) {
+  const topic = db.prepare('SELECT * FROM topics WHERE id = ? AND course_id = ?').get(req.params.topicId, course.id);
+  if (!mission || !topic) {
     return res.status(404).json({ error: 'TOPIC_NOT_FOUND' });
   }
-  db.prepare(`
-    UPDATE missions SET summary = ?, difficulty = ?, flashcards_json = ?, quiz_json = ?, tasks_json = ?
-    WHERE topic_id = ?
-  `).run(
-    parsed.data.summary,
-    parsed.data.difficulty,
-    JSON.stringify(parsed.data.flashcards),
-    JSON.stringify(parsed.data.quiz),
-    JSON.stringify(parsed.data.tasks),
-    req.params.topicId,
-  );
-  db.prepare('UPDATE topics SET title = ? WHERE id = ? AND course_id = ?')
-    .run(parsed.data.title, req.params.topicId, course.id);
-  return res.json({ topic: courseTopics(course.id, req.userId, true, true).find((topic) => topic.id === req.params.topicId) });
+  try {
+    const verification = await verifyMission({
+      title: parsed.data.title,
+      sourceText: topic.source_text,
+      quiz: parsed.data.quiz,
+      flashcards: parsed.data.flashcards,
+    }, { model: process.env.LLM_MODEL });
+    const flagged = Boolean(
+      verification.flagged.questionIndexes.length
+      || verification.flagged.flashcardIndexes.length
+      || verification.error,
+    );
+    db.transaction(() => {
+      db.prepare(`
+        UPDATE missions SET summary = ?, difficulty = ?, flashcards_json = ?, quiz_json = ?, tasks_json = ?
+        WHERE topic_id = ?
+      `).run(
+        parsed.data.summary,
+        parsed.data.difficulty,
+        JSON.stringify(parsed.data.flashcards),
+        JSON.stringify(parsed.data.quiz),
+        JSON.stringify(parsed.data.tasks),
+        req.params.topicId,
+      );
+      db.prepare('UPDATE topics SET title = ?, flagged = ? WHERE id = ? AND course_id = ?')
+        .run(parsed.data.title, Number(flagged), req.params.topicId, course.id);
+    })();
+    return res.json({
+      topic: courseTopics(course.id, req.userId, true, true).find((item) => item.id === req.params.topicId),
+      verification: { flagged, error: verification.error || null },
+    });
+  } catch (error) {
+    return next(error);
+  }
 });
 
 const regenerateItemSchema = z.object({
@@ -639,10 +696,18 @@ router.post('/courses/:courseId/topics/:topicId/regenerate-item', async (req, re
       if (!fields[field][index] || !generated[field][index]) return res.status(422).json({ error: 'MISSION_ITEM_NOT_GENERATED' });
       fields[field][index] = generated[field][index];
     }
+    const verification = await verifyMission({
+      title: kind === 'title' ? generated.title : topic.title,
+      sourceText: topic.source_text,
+      quiz: fields.quiz,
+      flashcards: fields.flashcards,
+    }, { model: process.env.LLM_MODEL });
     db.prepare(`
       UPDATE missions SET summary = ?, flashcards_json = ?, quiz_json = ?, tasks_json = ?
       WHERE topic_id = ?
     `).run(fields.summary, JSON.stringify(fields.flashcards), JSON.stringify(fields.quiz), JSON.stringify(fields.tasks), topic.id);
+    db.prepare('UPDATE topics SET flagged = ? WHERE id = ?')
+      .run(verification.flagged.questionIndexes.length || verification.flagged.flashcardIndexes.length || verification.error ? 1 : 0, topic.id);
     return res.json({ topic: courseTopics(course.id, req.userId, true, true).find((item) => item.id === topic.id) });
   } catch (error) {
     return next(error);
@@ -662,10 +727,9 @@ router.delete('/courses/:courseId/topics/:topicId/mission-items/:kind/:index', (
   if (!topic || !mission) return res.status(404).json({ error: 'MISSION_ITEM_NOT_FOUND' });
   const parsed = deleteItemSchema.safeParse({ kind: req.params.kind, index: req.params.index });
   if (!parsed.success) return res.status(400).json({ error: 'INVALID_MISSION_ITEM' });
-  if (parsed.data.kind === 'quiz') return res.status(409).json({ error: 'QUIZ_REQUIRES_FIVE_QUESTIONS' });
-  const field = parsed.data.kind === 'flashcard' ? 'flashcards' : 'tasks';
+  const field = parsed.data.kind === 'flashcard' ? 'flashcards' : parsed.data.kind === 'quiz' ? 'quiz' : 'tasks';
   const values = JSON.parse(mission[`${field}_json`]);
-  const minimum = field === 'flashcards' ? 1 : 2;
+  const minimum = field === 'tasks' ? 2 : 1;
   if (!values[parsed.data.index]) return res.status(404).json({ error: 'MISSION_ITEM_NOT_FOUND' });
   if (values.length <= minimum) return res.status(409).json({ error: 'MINIMUM_MISSION_ITEMS' });
   values.splice(parsed.data.index, 1);

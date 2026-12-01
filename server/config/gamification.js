@@ -30,6 +30,7 @@ export function getCurrentStreak(currentStreak, lastMissionDate, today) {
 export function calculateMissionXp({
   difficulty,
   correctCount,
+  totalQuestions = 5,
   firstTry,
   baseAlreadyAwarded,
   quizAlreadyAwarded,
@@ -39,7 +40,8 @@ export function calculateMissionXp({
   const desiredBase = baseAlreadyAwarded ? 0 : (MISSION_XP[difficulty] || 0);
   const desiredQuiz = quizAlreadyAwarded
     ? 0
-    : Math.max(0, correctCount) * QUIZ_XP_PER_CORRECT + (firstTry && correctCount === 5 ? FIRST_TRY_PERFECT_BONUS : 0);
+    : Math.max(0, correctCount) * QUIZ_XP_PER_CORRECT
+      + (firstTry && correctCount === totalQuestions ? FIRST_TRY_PERFECT_BONUS : 0);
   const remaining = Math.max(0, dailyCap - dailyXp);
   const base = Math.min(desiredBase, remaining);
   const quiz = Math.min(desiredQuiz, remaining - base);
