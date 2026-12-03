@@ -1,4 +1,4 @@
-# Semester Quest
+# MyStudyQuest
 
 ## AI тапсырма және тест генераторы
 
@@ -23,7 +23,7 @@ A browser-first, multilingual learning demo for university IT students. It works
 
 ## Run
 
-Open `index.html` in a browser. For API-backed imports and AI, serve the folder from a local web server and set `window.SEMESTER_QUEST_CONFIG.apiBaseUrl` in `index.html` to your backend URL. Keep provider credentials on the server; never put an AI key in browser code.
+Open `index.html` in a browser. For API-backed imports and AI, serve the folder from a local web server and set `window.MYSTUDYQUEST_CONFIG.apiBaseUrl` in `index.html` to your backend URL. Keep provider credentials on the server; never put an AI key in browser code.
 
 ## Main Files
 
@@ -79,7 +79,7 @@ The optional Node.js backend supports private document uploads, course generatio
 
 - `PORT`: HTTP port (default `3000`).
 - `SESSION_SECRET`: signs the HTTP-only anonymous-user cookie. Required in production; development has a local-only fallback.
-- `DB_PATH`: SQLite file path (default `server/data/semester-quest.sqlite3`).
+- `DB_PATH`: SQLite file path (default `server/data/mystudyquest.sqlite3`).
 - `LLM_API_KEY`: server-side API key; required to generate course missions.
 - `LLM_BASE_URL`: API base URL (default `https://api.openai.com/v1`).
 - `LLM_MODEL`: model name (default `gpt-4o-mini`).
@@ -128,3 +128,31 @@ All under `apiBaseUrl`, teacher role required where noted:
 - `POST /api/courses/:courseId/topics/:topicId/regenerate-item` (teacher) with `{kind, index?}` → regenerate one item.
 
 The verification and outline steps are unit-tested with a mocked LLM (`globalThis.fetch`) in `tests/outline-generator.test.js`, `tests/mission-verifier.test.js`, and `tests/course-generator.test.js`.
+
+## Large personal materials
+
+The **My Materials** and **Upload Syllabus** pages support multiple resumable tus uploads in 8 MiB chunks. File bytes stay on the server's private disk; only upload metadata is kept in browser storage. Each signed-in user can list and manage only their own files. Uploads are checked against both the filename extension and file signature, then queued for background extraction, chunking, and embedding. Status progresses through `uploading → uploaded → processing → ready` (or `error`).
+
+Processing failures persist a safe diagnostic, error code, and processing stage. The server logs the failure with the API key redacted; the materials list shows a short Kazakh reason and offers **Қайта өңдеу**.
+
+Supported formats: PDF, DOCX, PPTX, TXT, Markdown, EPUB, CSV, MP3, MP4, JPG/JPEG, and PNG. Scanned PDFs and images require Tesseract; PDF extraction also uses Poppler (`pdftotext`, `pdfinfo`, `pdftoppm`), audio/video requires FFmpeg, and transcription uses the configured Whisper-compatible API. Embedding requires `LLM_API_KEY` and an OpenAI-compatible `/embeddings` endpoint. Provider credentials remain server-side.
+
+The tus upload endpoint is `POST /api/material-uploads` followed by tus `HEAD`/`PATCH` requests to the returned `Location`. Other authenticated endpoints are `GET /api/materials`, `DELETE /api/materials/:fileId`, `POST /api/materials/:fileId/reprocess`, `PATCH /api/materials/:fileId/assign` with `{ "topicId": "..." }` (or `null` to unassign), and `POST /api/analyze-syllabus` with `{ "fileId": "..." }`. Syllabus analysis accepts only a ready file explicitly marked as a syllabus. The analysis and generation pipeline retrieves relevant stored text chunks rather than sending whole library files to the model.
+
+Configure `MAX_FILE_SIZE_GB` (default `5`), `USER_QUOTA_GB` (default `20`), `MATERIAL_STORAGE_DIR`, and `MATERIAL_UPLOAD_TIMEOUT_MS` in `.env`. Keep the private storage directory on a persistent volume with restrictive filesystem permissions and enough free space for active uploads and extracted text. The SQLite job queue resumes interrupted jobs when the server starts.
+
+### Reverse proxy note
+
+When using nginx or another reverse proxy, forward tus `POST`, `HEAD`, and `PATCH` requests without buffering the upload body, allow request bodies larger than the 8 MiB chunks, and set read/send timeouts to accommodate slow connections. For nginx, a location similar to this is a starting point (adjust the host, TLS, and timeout policy for your deployment):
+
+```nginx
+location /api/material-uploads {
+    client_max_body_size 16m;
+    proxy_request_buffering off;
+    proxy_read_timeout 12h;
+    proxy_send_timeout 12h;
+    proxy_pass http://127.0.0.1:3000;
+}
+```
+
+Proxy size or timeout defaults can reject an upload even when the application quota allows it; surface a clear retry/deployment message to users and operators when the reverse proxy is the limiting layer.

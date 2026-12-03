@@ -81,7 +81,7 @@ test('migrates existing data and enforces authentication, roles, and teacher inv
   }, legacyCookie);
   assert.equal(studentResponse.status, 201);
   const studentCookie = sessionCookie(studentResponse);
-  assert.ok(studentCookie.startsWith('sq_session='));
+  assert.ok(studentCookie.startsWith('ms_session='));
   assert.equal((await fetch(`${baseUrl}/courses`, { headers: { Cookie: studentCookie } })).status, 200);
 
   const noInvite = await post('/auth/register', {

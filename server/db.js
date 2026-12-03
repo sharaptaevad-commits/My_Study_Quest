@@ -4,8 +4,13 @@ import { fileURLToPath } from 'node:url';
 import Database from 'better-sqlite3';
 
 const serverDirectory = path.dirname(fileURLToPath(import.meta.url));
-const databasePath = path.resolve(process.env.DB_PATH || path.join(serverDirectory, 'data', 'semester-quest.sqlite3'));
+const legacyDatabasePath = path.join(serverDirectory, 'data', 'semester-quest.sqlite3');
+const preferredDatabasePath = path.join(serverDirectory, 'data', 'mystudyquest.sqlite3');
+const databasePath = path.resolve(process.env.DB_PATH || preferredDatabasePath);
 fs.mkdirSync(path.dirname(databasePath), { recursive: true });
+if (!process.env.DB_PATH && !fs.existsSync(databasePath) && fs.existsSync(legacyDatabasePath)) {
+  fs.renameSync(legacyDatabasePath, databasePath);
+}
 
 export const db = new Database(databasePath);
 db.pragma('foreign_keys = ON');

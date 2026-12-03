@@ -1,5 +1,5 @@
 {
-  "name": "semester-quest",
+  "name": "mystudyquest",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -8,6 +8,8 @@
     "test": "node --test"
   },
   "dependencies": {
+    "@tus/file-store": "^2.1.2",
+    "@tus/server": "^2.4.7",
     "better-sqlite3": "^12.2.0",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
@@ -16,6 +18,8 @@
     "mammoth": "^1.9.0",
     "multer": "^2.0.2",
     "pdf-parse": "^1.1.1",
+    "tus-js-client": "^4.3.1",
+    "yauzl": "^3.4.0",
     "zod": "^4.6.7"
   }
 }

@@ -68,7 +68,7 @@ async function summarizeChunk(chunk, index) {
 
 // Combine several partial outlines into one. The LLM deduplicates overlapping
 // topics, keeps reading order, and reassigns source pages.
-async function mergeOutlines(fragments) {
+export async function mergeOutlines(fragments) {
   const payload = fragments.map((fragment, index) => ({
     part: index + 1,
     title: fragment.title,

@@ -5,6 +5,7 @@ import { db } from '../db.js';
 import { requireAuth, requireRole } from '../auth.js';
 import { generateAssessment, normalizeAnswer } from '../services/ai-assessment.js';
 import { getLevelForXp } from '../config/gamification.js';
+import { searchMaterialChunks, searchMaterialForQueries } from '../services/material-search.js';
 
 const router = express.Router();
 router.use(requireAuth);
@@ -53,7 +54,8 @@ function insertQuestions(draftId, questions) {
     INSERT INTO ai_questions (
       id, draft_id, ordinal, type, subtopic, difficulty, question, code,
       options_json, correct_json, accepted_answers_json, rubric_json, max_points, explanation, topic
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      , source_json
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
   questions.forEach((item, index) => insert.run(
     randomUUID(), draftId, index, item.type, item.subtopic, item.difficulty,
@@ -62,7 +64,7 @@ function insertQuestions(draftId, questions) {
     item.correct ? JSON.stringify(item.correct) : null,
     item.accepted_answers ? JSON.stringify(item.accepted_answers) : null,
     item.rubric ? JSON.stringify(item.rubric) : null,
-    item.max_points || null, item.explanation, item.topic,
+    item.max_points || null, item.explanation, item.topic, item.source ? JSON.stringify(item.source) : null,
   ));
   db.prepare('UPDATE ai_drafts SET updated_at = ? WHERE id = ?').run(now, draftId);
 }
@@ -95,8 +97,45 @@ function publicDraft(draft) {
       rubric: row.rubric_json ? JSON.parse(row.rubric_json) : undefined,
       max_points: row.max_points || undefined,
       explanation: row.explanation,
+      source: row.source_json ? JSON.parse(row.source_json) : null,
     })),
   };
+}
+
+async function generateForTopic(userId, topic, context, parameters) {
+  const materials = await searchMaterialChunks(
+    userId,
+    [topic.title, ...context.subtopics].join(' '),
+    8,
+    { topicId: topic.id },
+  );
+  const questions = await generateAssessment({
+    topic: topic.title,
+    subtopics: context.subtopics,
+    skills: context.skills,
+    ...parameters,
+    materials,
+  });
+  const matches = await searchMaterialForQueries(
+    userId,
+    questions.map((question) => `${topic.title} ${question.subtopic} ${question.question}`),
+    1,
+    { topicId: topic.id },
+  );
+  return questions.map((question, index) => {
+    const match = matches[index]?.[0];
+    if (!match) return { ...question, source: null };
+    return {
+      ...question,
+      source: {
+        fileId: match.fileId,
+        fileName: match.fileName,
+        chunkId: match.id,
+        sourceRef: match.source,
+        excerpt: match.content.slice(0, 320),
+      },
+    };
+  });
 }
 
 router.post('/generate/test', requireRole('teacher'), async (req, res, next) => {
@@ -106,10 +145,7 @@ router.post('/generate/test', requireRole('teacher'), async (req, res, next) => 
   if (!topic) return res.status(404).json({ error: 'TOPIC_NOT_FOUND' });
   try {
     const context = topicContext(topic);
-    const questions = await generateAssessment({
-      topic: topic.title,
-      subtopics: context.subtopics,
-      skills: context.skills,
+    const questions = await generateForTopic(req.userId, topic, context, {
       difficulty: parsed.data.difficulty,
       count: parsed.data.count,
       types: parsed.data.types,
@@ -135,10 +171,7 @@ router.post('/generate/task', requireRole('teacher'), async (req, res, next) => 
   if (!topic) return res.status(404).json({ error: 'TOPIC_NOT_FOUND' });
   try {
     const context = topicContext(topic);
-    const questions = await generateAssessment({
-      topic: topic.title,
-      subtopics: context.subtopics,
-      skills: context.skills,
+    const questions = await generateForTopic(req.userId, topic, context, {
       difficulty: parsed.data.difficulty,
       count: 1,
       types: [parsed.data.type],
@@ -192,10 +225,7 @@ router.post('/generate/personal', requireRole('teacher'), async (req, res, next)
         ? ['single_choice', 'multi_choice', 'short_answer']
         : ['practical', 'code_output'];
     const context = topicContext(topic);
-    const questions = await generateAssessment({
-      topic: topic.title,
-      subtopics: context.subtopics,
-      skills: context.skills,
+    const questions = await generateForTopic(req.userId, topic, context, {
       difficulty,
       count: 5,
       types,
@@ -285,10 +315,7 @@ router.post('/drafts/:draftId/questions/:questionId/regenerate', requireRole('te
   const topic = teacherTopic(draft.topic_id, req.userId);
   try {
     const context = topicContext(topic);
-    const questions = await generateAssessment({
-      topic: topic.title,
-      subtopics: context.subtopics,
-      skills: context.skills,
+    const questions = await generateForTopic(req.userId, topic, context, {
       difficulty: row.difficulty,
       count: 1,
       types: [row.type],
@@ -297,13 +324,13 @@ router.post('/drafts/:draftId/questions/:questionId/regenerate', requireRole('te
     const item = questions[0];
     db.prepare(`
       UPDATE ai_questions SET subtopic=?, difficulty=?, question=?, code=?, options_json=?, correct_json=?,
-        accepted_answers_json=?, rubric_json=?, max_points=?, explanation=?, topic=? WHERE id=?
+        accepted_answers_json=?, rubric_json=?, max_points=?, explanation=?, topic=?, source_json=? WHERE id=?
     `).run(item.subtopic, item.difficulty, item.question, item.code || null,
       item.options ? JSON.stringify(item.options) : null,
       item.correct ? JSON.stringify(item.correct) : null,
       item.accepted_answers ? JSON.stringify(item.accepted_answers) : null,
       item.rubric ? JSON.stringify(item.rubric) : null, item.max_points || null,
-      item.explanation, item.topic, row.id);
+      item.explanation, item.topic, item.source ? JSON.stringify(item.source) : null, row.id);
     return res.json(publicDraft(draft));
   } catch (error) {
     return next(error);
@@ -392,6 +419,7 @@ router.get('/tests/:testId', requireAuth, (req, res) => {
       code: row.code,
       rubric: row.rubric_json ? JSON.parse(row.rubric_json) : undefined,
       max_points: row.max_points || undefined,
+      source: row.source_json ? JSON.parse(row.source_json) : null,
     };
     if (row.options_json) {
       const originalOptions = JSON.parse(row.options_json);
@@ -474,6 +502,7 @@ router.post('/tests/:testId/submit', requireAuth, async (req, res, next) => {
         correctAnswer: row.type === 'short_answer'
           ? (row.accepted_answers_json ? JSON.parse(row.accepted_answers_json)[0] : null)
           : undefined,
+        source: row.source_json ? JSON.parse(row.source_json) : null,
       });
     }
   } catch (error) {

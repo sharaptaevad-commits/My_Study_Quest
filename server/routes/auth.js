@@ -115,8 +115,10 @@ router.post('/auth/login', async (req, res, next) => {
 });
 
 router.post('/auth/logout', (req, res) => {
-  const token = (req.headers.cookie || '').split(';').map((part) => part.trim())
-    .find((part) => part.startsWith('sq_session='))?.slice('sq_session='.length);
+  const cookies = (req.headers.cookie || '').split(';').map((part) => part.trim());
+  const token = cookies
+    .find((part) => part.startsWith('ms_session=') || part.startsWith('sq_session='))
+    ?.split('=').slice(1).join('=');
   if (token) db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(hashSessionToken(token));
   clearSessionCookie(res);
   return res.json({ ok: true });

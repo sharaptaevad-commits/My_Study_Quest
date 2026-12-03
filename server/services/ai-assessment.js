@@ -72,7 +72,17 @@ export function validateQuestions(questions) {
   });
 }
 
-export async function generateAssessment({ topic, subtopics, skills, difficulty, count, types, language, weakSubtopics = [] }) {
+export async function generateAssessment({
+  topic,
+  subtopics,
+  skills,
+  difficulty,
+  count,
+  types,
+  language,
+  weakSubtopics = [],
+  materials = [],
+}) {
   const system = SYSTEM_PROMPT.replaceAll('{{language}}', language || 'қазақша');
   const user = JSON.stringify({
     topic,
@@ -82,6 +92,11 @@ export async function generateAssessment({ topic, subtopics, skills, difficulty,
     count,
     types,
     weak_subtopics: weakSubtopics,
+    source_materials: materials.map((material) => ({
+      file_name: material.fileName,
+      source: material.source,
+      content: material.content,
+    })),
   });
   const result = await chatJson(system, user, assessmentSchema);
   const valid = validateQuestions(result.questions);

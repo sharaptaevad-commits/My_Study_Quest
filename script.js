@@ -10,8 +10,8 @@ const LANGUAGES = {
 const I18N = {
   kk: {
     brandMessage: 'Сенің семестрің. Сенің жолың. Сенің деңгейің.',
-    appName: 'Semester Quest',
-    universityQuest: 'University Quest',
+    appName: 'MyStudyQuest',
+    universityQuest: 'MyStudy',
     panel: 'Панель',
     semester: 'Семестр',
     learningMap: 'Оқу картасы',
@@ -88,8 +88,8 @@ const I18N = {
   },
   en: {
     brandMessage: 'Your semester. Your journey. Your level.',
-    appName: 'Semester Quest',
-    universityQuest: 'University Quest',
+    appName: 'MyStudyQuest',
+    universityQuest: 'MyStudy',
     panel: 'Dashboard',
     semester: 'My Semester',
     learningMap: 'Learning Map',
@@ -166,8 +166,8 @@ const I18N = {
   },
   ru: {
     brandMessage: 'Твой семестр. Твой путь. Твой уровень.',
-    appName: 'Semester Quest',
-    universityQuest: 'University Quest',
+    appName: 'MyStudyQuest',
+    universityQuest: 'MyStudy',
     panel: 'Панель',
     semester: 'Мой семестр',
     learningMap: 'Карта обучения',
@@ -244,8 +244,8 @@ const I18N = {
   },
   ko: {
     brandMessage: '나의 학기. 나의 여정. 나의 레벨.',
-    appName: 'Semester Quest',
-    universityQuest: 'University Quest',
+    appName: 'MyStudyQuest',
+    universityQuest: 'MyStudy',
     panel: '대시보드',
     semester: '내 학기',
     learningMap: '학습 지도',
@@ -322,8 +322,8 @@ const I18N = {
   },
   tr: {
     brandMessage: 'Senin dönemin. Senin yolculuğun. Senin seviyen.',
-    appName: 'Semester Quest',
-    universityQuest: 'University Quest',
+    appName: 'MyStudyQuest',
+    universityQuest: 'MyStudy',
     panel: 'Gösterge',
     semester: 'Dönemim',
     learningMap: 'Öğrenme Haritası',
@@ -400,8 +400,8 @@ const I18N = {
   },
   uz: {
     brandMessage: 'Sening semestring. Sening yo‘ling. Sening darajang.',
-    appName: 'Semester Quest',
-    universityQuest: 'University Quest',
+    appName: 'MyStudyQuest',
+    universityQuest: 'MyStudy',
     panel: 'Panel',
     semester: 'Semestrim',
     learningMap: 'Ta\'lim xaritasi',
@@ -848,6 +848,9 @@ const state = {
   learningGoal: '',
   goalPlan: [],
   documentCourses: [],
+  materialLibrary: { files: [], storage: { usedBytes: 0, quotaBytes: 20 * 1024 ** 3 }, loading: false, error: '', syllabusOutline: null },
+  materialUploads: [],
+  materialPollTimer: null,
   documentCoursesLoaded: false,
   documentCoursesLoading: false,
   documentCoursesError: '',
@@ -893,16 +896,16 @@ const state = {
 };
 
 const app = document.getElementById('app');
-const APP_STORAGE_KEY = 'semesterQuest.app.v1';
+const APP_STORAGE_KEY = 'myStudyQuest.app.v1';
 
 function loadStoredLanguage() {
-  const saved = localStorage.getItem('semesterQuestLanguage');
+  const saved = localStorage.getItem('myStudyQuestLanguage');
   if (saved && LANGUAGES[saved]) return saved;
   return 'kk';
 }
 
 function saveLanguage(language) {
-  localStorage.setItem('semesterQuestLanguage', language);
+  localStorage.setItem('myStudyQuestLanguage', language);
 }
 
 function persistAppState() {
@@ -915,6 +918,7 @@ function persistAppState() {
       quiz: PAGE_DATA.quiz,
       achievements: PAGE_DATA.achievements,
       rewards: PAGE_DATA.rewards,
+      materialMetadata: state.materialLibrary.files.map(({ id, name, size, status }) => ({ id, name, size, status })),
       state: {
         darkMode: state.darkMode,
           reducedMotion: state.reducedMotion,
@@ -939,8 +943,22 @@ function persistAppState() {
       },
     }));
   } catch (error) {
-    console.warn('Semester Quest progress could not be saved.', error);
+    console.warn('MyStudyQuest progress could not be saved.', error);
   }
+}
+
+function migrateLegacyStorage() {
+  const migrations = [
+    ['semesterQuest.app.v1', 'myStudyQuest.app.v1'],
+    ['semesterQuestLanguage', 'myStudyQuestLanguage'],
+  ];
+  migrations.forEach(([legacyKey, newKey]) => {
+    const legacyValue = localStorage.getItem(legacyKey);
+    if (legacyValue !== null && localStorage.getItem(newKey) === null) {
+      localStorage.setItem(newKey, legacyValue);
+    }
+    if (legacyValue !== null) localStorage.removeItem(legacyKey);
+  });
 }
 
 function restoreAppState() {
@@ -948,6 +966,11 @@ function restoreAppState() {
     const saved = JSON.parse(localStorage.getItem(APP_STORAGE_KEY) || 'null');
     if (!saved) return;
     if (saved.student && typeof saved.student === 'object') Object.assign(PAGE_DATA.student, saved.student);
+    if (Array.isArray(saved.materialMetadata)) {
+      state.materialLibrary.files = saved.materialMetadata
+        .filter((file) => file && typeof file.name === 'string' && Number.isFinite(file.size))
+        .map((file) => ({ id: file.id || '', name: file.name, size: file.size, status: file.status || 'uploading' }));
+    }
     for (const key of ['subjects', 'assignments', 'quiz', 'achievements', 'rewards']) {
       if (Array.isArray(saved[key])) PAGE_DATA[key] = saved[key];
     }
@@ -977,7 +1000,7 @@ function restoreAppState() {
       state.weeklyStudyMinutes = state.studyLog.reduce((total, entry) => total + entry.minutes, 0);
     }
   } catch (error) {
-    console.warn('Saved Semester Quest progress could not be read.', error);
+    console.warn('Saved MyStudyQuest progress could not be read.', error);
   }
 }
 
@@ -999,6 +1022,7 @@ function getNavLabels() {
     'Learning Map': t('learningMap'),
     "Today's Quests": t('todayQuests'),
     'Document Upload': 'Силабус жүктеу',
+    'My Materials': 'Менің материалдарым',
     Groups: 'Топтар',
     Subjects: t('subjects'),
     'AI Coach': t('aiCoach'),
@@ -1307,7 +1331,7 @@ function renderNav() {
   return `
     <aside class="sidebar">
       <div class="brand">
-        <div class="brand-mark">SQ</div>
+        <div class="brand-mark">MS</div>
         <div>
           <small>${t('universityQuest')}</small>
           <h2>${t('appName')}</h2>
@@ -1351,7 +1375,7 @@ function renderTopbar() {
   const currentLang = LANGUAGES[state.language];
   return `
     <header class="topbar ${state.activeTab === 'Dashboard' ? 'topbar-compact' : ''}">
-      ${state.activeTab === 'Dashboard' ? '<div class="topbar-context">Semester Quest</div>' : `
+      ${state.activeTab === 'Dashboard' ? '<div class="topbar-context">MyStudyQuest</div>' : `
         <div>
           <span class="tagline">${t('brandMessage')}</span>
           <h1>${t('ready')}</h1>
@@ -1589,7 +1613,7 @@ function createId(prefix) {
 }
 
 function apiBaseUrl() {
-  const configured = String(window.SEMESTER_QUEST_CONFIG?.apiBaseUrl || '').trim();
+  const configured = String(window.MYSTUDYQUEST_CONFIG?.apiBaseUrl || window.SEMESTER_QUEST_CONFIG?.apiBaseUrl || '').trim();
   if (configured) return configured.replace(/\/$/, '');
   return ['http:', 'https:'].includes(window.location.protocol) ? window.location.origin : '';
 }
@@ -1737,6 +1761,219 @@ async function documentApi(path, options = {}) {
   return payload;
 }
 
+function formatMaterialSize(bytes) {
+  if (bytes >= 1024 ** 3) return `${(bytes / 1024 ** 3).toFixed(1)} ГБ`;
+  if (bytes >= 1024 ** 2) return `${(bytes / 1024 ** 2).toFixed(1)} МБ`;
+  if (bytes >= 1024) return `${(bytes / 1024).toFixed(1)} КБ`;
+  return `${bytes} Б`;
+}
+
+async function loadMaterialLibrary() {
+  state.materialLibrary.loading = true;
+  state.materialLibrary.error = '';
+  render();
+  try {
+    const result = await documentApi('materials');
+    state.materialLibrary.files = result.files || [];
+    state.materialLibrary.storage = result.storage || state.materialLibrary.storage;
+    persistAppState();
+  } catch (error) {
+    state.materialLibrary.error = error.code || 'MATERIALS_LOAD_FAILED';
+  } finally {
+    state.materialLibrary.loading = false;
+    render();
+    const pending = state.materialLibrary.files.some((file) => ['uploaded', 'processing'].includes(file.status));
+    if (pending && !state.materialPollTimer) {
+      state.materialPollTimer = setTimeout(() => {
+        state.materialPollTimer = null;
+        void loadMaterialLibrary();
+      }, 4000);
+    }
+  }
+}
+
+function updateMaterialUpload(item, values) {
+  const metadataChanged = Object.prototype.hasOwnProperty.call(values, 'status')
+    || Object.prototype.hasOwnProperty.call(values, 'id');
+  Object.assign(item, values);
+  const index = state.materialLibrary.files.findIndex((file) => file.id === item.id);
+  const meta = { id: item.id || '', name: item.name, size: item.size, status: item.status };
+  if (index >= 0) state.materialLibrary.files[index] = { ...state.materialLibrary.files[index], ...meta };
+  else state.materialLibrary.files.unshift(meta);
+  if (metadataChanged) persistAppState();
+  render();
+}
+
+function tusUploadId(upload) {
+  const parts = String(upload?.url || '').split('/');
+  return decodeURIComponent(parts[parts.length - 1] || '');
+}
+
+async function startMaterialUpload(item, resume = false) {
+  if (!window.tus?.Upload) {
+    updateMaterialUpload(item, { status: 'error', error: 'TUS_CLIENT_UNAVAILABLE' });
+    return;
+  }
+  item.status = 'uploading';
+  item.error = '';
+  updateMaterialUpload(item, { status: 'uploading' });
+  item.startedAt = Date.now() - (item.bytesUploaded || 0) / (item.speed || 1) * 1000;
+  const upload = item.upload || new window.tus.Upload(item.file, {
+    endpoint: `${apiBaseUrl()}/api/material-uploads`,
+    chunkSize: 8 * 1024 * 1024,
+    retryDelays: [0, 1000, 3000, 5000, 10000],
+    storeFingerprintForResuming: true,
+    removeFingerprintOnSuccess: true,
+    withCredentials: true,
+    metadata: {
+      name: item.name,
+      filetype: item.file.type || 'application/octet-stream',
+      syllabus: String(Boolean(item.isSyllabus)),
+    },
+    onError(error) {
+      const message = error?.originalResponse?.getBody?.() || error?.message || 'UPLOAD_FAILED';
+      const status = error?.originalResponse?.getStatus?.();
+      const proxyHint = [408, 413, 502, 503, 504].includes(status)
+        ? ' Егер сайт nginx/reverse proxy артында болса, client_max_body_size пен proxy timeout мәндерін тексеріңіз.'
+        : '';
+      updateMaterialUpload(item, { status: 'error', error: `${String(message).slice(0, 300)}${proxyHint}` });
+      void loadMaterialLibrary();
+    },
+    onProgress(bytesUploaded, bytesTotal) {
+      item.id = item.id || tusUploadId(upload);
+      const elapsedSeconds = Math.max(1, (Date.now() - item.startedAt) / 1000);
+      const speed = bytesUploaded / elapsedSeconds;
+      updateMaterialUpload(item, {
+        bytesUploaded,
+        speed,
+        progress: bytesTotal ? Math.round((bytesUploaded / bytesTotal) * 100) : 0,
+        remainingSeconds: speed > 0 ? Math.ceil((bytesTotal - bytesUploaded) / speed) : null,
+      });
+    },
+    onSuccess() {
+      item.id = tusUploadId(upload);
+      updateMaterialUpload(item, { id: item.id, status: 'uploaded', progress: 100, bytesUploaded: item.size });
+      void loadMaterialLibrary();
+    },
+  });
+  item.upload = upload;
+  if (resume) {
+    try {
+      const previous = await upload.findPreviousUploads();
+      if (previous.length) upload.resumeFromPreviousUpload(previous[0]);
+    } catch (error) {
+      updateMaterialUpload(item, { status: 'error', error: error.message || 'UPLOAD_RESUME_FAILED' });
+      return;
+    }
+  }
+  upload.start();
+}
+
+function addMaterialFiles(fileList, isSyllabus) {
+  const files = [...(fileList || [])];
+  if (!files.length) return;
+  files.forEach((file) => {
+    const item = {
+      localId: createId('material-upload'),
+      id: '',
+      name: file.name,
+      size: file.size,
+      status: 'queued',
+      progress: 0,
+      bytesUploaded: 0,
+      speed: 0,
+      remainingSeconds: null,
+      file,
+      upload: null,
+      isSyllabus,
+    };
+    state.materialUploads.unshift(item);
+    void startMaterialUpload(item, true);
+  });
+  render();
+}
+
+async function pauseMaterialUpload(item) {
+  if (item.upload) await item.upload.abort(false);
+  updateMaterialUpload(item, { status: 'paused' });
+}
+
+async function cancelMaterialUpload(item) {
+  try {
+    if (item.upload) await item.upload.abort(true);
+  } catch (error) {
+    updateMaterialUpload(item, { status: 'error', error: error.message || 'Жүктеуді тоқтату мүмкін болмады.' });
+    return;
+  }
+  const uploadId = item.id || tusUploadId(item.upload);
+  if (uploadId) {
+    try {
+      await documentApi(`materials/${encodeURIComponent(uploadId)}`, { method: 'DELETE' });
+    } catch (error) {
+      updateMaterialUpload(item, { status: 'error', error: error.message || 'Файлды жою мүмкін болмады.' });
+      return;
+    }
+  }
+  state.materialUploads = state.materialUploads.filter((upload) => upload !== item);
+  state.materialLibrary.files = state.materialLibrary.files.filter((file) => file.id !== uploadId);
+  persistAppState();
+  await loadMaterialLibrary();
+}
+
+async function deleteMaterial(fileId) {
+  try {
+    await documentApi(`materials/${encodeURIComponent(fileId)}`, { method: 'DELETE' });
+    state.materialLibrary.files = state.materialLibrary.files.filter((file) => file.id !== fileId);
+    await loadMaterialLibrary();
+  } catch (error) {
+    state.materialLibrary.error = error.code || 'MATERIAL_DELETE_FAILED';
+    render();
+  }
+}
+
+async function reprocessMaterial(fileId) {
+  try {
+    await documentApi(`materials/${encodeURIComponent(fileId)}/reprocess`, { method: 'POST' });
+    await loadMaterialLibrary();
+  } catch (error) {
+    state.materialLibrary.error = error.code || 'MATERIAL_REPROCESS_FAILED';
+    render();
+  }
+}
+
+async function assignMaterial(fileId, topicId) {
+  try {
+    await documentApi(`materials/${encodeURIComponent(fileId)}/assign`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ topicId: topicId || null }),
+    });
+    await loadMaterialLibrary();
+  } catch (error) {
+    state.materialLibrary.error = error.code || 'MATERIAL_ASSIGN_FAILED';
+    render();
+  }
+}
+
+async function analyzeMaterialSyllabus(fileId) {
+  state.materialLibrary.loading = true;
+  render();
+  try {
+    const result = await documentApi('analyze-syllabus', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fileId }),
+    });
+    state.materialLibrary.syllabusOutline = result.outline;
+    state.materialLibrary.error = '';
+  } catch (error) {
+    state.materialLibrary.error = error.code || 'SYLLABUS_ANALYSIS_FAILED';
+  } finally {
+    state.materialLibrary.loading = false;
+    render();
+  }
+}
+
 async function generateAiDraft() {
   if (!state.aiGenerator.topicId) {
     state.aiGenerator.error = 'ТАҚЫРЫПТЫ ТАҢДАҢЫЗ';
@@ -1860,6 +2097,15 @@ async function submitAiTest() {
 function documentErrorMessage(code) {
   if (code === 'BACKEND_UNAVAILABLE' || code === 'Failed to fetch') return docT('backendUnavailable');
   if (code === 'LLM_NOT_CONFIGURED') return docT('llmNotConfigured');
+  if (code === 'USER_QUOTA_EXCEEDED') return 'Сақтау орны жеткіліксіз. Артық файлдарды өшіріп, қайта көріңіз.';
+  if (code === 'MAX_FILE_SIZE' || code === 'FILE_TOO_LARGE') return 'Файл көлемі серверде рұқсат етілген шектен асты.';
+  if (code === 'EMBEDDING_NOT_CONFIGURED') return 'Материалды іздеу үшін серверде LLM_API_KEY орнату қажет.';
+  if (code === 'SYLLABUS_NOT_READY') return 'Силабусты талдаудан бұрын өңдеу аяқталғанын күтіңіз.';
+  if (code === 'SYLLABUS_FILE_NOT_FOUND') return 'Талдауға белгіленген силабус файлы табылмады.';
+  if (code === 'MATERIAL_PROCESSING_CANNOT_DELETE') return 'Файл өңделіп жатыр. Өңдеу аяқталған соң жоюға болады.';
+  if (code === 'OCR_DEPENDENCY_MISSING') return 'OCR өңдеуге Tesseract орнатыңыз; PDF өңдеуге Poppler қажет.';
+  if (code === 'PROCESSOR_DEPENDENCY_MISSING') return 'Файл өңдеу құралы серверде орнатылмаған.';
+  if (code === 'TRANSCRIPTION_FAILED' || code === 'LLM_NOT_CONFIGURED') return 'Аудионы мәтінге айналдыру мүмкін болмады. AI қызметінің баптауын тексеріңіз.';
   if (code === 'COURSE_NEEDS_REVIEW') return docT('courseNeedsReview');
   if (code === 'UNSUPPORTED_FILE_TYPE' || code === 'INVALID_FILE_CONTENT') return docT('invalidType');
   if (code === 'UNSUPPORTED_SYLLABUS_TYPE') return docT('syllabusTypeError');
@@ -3203,6 +3449,145 @@ async function openPublishDialog() {
   }
 }
 
+function materialStatusLabel(status) {
+  const labels = {
+    uploading: '⏫ Жүктелуде',
+    uploaded: '📥 Кезекте',
+    processing: '⚙️ Өңделуде',
+    ready: '✅ Дайын',
+    error: '⚠️ Қате',
+    paused: '⏸️ Тоқтатылды',
+    queued: '⏳ Кезекте',
+  };
+  return labels[status] || status;
+}
+
+function renderMaterialUploader(isSyllabus = false) {
+  const inputId = isSyllabus ? 'syllabusMaterialInput' : 'libraryMaterialInput';
+  const uploads = state.materialUploads.filter((item) => item.isSyllabus === isSyllabus);
+  return `
+    <section class="panel material-upload-panel">
+      <div class="panel-head">
+        <div><h3>${isSyllabus ? 'Силабусты бөліктеп жүктеу' : 'Жаңа материал жүктеу'}</h3>
+          <p class="muted">PDF, DOCX, PPTX, EPUB, TXT, MD, CSV, MP3, MP4, JPG, PNG · 8 МБ бөліктер · файлдар браузерде сақталмайды</p>
+        </div>
+      </div>
+      <label class="material-dropzone" data-material-dropzone="${inputId}" for="${inputId}">
+        <span class="syllabus-empty-icon" aria-hidden="true">☁️</span>
+        <strong>Файлдарды осында сүйреңіз немесе таңдау үшін басыңыз</strong>
+        <span class="muted">Бірнеше файл таңдауға болады · ең көбі 5 ГБ/файл</span>
+        <input id="${inputId}" type="file" multiple accept=".pdf,.docx,.pptx,.txt,.md,.epub,.csv,.mp3,.mp4,.jpg,.jpeg,.png" hidden>
+      </label>
+      ${uploads.length ? `<div class="material-upload-list">
+        ${uploads.map((item) => `
+          <article class="material-upload-row">
+            <div class="material-row-heading"><strong>${escapeHtml(item.name)}</strong><span>${materialStatusLabel(item.status)} · ${formatMaterialSize(item.size)}</span></div>
+            <div class="document-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${item.progress || 0}">
+              <span style="width:${item.progress || 0}%"></span>
+            </div>
+            <div class="material-row-heading muted">
+              <span>${item.progress || 0}%${item.speed > 0 ? ` · ${formatMaterialSize(item.speed)}/с` : ''}</span>
+              <span>${item.remainingSeconds > 0 ? `Қалды: ${Math.floor(item.remainingSeconds / 60)} мин ${item.remainingSeconds % 60} сек` : ''}</span>
+            </div>
+            ${item.error ? `<p class="document-error">${escapeHtml(item.error)}</p>` : ''}
+            <div class="document-actions">
+              ${item.status === 'uploading' ? `<button class="secondary-btn" data-material-pause="${escapeHtml(item.localId)}">Тоқтату</button>` : ''}
+              ${item.status === 'paused' || item.status === 'error' ? `<button class="secondary-btn" data-material-resume="${escapeHtml(item.localId)}">Жалғастыру</button>` : ''}
+              ${!['uploaded', 'ready'].includes(item.status) ? `<button class="danger-btn" data-material-cancel="${escapeHtml(item.localId)}">Бас тарту</button>` : ''}
+            </div>
+          </article>
+        `).join('')}
+      </div>` : ''}
+    </section>
+  `;
+}
+
+function materialErrorStageLabel(stage) {
+  const labels = {
+    file_validation: 'Файлды тексеру',
+    text_extraction: 'Мәтінді оқу',
+    chunking: 'Мәтінді бөлу',
+    embedding: 'Embedding',
+    llm: 'ИИ өңдеуі',
+    validation: 'Нәтижені тексеру',
+  };
+  return labels[stage] || 'Өңдеу';
+}
+
+function renderSyllabusMaterials() {
+  const syllabi = state.materialLibrary.files.filter((file) => file.isSyllabus);
+  if (!syllabi.length) return '';
+  return `
+    <section class="panel">
+      <div class="panel-head"><h3>Жүктелген силабустар</h3></div>
+      <div class="daily-task-list">
+        ${syllabi.map((file) => `
+          <div class="daily-task-row">
+            <div><strong>${escapeHtml(file.name)}</strong><span>${materialStatusLabel(file.status)} · ${formatMaterialSize(file.size)}</span></div>
+            ${file.status === 'ready' ? `<button class="small-btn" data-analyze-syllabus="${escapeHtml(file.id)}">Қайта талдау</button>` : ''}
+          </div>
+        `).join('')}
+      </div>
+    </section>
+  `;
+}
+
+function renderMaterialLibrary() {
+  const storage = state.materialLibrary.storage;
+  const files = state.materialLibrary.files;
+  const usedPercent = storage.quotaBytes ? Math.min(100, storage.usedBytes / storage.quotaBytes * 100) : 0;
+  const topics = (state.documentCourses || []).flatMap((course) => (course.topics || []).map((topic) => ({
+    id: topic.id, title: topic.title, course: course.title,
+  })));
+  const statusIcon = { uploading: '⏫', uploaded: '📥', processing: '⚙️', ready: '✅', error: '⚠️' };
+  return `
+    ${renderMaterialUploader(false)}
+    <section class="panel material-library-panel">
+      <div class="panel-head"><div><h3>Менің материалдарым</h3><p class="muted">Материалдарыңыз тек жеке аккаунтыңызға қолжетімді.</p></div>
+        <button class="secondary-btn" id="refreshMaterialLibrary">Жаңарту</button>
+      </div>
+      <div class="material-storage">
+        <div class="material-row-heading"><strong>Сақтау орны</strong><span>${formatMaterialSize(storage.usedBytes)} / ${formatMaterialSize(storage.quotaBytes)}</span></div>
+        <div class="document-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(usedPercent)}"><span style="width:${usedPercent}%"></span></div>
+      </div>
+      ${state.materialLibrary.error ? `<p class="document-error" role="alert">${escapeHtml(state.materialLibrary.error)}</p>` : ''}
+      ${state.materialLibrary.loading && !files.length ? '<p class="muted">Материалдар жүктелуде…</p>' : ''}
+      ${files.length ? `<div class="material-file-list">
+        ${files.map((file) => `
+          <article class="material-file-row">
+            <div class="material-row-heading">
+              <div><strong>${statusIcon[file.status] || '📄'} ${escapeHtml(file.name)}</strong>
+                <span>${escapeHtml(file.type.toUpperCase())} · ${formatMaterialSize(file.size)} · ${materialStatusLabel(file.status)}${file.status === 'error' && file.error ? ` · <span class="document-error material-error-inline">${materialErrorStageLabel(file.errorStage)}: ${escapeHtml(file.error)}</span>` : ''}${file.isSyllabus ? ' · Силабус' : ''}</span>
+                ${file.courseTitle || file.topicTitle ? `<span>📚 ${escapeHtml(file.courseTitle || '')}${file.topicTitle ? ` · ${escapeHtml(file.topicTitle)}` : ''}</span>` : ''}
+              </div>
+              <div class="document-actions">
+                ${file.isSyllabus && file.status === 'ready' ? `<button class="secondary-btn" data-analyze-syllabus="${escapeHtml(file.id)}">Силабусты талдау</button>` : ''}
+                ${file.status === 'error' ? `<button class="secondary-btn" data-material-reprocess="${escapeHtml(file.id)}">Қайта өңдеу</button>` : ''}
+                <button class="danger-btn" data-material-delete="${escapeHtml(file.id)}" ${file.status === 'processing' ? 'disabled' : ''}>Жою</button>
+              </div>
+            </div>
+            <label class="field-label material-assign">Пән/тақырыпқа бекіту
+              <select data-material-assign="${escapeHtml(file.id)}">
+                <option value="">Бекітпеу</option>
+                ${topics.map((topic) => `<option value="${escapeHtml(topic.id)}" ${file.topicId === topic.id ? 'selected' : ''}>${escapeHtml(topic.course)} · ${escapeHtml(topic.title)}</option>`).join('')}
+              </select>
+            </label>
+          </article>
+        `).join('')}
+      </div>` : `<div class="material-library-empty"><span aria-hidden="true">📚</span><p>Дәріс, кітап немесе слайд жүкте, ИИ сол материалдан тапсырма жасайды</p></div>`}
+    </section>
+    ${state.materialLibrary.syllabusOutline ? `
+      <section class="panel">
+        <div class="panel-head"><h3>Силабус талдауы</h3><span class="chip">${state.materialLibrary.syllabusOutline.topics.length} тақырып</span></div>
+        <h4>${escapeHtml(state.materialLibrary.syllabusOutline.title)}</h4>
+        <div class="daily-task-list">${state.materialLibrary.syllabusOutline.topics.map((topic) => `
+          <div class="daily-task-row"><div><strong>${escapeHtml(topic.title)}</strong><span>${escapeHtml((topic.keyConcepts || []).join(' · '))}</span></div><span class="chip">${escapeHtml(topic.difficulty)}</span></div>
+        `).join('')}</div>
+      </section>
+    ` : ''}
+  `;
+}
+
 function renderDocumentUploadPage() {
   if (state.documentMissionLoading) {
     return `<section class="panel document-mission-panel" role="status" aria-live="polite"><p class="muted">${docT('loadingMission')}</p></section>`;
@@ -3220,6 +3605,8 @@ function renderDocumentUploadPage() {
     : ['reading', 'splitting', 'generating', 'ready'];
   const stepClass = (step) => (step === upload.step ? 'current' : steps.indexOf(step) < steps.indexOf(upload.step) ? 'done' : '');
   return `
+    ${renderMaterialUploader(true)}
+    ${renderSyllabusMaterials()}
     <section class="panel document-upload-panel">
       <div class="panel-head"><div><h3>${docT('uploadTitle')}</h3><p class="muted">${docT('uploadIntro')}</p></div></div>
       ${uploading ? `
@@ -3683,6 +4070,10 @@ function renderTeacherUpload() {
   return renderDocumentUploadPage();
 }
 
+function renderMaterialsPage() {
+  return renderMaterialLibrary();
+}
+
 function renderAiAssessmentGenerator() {
   const topics = (state.documentCourses || []).flatMap((course) => (course.topics || []).map((topic) => ({ id: topic.id, title: topic.title })));
   const draft = state.aiGenerator.draft;
@@ -3868,6 +4259,8 @@ function renderPanels() {
       return renderQuests();
     case 'Document Upload':
       return renderDocumentUploadPage();
+    case 'My Materials':
+      return renderMaterialsPage();
     case 'Subjects':
       return renderSubjects();
     case 'AI Coach':
@@ -3891,14 +4284,14 @@ function renderAuthGate() {
     <div class="app-shell light">
       <aside class="sidebar">
         <div class="brand">
-          <div class="brand-mark">SQ</div>
+          <div class="brand-mark">MS</div>
           <div><small>${t('universityQuest')}</small><h2>${t('appName')}</h2></div>
         </div>
       </aside>
       <main class="main">
         <section class="auth-gate">
           <div class="auth-card panel">
-            <div class="auth-brand"><div class="brand-mark">SQ</div><strong>${t('appName')}</strong></div>
+            <div class="auth-brand"><div class="brand-mark">MS</div><strong>${t('appName')}</strong></div>
             <h2 class="auth-title">${mode === 'login' ? authT('loginTitle') : authT('registerTitle')}</h2>
             ${state.authError ? `<p class="auth-error" role="alert">${escapeHtml(state.authError)}</p>` : ''}
             <form id="authForm" class="auth-form">
@@ -3973,6 +4366,10 @@ function attachEvents() {
       if (['Subjects', 'Learning Map', 'Dashboard', 'AI Coach'].includes(state.activeTab)) void loadDocumentCourses();
       if (['Groups', 'My Courses'].includes(state.activeTab)) void loadTeacherGroups();
       if (state.activeTab === "Today's Quests") void loadAiTests();
+      if (['Document Upload', 'My Materials'].includes(state.activeTab)) {
+        void loadMaterialLibrary();
+        void loadDocumentCourses();
+      }
     });
   });
 
@@ -4021,6 +4418,57 @@ function attachEvents() {
 
   document.getElementById('documentFileInput')?.addEventListener('change', (event) => {
     void uploadDocument(event.target.files?.[0]);
+  });
+  document.getElementById('syllabusMaterialInput')?.addEventListener('change', (event) => {
+    addMaterialFiles(event.target.files, true);
+    event.target.value = '';
+  });
+  document.getElementById('libraryMaterialInput')?.addEventListener('change', (event) => {
+    addMaterialFiles(event.target.files, false);
+    event.target.value = '';
+  });
+  document.querySelectorAll('[data-material-dropzone]').forEach((dropzone) => {
+    dropzone.addEventListener('dragover', (event) => {
+      event.preventDefault();
+      dropzone.classList.add('drag-over');
+    });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drag-over'));
+    dropzone.addEventListener('drop', (event) => {
+      event.preventDefault();
+      dropzone.classList.remove('drag-over');
+      addMaterialFiles(event.dataTransfer?.files, dropzone.dataset.materialDropzone === 'syllabusMaterialInput');
+    });
+  });
+  document.querySelectorAll('[data-material-pause]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const item = state.materialUploads.find((upload) => upload.localId === button.dataset.materialPause);
+      if (item) void pauseMaterialUpload(item);
+    });
+  });
+  document.querySelectorAll('[data-material-resume]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const item = state.materialUploads.find((upload) => upload.localId === button.dataset.materialResume);
+      if (item) void startMaterialUpload(item, true);
+    });
+  });
+  document.querySelectorAll('[data-material-cancel]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const item = state.materialUploads.find((upload) => upload.localId === button.dataset.materialCancel);
+      if (item) void cancelMaterialUpload(item);
+    });
+  });
+  document.getElementById('refreshMaterialLibrary')?.addEventListener('click', () => void loadMaterialLibrary());
+  document.querySelectorAll('[data-material-delete]').forEach((button) => {
+    button.addEventListener('click', () => void deleteMaterial(button.dataset.materialDelete));
+  });
+  document.querySelectorAll('[data-material-reprocess]').forEach((button) => {
+    button.addEventListener('click', () => void reprocessMaterial(button.dataset.materialReprocess));
+  });
+  document.querySelectorAll('[data-analyze-syllabus]').forEach((button) => {
+    button.addEventListener('click', () => void analyzeMaterialSyllabus(button.dataset.analyzeSyllabus));
+  });
+  document.querySelectorAll('[data-material-assign]').forEach((select) => {
+    select.addEventListener('change', () => void assignMaterial(select.dataset.materialAssign, select.value));
   });
   const documentDropzone = document.querySelector('.document-dropzone');
   if (documentDropzone) {
@@ -4478,6 +4926,7 @@ function startTimers() {
   }, 1000);
 }
 
+migrateLegacyStorage();
 restoreAppState();
 document.body.classList.toggle('light', !state.darkMode);
 render();

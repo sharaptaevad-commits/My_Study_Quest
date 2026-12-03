@@ -241,6 +241,78 @@ body.light .sidebar {
   margin: 0 0 8px;
 }
 
+.material-upload-panel,
+.material-library-panel { margin-bottom: 18px; }
+.material-dropzone {
+  min-height: 190px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 8px;
+  padding: 22px;
+  border: 2px dashed rgba(92, 116, 211, .34);
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(237, 243, 255, .75), rgba(247, 250, 255, .85));
+  text-align: center;
+  cursor: pointer;
+  transition: border-color .2s ease, background .2s ease, transform .2s ease;
+}
+.material-dropzone:hover,
+.material-dropzone.drag-over {
+  border-color: var(--primary);
+  background: rgba(226, 235, 255, .9);
+  transform: translateY(-1px);
+}
+.material-dropzone .syllabus-empty-icon { width: 58px; height: 58px; font-size: 30px; }
+.material-upload-list,
+.material-file-list { display: grid; gap: 10px; margin-top: 16px; }
+.material-upload-row,
+.material-file-row {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card-2);
+}
+.material-row-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  color: var(--text);
+  font-size: 13px;
+}
+.material-row-heading > div { display: grid; gap: 5px; min-width: 0; }
+.material-row-heading span { color: var(--muted); font-size: 12px; }
+.material-row-heading .material-error-inline { display: inline; margin: 0; color: var(--danger); }
+.material-upload-row .document-progress-track { margin: 10px 0 7px; }
+.material-assign { display: grid; gap: 6px; margin-top: 12px; color: var(--muted); font-size: 12px; }
+.material-assign select {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--text);
+}
+.material-library-empty {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 34px 16px;
+  color: var(--muted);
+  text-align: center;
+}
+.material-library-empty > span { font-size: 38px; }
+.material-storage { margin: 12px 0 18px; }
+.material-storage .document-progress-track { margin-top: 8px; }
+@media (max-width: 600px) {
+  .material-row-heading { flex-direction: column; }
+  .material-file-row .document-actions { flex-wrap: wrap; }
+  .material-dropzone { min-height: 160px; padding: 16px; }
+}
+
 .profile-mini {
   position: static;
   flex: 0 0 auto;

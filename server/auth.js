@@ -1,10 +1,12 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { db } from './db.js';
 
-const SESSION_COOKIE = 'sq_session';
-const LEGACY_COOKIE = 'sq_user';
+const SESSION_COOKIE = 'ms_session';
+const LEGACY_COOKIE = 'ms_user';
+const OLD_SESSION_COOKIE = 'sq_session';
+const OLD_LEGACY_COOKIE = 'sq_user';
 const SESSION_SECRET = process.env.SESSION_SECRET
-  || (process.env.NODE_ENV === 'production' ? '' : 'semester-quest-local-development-secret');
+  || (process.env.NODE_ENV === 'production' ? '' : 'mystudyquest-local-development-secret');
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30;
 
 if (!SESSION_SECRET) throw new Error('SESSION_SECRET must be set in production.');
@@ -21,7 +23,8 @@ function equalText(left, right) {
 }
 
 function signedLegacyUserId(cookieHeader) {
-  const [userId, signature] = cookieValue(cookieHeader, LEGACY_COOKIE).split('.');
+  const legacyCookie = cookieValue(cookieHeader, LEGACY_COOKIE) || cookieValue(cookieHeader, OLD_LEGACY_COOKIE);
+  const [userId, signature] = legacyCookie.split('.');
   if (!userId || !signature) return null;
   const expected = createHmac('sha256', SESSION_SECRET).update(userId).digest('base64url');
   return equalText(expected, signature) ? userId : null;
@@ -33,7 +36,7 @@ export function hashSessionToken(token) {
 
 export function attachSessionUser(req, _res, next) {
   const cookieHeader = req.headers.cookie || '';
-  const token = cookieValue(cookieHeader, SESSION_COOKIE);
+  const token = cookieValue(cookieHeader, SESSION_COOKIE) || cookieValue(cookieHeader, OLD_SESSION_COOKIE);
   if (token) {
     const session = db.prepare(`
       SELECT u.id, u.email, u.display_name, u.role, u.total_xp, u.level, u.streak_days, s.expires_at
@@ -80,5 +83,8 @@ export function setSessionCookie(res, token) {
 
 export function clearSessionCookie(res) {
   const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
-  res.setHeader('Set-Cookie', `${SESSION_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure}`);
+  res.setHeader('Set-Cookie', [
+    `${SESSION_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure}`,
+    `${OLD_SESSION_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure}`,
+  ]);
 }
